@@ -865,7 +865,7 @@
     vues.forEach(function (v) { t.egal(C.rubriqueSimple(v), attendu[v], v + ' → ' + attendu[v]); });
     t.egal(C.rubriqueSimple('reglages'), 'reglages', 'réglages à part');
     var ids = {}, assistants = {adherent: 1, encaisser: 1, stage: 1, rentree: 1}, actes = {'v17-dispos': 1, 'v16-pointer-jour': 1, 'v15-imprimer': 1, 'v15-numeriser': 1, 'v15-ics': 1, 'v16-mode': 1, 'v16-entrainement': 1, 'v16-besoin-aide': 1}, okG = 0;
-    C.GUIDES.forEach(function (g) { var a = g.aller || {}; if (!ids[g.id] && g.etapes.length >= 2 && /\?$/.test(g.q) && (assistants[a.assistant] || actes[a.act] || vues.concat(['reglages', 'sauvegarde', 'calendrier', 'formations', 'gsheet', 'contacter', 'echeances', 'stats']).indexOf(a.vue) >= 0)) okG++; ids[g.id] = 1; });
+    C.GUIDES.forEach(function (g) { var a = g.aller || {}; if (!ids[g.id] && g.etapes.length >= 2 && /\?$/.test(g.q) && (assistants[a.assistant] || actes[a.act] || vues.concat(['reglages', 'sauvegarde', 'calendrier', 'formations', 'gsheet', 'contacter', 'echeances', 'stats', 'lettres']).indexOf(a.vue) >= 0)) okG++; ids[g.id] = 1; });
     t.egal(okG, C.GUIDES.length, 'chaque guide : question, au moins 2 étapes, un « Y aller » qui existe');
     t.vrai(C.GUIDES.length >= 25, 'au moins 25 questions');
     [['encaisser un chèque', 'encaisser'], ['ENCAISSER UN CHEQUE', 'encaisser'], ['inscrire une nouvelle adhérente', 'inscrire'], ['déposer les chèques à la banque', 'cheques'], ['annuler le cours, je suis malade', 'annuler-cours'], ['agrandir le texte', 'texte'], ['carte de 10 séances', 'carte'], ['agenda du téléphone', 'agenda'], ['copie sur clé usb', 'copie'], ['j’ai effacé une fiche', 'retrouver'], ['préparer la rentrée', 'rentree'], ['flyer', 'flyer'], ['je suis bloquée', 'aide']].forEach(function (x) { var r = C.chercherGuides(x[0], 3); t.egal(r[0] && r[0].id, x[1], '« ' + x[0] + ' » → ' + x[1]); });
@@ -1472,6 +1472,7 @@
     C.majOrga(d, st.id, 'orga', '', 'hebergesPrevus', '8'); t.egal(C.prixStage(d, st).couchage.parPersonne, 55, 'couchage sur 8 logés : 440 / 8'); C.majOrga(d, st.id, 'orga', '', 'hebergesPrevus', '0');
     C.majOrga(d, st.id, 'orga', '', 'repasFormule', 'aucun'); t.egal(C.prixStage(d, st).repasParPersonne, 0, 'sans repas'); C.majOrga(d, st.id, 'orga', '', 'repasFormule', 'lieu');
     t.vrai(C.prixStage(d, st, {n: 20}).capaciteDepassee, 'capacité du gîte dépassée signalée');
+    var lc = st.orga.lieux.filter(function (l) { return l.id === st.orga.lieuChoisi; })[0]; t.vrai(lc && lc.capacite > 0 && !C.prixStage(d, st, {n: lc.capacite}).capaciteDepassee, 'gîte juste plein : pas dépassé');
     /* Budget avec les 3 inscrits (2 logés) : 1 121 − 44 (lit de Sarah déjà dans le couchage) + 3 × 107 + 440 = 1 838 ; recettes 3 × 201 + 2 × 44 = 691 */
     var b = C.budgetStage(d, st);
     t.egal(b.depenses, 1838, 'dépenses sans compter deux fois le lit de l’enseignante'); t.egal(b.recettesPrevues, 691, 'recettes avec suppléments'); t.egal(b.heberges, 2, 'logés');
@@ -2752,6 +2753,208 @@
     var v = C.migrer({version: 13}); t.vrai(v.siteStats && typeof v.siteStats.jours === 'object', 'ancienne sauvegarde : rien à afficher');
     var e = C.vide(); C.exempleSite(e, '2026-12-12');
     t.egal(Object.keys(e.siteStats.jours).length + ' ' + Object.keys(e.siteStats.mois).length + ' ' + e.siteStats.source + ' ' + e.siteStats.jours['2026-08-15'].v, '120 4 exemple 7', 'exemple fictif : 120 jours, 4 mois (15 août, un samedi : 7)');
+  }, {groupe: 'C. Cohérence', etat: true});
+
+  /* ---------------- 1.19 : lettres aux mairies ---------------- */
+  Q.cas('1.19 : distances entre communes (calcul à la main et double calcul)', function (t) {
+    if (!C.distanceKm) return t.vrai(false, 'module 1.19 absent');
+    var S = {lon: 5.5602, lat: 44.1945}, M = {lon: 5.644, lat: 44.1722}, CM = {lon: 5.7142, lat: 44.1521}, N = {lon: 5.8078, lat: 44.1644};
+    /* À la main (projection plane, 1° de latitude = 111,195 km) : Séderon → Châteauneuf-Miravail
+       Δlat = 0,0424° → 4,715 km ; Δlon = 0,1540° × cos 44,173° (0,7173) = 0,1105° → 12,283 km ; √(4,715² + 12,283²) = 13,157 km */
+    t.proche(C.distanceKm(S, CM), 13.157, 0.01, 'Séderon → Châteauneuf-Miravail ≈ 13,16 km');
+    t.proche(C.distanceKm(S, M), 7.127, 0.01, 'Séderon → Montfroc ≈ 7,13 km');
+    t.proche(C.distanceKm(CM, N), 7.591, 0.01, 'Châteauneuf-Miravail → Noyers-sur-Jabron ≈ 7,59 km');
+    t.egal(C.distanceKm(S, S), 0, 'distance nulle');
+    t.proche(C.distanceKm(M, S), C.distanceKm(S, M), 1e-9, 'symétrie');
+    /* Double calcul : projection plane écrite ici, sur toutes les communes de la liste */
+    var plan = function (a, b) { var k = 111.195, my = (a.lat + b.lat) / 2 * Math.PI / 180; return Math.sqrt(Math.pow((b.lat - a.lat) * k, 2) + Math.pow((b.lon - a.lon) * k * Math.cos(my), 2)); };
+    var ecart = 0; C.COMMUNES_ZONE.forEach(function (c) { ecart = Math.max(ecart, Math.abs(C.distanceKm(c, S) - plan(c, S))); });
+    t.vrai(ecart < 0.05, 'haversine = projection plane à 50 m près sur 202 communes (écart max ' + ecart.toFixed(4) + ' km)');
+    /* Paris (Notre-Dame) → Marseille (Vieux-Port) : 660,5 km (référence géodésique ±1 km) */
+    t.proche(C.distanceKm({lon: 2.3499, lat: 48.853}, {lon: 5.3743, lat: 43.2951}), 660.5, 1.5, 'Paris → Marseille ≈ 660 km');
+  }, {groupe: 'A. Valeurs de référence'});
+  Q.cas('1.19 : communes à moins de 30 km de Châteauneuf-Miravail, Montfroc et Séderon', function (t) {
+    if (!C.communesProches) return t.vrai(false, 'module 1.19 absent');
+    var d = C.vide(), l = C.communesProches(d);
+    t.egal(C.COMMUNES_ZONE.length + ' ' + new Set(C.COMMUNES_ZONE.map(function (c) { return c.insee; })).size, '202 202', 'liste fournie sans doublon');
+    t.egal(l.length, 158, '158 communes à 30 km');
+    t.egal(l.slice(0, 4).map(function (c) { return c.nom + ' ' + c.km; }).join(', '), 'Châteauneuf-Miravail 0, Montfroc 0, Séderon 0, Curel 2.3', 'triées par distance');
+    var n = l.filter(function (c) { return c.nom === 'Noyers-sur-Jabron'; })[0];
+    t.egal(n.km + ' ' + n.depuis + ' ' + n.cp + ' ' + n.departement, '7.6 Châteauneuf-Miravail 04200 Alpes-de-Haute-Provence', 'Noyers : plus près de Châteauneuf-Miravail');
+    t.vrai(l.every(function (c, i) { return i === 0 || l[i - 1].km <= c.km; }), 'ordre croissant');
+    /* Double calcul du filtre : chaque commune retenue est à ≤ 30 km d'un centre, chaque commune écartée à > 30 km de tous */
+    var centres = ['04051', '26200', '26340'].map(function (i) { return C.communeParCode(d, i); }), pris = {};
+    l.forEach(function (c) { pris[c.insee] = 1; });
+    var faux = C.COMMUNES_ZONE.filter(function (c) { var m = Math.min.apply(null, centres.map(function (z) { return C.distanceKm(c, z); })); return (Math.round(m * 10) / 10 <= 30) !== !!pris[c.insee]; });
+    t.egal(faux.length, 0, 'filtre vérifié commune par commune');
+    var dep = {}; l.forEach(function (c) { dep[c.dep] = (dep[c.dep] || 0) + 1; });
+    t.egal(Object.keys(dep).sort().map(function (k) { return k + ':' + dep[k]; }).join(' '), '04:63 05:31 26:48 84:16', 'par département (Villebois-les-Pins est drômoise, code postal 05)');
+    t.egal(C.communesProches(d, {dep: '26'}).length, 48, 'filtre Drôme');
+    t.egal(C.communesProches(d, {rayon: 10}).length, 23, 'rayon 10 km');
+    t.egal(C.communesProches(d, {rayon: 0}).length, 3, 'rayon 0 : les trois centres');
+    t.egal(C.communesProches(d, {recherche: 'SEDERON'}).map(function (c) { return c.nom; }).join(), 'Séderon', 'recherche sans accents');
+    t.egal(C.communesProches(d, {recherche: '04200'}).length, C.communesProches(d).filter(function (c) { return c.cp === '04200'; }).length, 'recherche par code postal');
+    C.choisirCentres(d, ['26340']); t.egal(C.communesProches(d, {rayon: 5}).map(function (c) { return c.nom; }).join(), 'Séderon,Barret-de-Lioure,Eygalayes,Vers-sur-Méouge,Villefranche-le-Château', 'un seul centre, 5 km (Villefranche à 5,0 km comprise)');
+    leve(t, function () { C.choisirCentres(d, []); }, 'au moins une commune de départ');
+    leve(t, function () { C.choisirCentres(d, ['99999']); }, 'commune inconnue refusée');
+    leve(t, function () { C.choisirCentres(d, ['04001', '04012', '04013', '04018', '04021', '04027', '04034'].filter(function (i) { return C.communeParCode(d, i); }).concat(['04037'])); }, '6 communes de départ au plus');
+    t.egal(C.reglages(C.vide()).lettres.rayon + ' ' + C.reglages(C.vide()).lettres.relanceJours + ' ' + JSON.stringify(C.BORNES_REGLAGES['lettres.rayon']), '30 15 [1,60,1]', 'réglages par défaut');
+  }, {groupe: 'A. Valeurs de référence'});
+  Q.cas('1.19 : lettre type remplie (mairie, gîte, relance)', function (t) {
+    if (!C.remplirLettre) return t.vrai(false, 'module 1.19 absent');
+    var d = C.vide(); d.asso.ville = 'Noyers-sur-Jabron'; d.asso.cp = '04200'; d.asso.adresse = '1 place';
+    var l = C.remplirLettre(d, 'cours', {type: 'mairie', insee: '26340'}, {jour: 'le jeudi', personnes: '10'}, '2027-03-01');
+    t.egal(l.destinataire.join(' / '), 'Madame la Maire, Monsieur le Maire / Mairie de Séderon / 26560 SÉDERON', 'adresse sans nom de maire');
+    t.egal(l.lieuDate, 'À Noyers-sur-Jabron, le 1er mars 2027', 'lieu et date (1er)');
+    t.vrai(/votre commune le jeudi, de 18 h/.test(l.corps) && /environ 10 personnes/.test(l.corps) && l.corps.indexOf('{') < 0, 'trous remplis');
+    t.egal(l.formule, 'Je vous prie d’agréer, Madame la Maire, Monsieur le Maire, l’expression de mes salutations distinguées.', 'formule de politesse');
+    t.egal(l.manque.length, 0, 'rien ne manque');
+    C.majMairie(d, '26340', {civilite: 'Monsieur', nomMaire: 'M. Jean Exemple', adresse: 'Place de la Mairie'});
+    l = C.remplirLettre(d, 'cours', {type: 'mairie', insee: '26340'}, {}, '2027-03-12');
+    t.egal(l.destinataire.join(' / ') + ' | ' + l.appel + ' | ' + l.lieuDate, 'Monsieur le Maire Jean Exemple / Mairie de Séderon / Place de la Mairie / 26560 SÉDERON | Monsieur le Maire, | À Noyers-sur-Jabron, le 12 mars 2027', 'maire connu');
+    l = C.remplirLettre(d, 'stage', {type: 'mairie', insee: '26340'}, {budget: '150 €', dates: ''}, '2027-03-12');
+    t.vrai(/Notre budget est de 150 €\./.test(l.corps), 'phrase du budget');
+    t.egal(l.manque.join(), 'Dates', 'champ vide signalé');
+    l = C.remplirLettre(d, 'cours', {type: 'mairie', insee: '26340'}, {budget: ''}, '2027-03-12');
+    t.vrai(!/budget/.test(l.corps), 'pas de budget : pas de phrase');
+    l = C.remplirLettre(d, 'relance', {type: 'mairie', insee: '26340'}, {dateDemande: '2027-02-15', objetDemande: 'Salle pour le stage de printemps'}, '2027-03-12');
+    t.egal(l.objet, 'Relance : Salle pour le stage de printemps', 'objet de la relance');
+    t.vrai(/demande du 15 février 2027, concernant salle pour le stage de printemps/.test(l.corps), 'relance : date et objet');
+    var g = C.ajouterGite(d, {nom: 'Gîte des Pins', contact: 'Anne Hôte', civilite: 'Madame', cp: '26560', ville: 'Séderon', capacite: 12});
+    l = C.remplirLettre(d, 'gitePrive', {type: 'gite', id: g.id}, {}, '2027-03-12');
+    t.egal(l.destinataire.join(' / ') + ' | ' + l.appel, 'Madame Anne Hôte / Gîte des Pins / 26560 SÉDERON | Madame,', 'gîte privé');
+    d.asso.ville = ''; t.egal(C.remplirLettre(d, 'cours', {type: 'mairie', insee: '26340'}, {}, '2027-03-12').lieuDate, 'Le 12 mars 2027', 'sans adresse d’association');
+    leve(t, function () { C.remplirLettre(d, 'cours', {type: 'mairie', insee: '26340'}, {personnes: '1e9'}); }, 'nombre de personnes démesuré refusé');
+    leve(t, function () { C.remplirLettre(d, 'cours', {type: 'mairie', insee: '26340'}, {personnes: '0'}); }, 'zéro personne refusé');
+    leve(t, function () { C.remplirLettre(d, 'cours', {type: 'mairie', insee: '26340'}, {personnes: '2.5'}); }, 'personnes non entières refusées');
+    t.vrai(!!C.remplirLettre(d, 'cours', {type: 'mairie', insee: '26340'}, {personnes: '500'}), '500 personnes acceptées');
+    leve(t, function () { C.remplirLettre(d, 'inconnu', {type: 'mairie', insee: '26340'}); }, 'modèle inconnu');
+    leve(t, function () { C.remplirLettre(d, 'cours', {type: 'mairie', insee: '00000'}); }, 'commune inconnue');
+    leve(t, function () { C.remplirLettre(d, 'cours', {type: 'gite', id: 'x'}); }, 'gîte inconnu');
+    C.enregistrerModeleLettre(d, 'cours', 'Objet perso {commune}', 'Bonjour de {association} à {commune}.');
+    l = C.remplirLettre(d, 'cours', {type: 'mairie', insee: '26340'}, {}, '2027-03-12');
+    t.egal(l.objet + ' | ' + l.corps, 'Objet perso Séderon | Bonjour de « Un chemin vers Soi » à Séderon.', 'modèle modifié');
+    C.retablirModeleLettre(d, 'cours'); t.vrai(!C.modeleLettre(d, 'cours').modifie, 'retour au modèle d’origine');
+    leve(t, function () { C.enregistrerModeleLettre(d, 'cours', 'x', '   '); }, 'texte vide refusé');
+    leve(t, function () { C.enregistrerModeleLettre(d, 'zzz', 'x', 'y'); }, 'modèle à modifier inconnu');
+    t.vrai(C.promptLettreIA(l, 'plus court').indexOf('Séderon') > 0 && !/Paquet|adhérent/i.test(C.promptLettreIA(C.remplirLettre(C.vide(), 'cours', {type: 'mairie', insee: '26340'}, {}, '2027-03-12'), '').replace(/Sarah Paquet/, 'X').split('Objet')[0]), 'assistant : la lettre seulement');
+    t.egal(C.MODELES_LETTRE.length, 8, '8 lettres types');
+  }, {groupe: 'B. Double calcul'});
+  Q.cas('1.19 : coordonnées des mairies (annuaire officiel et saisie)', function (t) {
+    if (!C.lireAnnuaireMairie) return t.vrai(false, 'module 1.19 absent');
+    var rec = {nom: 'Mairie - Séderon', pivot: '[{"type_service_local":"mairie","code_insee_commune":["26340"]}]', adresse: '[{"adresse":"Place de la Mairie","code_postal":"26560","nom_commune":"Séderon"}]', telephone: '[{"valeur":"04 75 28 50 00"}]', adresse_courriel: '["mairie@exemple.fr"]', site_internet: '[{"valeur":"https://sederon.exemple.fr"}]', plage_ouverture: '[{"nom_jour_debut":"Lundi","nom_jour_fin":"Mardi","valeur_heure_debut_1":"09:00:00","valeur_heure_fin_1":"12:00:00","valeur_heure_debut_2":"14:00:00","valeur_heure_fin_2":"16:30:00"},{"nom_jour_debut":"Jeudi","nom_jour_fin":"Jeudi","valeur_heure_debut_1":"08:30:00","valeur_heure_fin_1":"12:00:00"}]'};
+    var m = C.lireAnnuaireMairie(rec);
+    t.egal([m.adresse, m.cp, m.ville, m.tel, m.mail, m.site, m.horaires].join(' | '), 'Place de la Mairie | 26560 | Séderon | 04 75 28 50 00 | mairie@exemple.fr | https://sederon.exemple.fr | Lundi–Mardi 9h00–12h00, 14h00–16h30 · Jeudi 8h30–12h00', 'fiche lue');
+    var mal = C.lireAnnuaireMairie({adresse: 'pas du json', adresse_courriel: '["pas-un-mail"]', site_internet: '[{"valeur":"javascript:alert(1)"}]', plage_ouverture: '{', telephone: null});
+    t.egal([mal.adresse, mal.mail, mal.site, mal.horaires].join('|'), '|||', 'fiche abîmée : rien de dangereux');
+    t.egal(C.lireAnnuaireMairie(null), null, 'pas de fiche');
+    var annexe = {nom: 'Mairie annexe - Séderon', pivot: rec.pivot, adresse_courriel: '["annexe@exemple.fr"]'}, autre = {nom: 'Agence postale', pivot: '[{"type_service_local":"la_poste"}]', adresse_courriel: '["poste@exemple.fr"]'};
+    t.egal((C.choisirFicheMairie([autre, annexe, rec], '26340', 'Séderon') || {}).mail, 'mairie@exemple.fr', 'mairie principale choisie');
+    t.egal((C.choisirFicheMairie([autre], '26340', 'Séderon')), null, 'pas de mairie dans la réponse');
+    t.egal((C.choisirFicheMairie([annexe], '26340', 'Séderon') || {}).mail, 'annexe@exemple.fr', 'à défaut, la mairie annexe');
+    var d = C.vide();
+    C.majMairie(d, '26340', {mail: ' ', site: 'sederon.fr', cp: '26560'});
+    t.egal(d.mairies['26340'].site + ' ' + d.mairies['26340'].mail + '.', 'https://sederon.fr .', 'site complété, mail vide accepté');
+    leve(t, function () { C.majMairie(d, '26340', {mail: 'faux'}); }, 'mail incorrect refusé');
+    leve(t, function () { C.majMairie(d, '26340', {cp: '2656'}); }, 'code postal incorrect refusé');
+    leve(t, function () { C.majMairie(d, '00000', {}); }, 'commune inconnue');
+    C.majMairie(d, '26340', {tel: '01', depuisAnnuaire: true}, '2026-12-12'); t.egal(d.mairies['26340'].maj + ' ' + d.mairies['26340'].site, '2026-12-12 https://sederon.fr', 'date de mise à jour, le reste gardé');
+    t.egal(C.lireGeoCommunes([{code: '13001', nom: 'Aix', codesPostaux: ['13090'], centre: {coordinates: [5.4, 43.5]}}, {code: '13002'}, {code: 'x', centre: {coordinates: [1, 2]}}, {code: '13003', centre: {coordinates: [1, 200]}}]).map(function (c) { return c.insee + c.cp; }).join(), '1300113090', 'communes de geo.api lues (fiches abîmées écartées)');
+    t.egal(C.ajouterCommunesAnnuaire(d, C.lireGeoCommunes([{code: '13001', nom: 'Aix', codesPostaux: ['13090'], centre: {coordinates: [5.4, 43.5]}}, {code: '26340', nom: 'Doublon', centre: {coordinates: [5, 44]}}])), 1, 'élargir sans doublon');
+  }, {groupe: 'C. Cohérence'});
+  Q.cas('1.19 : suivi des demandes, relances, création du lieu', function (t) {
+    if (!C.nouvelleDemande) return t.vrai(false, 'module 1.19 absent');
+    var d = C.vide();
+    var a = C.nouvelleDemande(d, {cible: {type: 'mairie', insee: '26340'}, modele: 'cours', objet: 'Salle', moyen: 'mail'}, '2027-01-04');
+    t.egal(a.date + ' ' + a.statut + ' ' + a.moyen, '2027-01-04 envoyee mail', 'demande notée');
+    t.egal(C.dateRelance(d, a), '2027-01-19', 'relance 15 jours après (4 + 15 = 19 janvier)');
+    t.egal(C.relancesAFaire(d, '2027-01-18').length + ' ' + C.relancesAFaire(d, '2027-01-19').length, '0 1', 'relance due le jour J');
+    C.noterRelance(d, a.id, '2027-01-20'); t.egal(C.dateRelance(d, a), '2027-02-04', 'nouvelle relance 15 jours après la relance');
+    d.reglages = d.reglages || {}; C.reglages(d); if (window.CarnetV15 === undefined) { var r = C.reglages(d); } 
+    var e = C.echeances(d, '2027-02-04').filter(function (x) { return x.type === 'demande'; });
+    t.egal(e.length + ' ' + (e[0] && e[0].alerte) + ' ' + (e[0] && e[0].titre) + ' ' + C.familleEcheance('demande'), '1 true Mairie de Séderon lieux', 'relance dans les échéances');
+    C.majDemande(d, a.id, {statut: 'oui', reponse: '2027-01-25', proposition: {nom: 'Salle des fêtes', capacite: '20', prix: '15', unite: 'seance'}});
+    t.egal(C.dateRelance(d, a) + '|' + C.relancesAFaire(d, '2027-03-01').length, '|0', 'réponse reçue : plus de relance');
+    var b = C.bilanDemandes(d); t.egal(b.total + ' ' + b.tauxOui + ' ' + b.delaiMoyen + ' ' + b.communes, '1 100 21 1', 'bilan (21 jours de délai)');
+    var r1 = C.creerLieuDepuisDemande(d, a.id, 'planning');
+    t.egal([r1.ou, r1.lieu.nom, r1.lieu.capacite, r1.lieu.location, r1.lieu.adresse, a.lieuId === r1.lieu.id].join(' | '), 'planning | Salle des fêtes | 20 | 15 | Séderon (26) | true', 'lieu créé au planning (prix par séance)');
+    t.vrai(C.parId(d.lieux, r1.lieu.id), 'lieu dans la liste des lieux');
+    var st = {id: 'st1', titre: 'Stage', debut: '2027-03-20', fin: '2027-03-21', inscrits: []}; d.stages.push(st);
+    var g = C.ajouterGite(d, {nom: 'Gîte', capacite: 14});
+    var c = C.nouvelleDemande(d, {cible: {type: 'gite', id: g.id}, modele: 'gitePrive', moyen: 'telephone'}, '2027-01-05');
+    leve(t, function () { C.creerLieuDepuisDemande(d, c.id, 'stage', 'st1'); }, 'pas de lieu sans réponse oui');
+    C.majDemande(d, c.id, {statut: 'oui', proposition: {prix: '200', unite: 'jour', capacite: 14}});
+    var r2 = C.creerLieuDepuisDemande(d, c.id, 'stage', 'st1');
+    t.egal([r2.lieu.nom, r2.lieu.prix, r2.lieu.unite, r2.lieu.mode, r2.lieu.couchage, st.orga.lieux.length].join(' '), 'Gîte 200 jour location true 1', 'lieu ajouté à l’organisation du stage');
+    leve(t, function () { C.creerLieuDepuisDemande(d, c.id, 'stage', 'inconnu'); }, 'stage inconnu');
+    leve(t, function () { C.majDemande(d, a.id, {statut: 'peutetre'}); }, 'état inconnu refusé');
+    leve(t, function () { C.majDemande(d, a.id, {reponse: '2027-02-30'}); }, 'date impossible refusée');
+    leve(t, function () { C.majDemande(d, a.id, {proposition: {prix: '1e12'}}); }, 'prix démesuré refusé');
+    leve(t, function () { C.majDemande(d, a.id, {proposition: {capacite: '-3'}}); }, 'places négatives refusées');
+    leve(t, function () { C.nouvelleDemande(d, {cible: {type: 'mairie', insee: '26340'}, modele: 'zz'}); }, 'modèle inconnu');
+    leve(t, function () { C.nouvelleDemande(d, {cible: {type: 'mairie', insee: '26340'}, modele: 'cours', date: '2027-13-01'}); }, 'date d’envoi impossible');
+    leve(t, function () { C.ajouterGite(d, {nom: ' '}); }, 'gîte sans nom refusé');
+    leve(t, function () { C.ajouterGite(d, {nom: 'X', capacite: 'Infinity'}); }, 'couchages infinis refusés');
+    leve(t, function () { C.ajouterGite(d, {nom: 'X', mail: 'a@b'}); }, 'mail de gîte incorrect refusé');
+    t.vrai(C.supprimerDemande(d, a.id) && !C.supprimerDemande(d, a.id), 'suppression');
+    var x = C.tableauExcel(d, 'demandes', {}, '2027-02-01').feuilles[0].lignes;
+    t.egal(x.length + ' ' + x[1][1] + ' ' + x[1][4] + ' ' + x[1][9], '2 Gîte Oui 200', 'Excel des demandes');
+    var mx = C.tableauExcel(d, 'mairies', {rayon: 5}, '2027-02-01').feuilles[0].lignes;
+    t.egal(mx.length + ' ' + mx[1][0] + ' ' + mx[1][3], '11 Châteauneuf-Miravail 0', 'Excel des mairies (10 communes à 5 km)');
+  }, {groupe: 'C. Cohérence'});
+  Q.cas('1.19 bornes : dernière demande, délai moyen, relances, coordonnées limites', function (t) {
+    if (!C.nouvelleDemande) return t.vrai(false, 'module 1.19 absent');
+    var d = C.vide(), A = '2027-01-10';
+    var a = C.nouvelleDemande(d, {cible: {type: 'mairie', insee: '26340'}, modele: 'cours'}, '2027-01-01');
+    var b = C.nouvelleDemande(d, {cible: {type: 'mairie', insee: '26340'}, modele: 'stage'}, '2027-01-01');
+    t.egal(C.derniereDemande(d, 'mairie', '26340').id, b.id, 'même date : la dernière notée');
+    C.nouvelleDemande(d, {cible: {type: 'mairie', insee: '26340'}, modele: 'gite'}, '2026-12-01');
+    t.egal(C.derniereDemande(d, 'mairie', '26340').id, b.id, 'une plus ancienne ne passe pas devant');
+    /* Délai moyen : 21 et 10 jours → (21 + 10) / 2 = 15,5 → 16 */
+    C.majDemande(d, a.id, {statut: 'oui', reponse: '2027-01-22'}); C.majDemande(d, b.id, {statut: 'non', reponse: '2027-01-11'});
+    t.egal(C.bilanDemandes(d).delaiMoyen, 16, 'délai moyen sur deux réponses');
+    t.vrai(!C.supprimerGite(d, 'inconnu'), 'supprimer un gîte inconnu : rien');
+    /* Relance à exactement 365 jours : affichée ; à 366 : pas encore */
+    var e = C.vide(), f1 = C.nouvelleDemande(e, {cible: {type: 'mairie', insee: '26340'}, modele: 'cours'}, C.ajouterJours(A, 350)), f2 = C.nouvelleDemande(e, {cible: {type: 'mairie', insee: '26200'}, modele: 'cours'}, C.ajouterJours(A, 351));
+    var l = C.echeances(e, A).filter(function (x) { return x.type === 'demande'; });
+    t.egal(l.length + ' ' + l[0].jours, '1 365', 'horizon de 365 jours compris');
+    /* Report jusqu'à aujourd'hui : l'alerte revient aujourd'hui */
+    var g = C.vide(), h = C.nouvelleDemande(g, {cible: {type: 'mairie', insee: '26340'}, modele: 'cours'}, '2026-12-01'), dr = C.dateRelance(g, h);
+    var cle = 'dem-' + h.id + '-' + dr; g.echeancesEtat = {}; g.echeancesEtat[cle] = {reporte: A};
+    var x = C.echeances(g, A).filter(function (y) { return y.type === 'demande'; })[0];
+    t.egal(x.reporte + '|' + x.alerte + '|' + x.niveau, '|true|bad', 'report échu : de nouveau en alerte');
+    g.echeancesEtat[cle] = {reporte: C.ajouterJours(A, 1)}; x = C.echeances(g, A).filter(function (y) { return y.type === 'demande'; })[0];
+    t.egal(x.reporte + '|' + x.alerte, C.ajouterJours(A, 1) + '|false', 'report en cours');
+    t.egal(C.lireGeoCommunes([{code: '97411', nom: 'Pôle', centre: {coordinates: [180, 90]}}, {code: '97412', centre: {coordinates: [-180, -90]}}, {code: '97413', centre: {coordinates: [180.5, 0]}}]).length, 2, 'coordonnées limites (±180°, ±90°) acceptées, au-delà refusées');
+  }, {groupe: 'C. Cohérence'});
+  Q.cas('1.19 bornes : égalités et limites (centres, liste élargie, champs, annuaire)', function (t) {
+    if (!C.communesProches) return t.vrai(false, 'module 1.19 absent');
+    var d = C.vide(), L = C.etatLettres(d);
+    /* Trois points sur l'équateur : X (2°) est exactement à égale distance de A (1°) et de B (3°) */
+    L.communesAjoutees = [{insee: '99001', nom: 'A', cp: '', lon: 1, lat: 0, dep: '99'}, {insee: '99002', nom: 'B', cp: '', lon: 3, lat: 0, dep: '99'}, {insee: '99003', nom: 'X', cp: '', lon: 2, lat: 0, dep: '99'}];
+    C.choisirCentres(d, ['99001', '99002']);
+    var x = C.communesProches(d, {rayon: 200}).filter(function (c) { return c.nom === 'X'; })[0];
+    t.egal(x.depuis + ' ' + x.km, 'A 111.2', 'à égalité : le premier centre (1° d’équateur = 111,2 km)');
+    C.choisirCentres(d, ['99002', '99001']); t.egal(C.communesProches(d, {rayon: 200}).filter(function (c) { return c.nom === 'X'; })[0].depuis, 'B', 'ordre des centres respecté');
+    var six = ['04051', '26200', '26340', '04139', '04199', '26154'];
+    t.egal(C.choisirCentres(d, six).length, 6, '6 communes de départ acceptées');
+    L.communesAjoutees = []; for (var i = 0; i < 1999; i++) L.communesAjoutees.push({insee: String(70000 + i), nom: 'N' + i, cp: '', lon: 0, lat: 0, dep: '70'});
+    t.egal(C.ajouterCommunesAnnuaire(d, [{insee: '72001', nom: 'Y', lon: 0, lat: 0}, {insee: '72002', nom: 'Z', lon: 0, lat: 0}]) + ' ' + L.communesAjoutees.length, '1 2000', 'liste élargie : 2 000 au plus');
+    var l = C.remplirLettre(C.vide(), 'cours', {type: 'mairie', insee: '26340'}, {activite: ''}, '2027-01-01');
+    t.vrai(l.manque.indexOf('Activité') >= 0, 'premier champ vide signalé');
+    var r1 = {nom: 'Mairie - Séderon', pivot: '[{"type_service_local":"mairie"}]', adresse_courriel: '["un@exemple.fr"]'}, r2 = {nom: 'Mairie - Séderon', pivot: '[{"type_service_local":"mairie"}]', adresse_courriel: '["deux@exemple.fr"]'}, ann = {nom: 'Mairie annexe - Séderon', pivot: r1.pivot, adresse_courriel: '["annexe@exemple.fr"]'};
+    t.egal([C.choisirFicheMairie([r1, r2], '26340', 'Séderon').mail, C.choisirFicheMairie([r2, r1], '26340', 'Séderon').mail, C.choisirFicheMairie([ann, r1], '26340', 'Séderon').mail, C.choisirFicheMairie([r1, ann], '26340', 'Séderon').mail].join(' '), 'un@exemple.fr deux@exemple.fr un@exemple.fr un@exemple.fr', 'fiches à égalité : la première ; l’annexe passe après');
+    var e = C.vide(), dm = C.nouvelleDemande(e, {cible: {type: 'mairie', insee: '26340'}, modele: 'cours'}, '2027-01-01');
+    t.egal(C.majDemande(e, dm.id, {proposition: {unite: 'semaine'}}).proposition.unite + ' ' + C.majDemande(e, dm.id, {proposition: {unite: 'mois'}}).proposition.unite, 'seance mois', 'unité inconnue → séance');
+    if (C.prochaineFin) t.egal(C.prochaineFin({tacite: true, fin: '2027-01-10', rythme: 'mois'}, '2027-01-10'), '2027-01-10', '1.17 : abonnement qui finit aujourd’hui : pas encore reconduit');
+  }, {groupe: 'C. Cohérence'});
+  Q.cas('1.19 : ancienne sauvegarde ouverte en version 16', function (t) {
+    if (!C.etatLettres) return t.vrai(false, 'module 1.19 absent');
+    var v = C.migrer({version: 15});
+    t.egal([v.version >= 16, JSON.stringify(v.lettres.centres), Object.keys(v.mairies).length, v.gitesPrives.length, v.demandesLieux.length].join(' '), 'true ["04051","26200","26340"] 0 0 0', 'version 15 → 16, communes de départ par défaut');
+    var w = C.migrer({version: 16, lettres: {centres: ['99999', '26340'], textes: {cours: {objet: 'o', corps: 'c'}, zzz: {corps: 'x'}, stage: {corps: 3}}, communesAjoutees: [{insee: '13001', nom: 'Aix', cp: '13090', lon: 5.4, lat: 43.5}, {insee: 'x'}, 'texte']}, mairies: {'26340': {mail: 'faux', tel: '01'}, abc: {}, '26200': 'texte'}, gitesPrives: [{nom: 'Bon', capacite: 3}, {nom: ''}, null], demandesLieux: [{cible: {type: 'mairie', insee: '26340'}, date: '2027-01-01', statut: 'bizarre'}, {cible: null, date: '2027-01-01'}, {cible: {type: 'mairie', insee: '26340'}, date: 'hier'}]});
+    t.egal([JSON.stringify(w.lettres.centres), Object.keys(w.lettres.textes).join(), w.lettres.communesAjoutees.length, Object.keys(w.mairies).join(), w.mairies['26340'].mail + '|' + w.mairies['26340'].tel, w.gitesPrives.length, w.demandesLieux.length, w.demandesLieux[0].statut].join(' / '), '["26340"] / cours / 1 / 26340 / |01 / 1 / 1 / envoyee', 'données abîmées réparées sans perte du reste');
+    var e = C.exemple(); t.egal(e.demandesLieux.length + ' ' + e.gitesPrives.length + ' ' + e.demandesLieux.filter(function (x) { return x.statut === 'oui'; }).length, '3 1 1', 'exemple fictif : 3 demandes');
   }, {groupe: 'C. Cohérence', etat: true});
 
   /* ================================================================

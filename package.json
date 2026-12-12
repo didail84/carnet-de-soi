@@ -1,7 +1,7 @@
 {
   "name": "carnet-de-soi",
   "productName": "Le Carnet de Soi",
-  "version": "1.18.0",
+  "version": "1.19.0",
   "description": "Gestion d'une association de yoga et de bien-être : adhérents, planning et présences, cartes de séances, paiements, accompagnements, stages, comptabilité, communication.",
   "author": {
     "name": "Didier Beltran"
@@ -16,7 +16,7 @@
   },
   "scripts": {
     "start": "electron .",
-    "test": "node tests/banc-socle.js && node tests/banc-noeud.js && node tests/banc-agenda.js && node tests/banc-helloasso.js && node tests/banc-gsheet.js && node tests/banc-pdf.js && electron . --banc-essai --no-sandbox",
+    "test": "node tests/banc-socle.js && node tests/banc-noeud.js && node tests/banc-agenda.js && node tests/banc-helloasso.js && node tests/banc-gsheet.js && node tests/banc-annuaire.js && node tests/banc-pdf.js && electron . --banc-essai --no-sandbox",
     "test:socle": "node tests/banc-socle.js",
     "test:serie": "node tests/serie.js",
     "test:complet": "node tests/serie.js --complet",
@@ -48,6 +48,7 @@
       "agenda-main.js",
       "helloasso-main.js",
       "gsheet-main.js",
+      "annuaire-main.js",
       "package.json",
       "app/**",
       "build/icon.png"
@@ -57,7 +58,14 @@
       "buildResources": "build"
     },
     "win": {
-      "target": [{"target": "nsis", "arch": ["x64"]}],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icon.png"
     },
     "nsis": {
@@ -67,19 +75,33 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Le Carnet de Soi",
-      "installerLanguages": ["fr_FR"],
+      "installerLanguages": [
+        "fr_FR"
+      ],
       "language": "1036"
     },
     "mac": {
-      "target": [{"target": "dmg", "arch": ["x64", "arm64"]}],
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
       "category": "public.app-category.productivity",
       "identity": "-",
       "minimumSystemVersion": "12.0",
       "icon": "build/icon.png"
     },
-    "dmg": {"title": "Le Carnet de Soi ${version}"},
+    "dmg": {
+      "title": "Le Carnet de Soi ${version}"
+    },
     "linux": {
-      "target": ["AppImage"],
+      "target": [
+        "AppImage"
+      ],
       "category": "Office",
       "icon": "build/icon.png"
     },

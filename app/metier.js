@@ -9,7 +9,7 @@
 (function (racine) {
   'use strict';
 
-  var VERSION_DONNEES = 15;  // 15 : statistiques du site internet (1.18.0) · 14 : échéances — péremption, abonnements, alertes (1.17.0) · 13 : suivi des envois (campagnes) (1.15.0) · 12 : contacts, sondages, listes d’appels, genre (1.14.0) · 11 : inscriptions par Google Sheet (1.13.0) · 10 : options, HelloAsso, suivi en yoga thérapie chiffré (1.12.0) · 9 : organisation des stages, durée de vie du matériel (1.11.0) · 8 : inventaire du matériel de yoga (1.10.0) · 7 : formations, disponibilités, liaison agenda Google/Outlook (1.7.0) · 6 : réglages, documents scannés par adhérent (1.5.0) · 2 : flyers, dépôts, documents, fiches (1.1.0) · 3 : créations PDF, publications, polices (1.2.0) · 4 : livres et suivi de lecture (1.3.0) · 5 : attente, rappels, imports, satisfaction, séances (1.4.0)
+  var VERSION_DONNEES = 16;  // 16 : lettres aux mairies, demandes de salle (1.19.0) · 15 : statistiques du site internet (1.18.0) · 14 : échéances — péremption, abonnements, alertes (1.17.0) · 13 : suivi des envois (campagnes) (1.15.0) · 12 : contacts, sondages, listes d’appels, genre (1.14.0) · 11 : inscriptions par Google Sheet (1.13.0) · 10 : options, HelloAsso, suivi en yoga thérapie chiffré (1.12.0) · 9 : organisation des stages, durée de vie du matériel (1.11.0) · 8 : inventaire du matériel de yoga (1.10.0) · 7 : formations, disponibilités, liaison agenda Google/Outlook (1.7.0) · 6 : réglages, documents scannés par adhérent (1.5.0) · 2 : flyers, dépôts, documents, fiches (1.1.0) · 3 : créations PDF, publications, polices (1.2.0) · 4 : livres et suivi de lecture (1.3.0) · 5 : attente, rappels, imports, satisfaction, séances (1.4.0)
   var CDS = {VERSION_DONNEES: VERSION_DONNEES};
 
   /* ---------- Petits outils ---------- */
@@ -101,7 +101,7 @@
       individuels: [], stages: [], depenses: [], ag: [],
       flyers: [], depots: [], documents: [], fiches: [],
       creations: [], publications: [], polices: [], comptesPub: {}, livres: [], suiviLivres: {},
-      materiel: [], helloasso: {derniere: ''}, therapie: null, gsheet: {derniere: '', dernierEnvoi: '', correspondances: {}, inscriptions: {}, ignorees: {}}, contacts: [], sondages: [], appels: [], campagnes: [], abonnements: [], echeancesEtat: {}, echeancesNotif: '', siteStats: {}, formations: [], disponibilites: [], agendaSync: {fournisseur: '', calendrierId: '', liens: {}, derniere: '', occupes: [], journal: []},
+      materiel: [], helloasso: {derniere: ''}, therapie: null, gsheet: {derniere: '', dernierEnvoi: '', correspondances: {}, inscriptions: {}, ignorees: {}}, contacts: [], sondages: [], appels: [], campagnes: [], abonnements: [], echeancesEtat: {}, echeancesNotif: '', siteStats: {}, lettres: {}, mairies: {}, gitesPrives: [], demandesLieux: [], formations: [], disponibilites: [], agendaSync: {fournisseur: '', calendrierId: '', liens: {}, derniere: '', occupes: [], journal: []},
       reglages: {}, rappelsFaits: {}, imports: [], pointages: [], satisfaction: [], seancesCreees: [], defis: [],
       postures: CDS.POSTURES.map(function (p) { return Object.assign({}, p); }),
       seancesTypes: CDS.SEANCES_TYPES.map(function (s) { return JSON.parse(JSON.stringify(s)); }),

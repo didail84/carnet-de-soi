@@ -1,5 +1,14 @@
 /* Le Carnet de Soi — historique des versions (affiché dans 🛡 › Versions). Le plus récent en premier. */
 window.QUALITE_JOURNAL = [
+  {version: '1.19.0', date: '2026-12-12', lignes: [
+    'Nouvelle rubrique « Lettres aux mairies » pour demander une salle ou un gîte : Mairies, Écrire, Suivi, Gîtes privés, Réglages.',
+    'Mairies : les 158 communes à moins de 30 km de Châteauneuf-Miravail, Montfroc et Séderon (04, 05, 26, 84), triées par distance ; rayon et communes de départ réglables ; liste fournie, utilisable sans Internet.',
+    'Coordonnées des mairies (adresse, téléphone, e-mail, site, horaires) depuis l’annuaire officiel service-public.gouv.fr, ou saisies ; on écrit à « Madame la Maire, Monsieur le Maire » si le nom n’est pas connu.',
+    '8 lettres types modifiables : salle pour les cours, stage, prêt gratuit avec contrepartie, gîte communal, séminaire (salle et hébergement), gîte privé, relance, remerciement ; remplies automatiquement pour chaque mairie cochée.',
+    'Envoi : PDF à en-tête de l’association (une page par lettre, adresse pour enveloppe à fenêtre), mail par la messagerie ou par Gmail avec la lettre jointe, copie du texte ; aide de l’assistant (il ne reçoit que la lettre).',
+    'Suivi des demandes : réponse, lieu proposé, places, prix, relance proposée après 15 jours (dans Échéances et en pastille), création du lieu dans le planning ou dans l’organisation d’un stage ; Excel.',
+    'Données en version 16 : les sauvegardes 1.18 s’ouvrent sans perte.'
+  ]},
   {version: '1.18.0', date: '2026-12-12', lignes: [
     'Statistiques › Site internet : visiteurs et pages vues par jour, sur 7 jours, 30 jours, le mois, le mois dernier, la saison ou 12 mois, comparés à la période précédente ; pages vues dans la dernière heure ; courbe des visites, jours de la semaine.',
     'Pages les plus vues (classées : cours, stages, tarifs, thérapie, contact…) et origine des visiteurs (Google, Facebook, Instagram, autres moteurs, assistants IA, messageries, accès direct, autres sites).',

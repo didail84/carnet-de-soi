@@ -22,6 +22,10 @@ ipcRenderer.on('carnet:avantFermeture', () => {
   Promise.resolve().then(() => (surFermeture ? surFermeture() : null)).catch(() => null).then(() => ipcRenderer.send('carnet:fermetureOk'));
 });
 contextBridge.exposeInMainWorld('carnetFermeture', {surFermeture: (fn) => { if (typeof fn === 'function') surFermeture = fn; }});
+contextBridge.exposeInMainWorld('carnetAnnuaire', {
+  communes: (dep) => ipcRenderer.invoke('carnet:annuaireCommunes', dep),
+  mairie: (o) => ipcRenderer.invoke('carnet:annuaireMairie', o)
+});
 contextBridge.exposeInMainWorld('carnetGSheet', {
   statut: () => ipcRenderer.invoke('carnet:gsStatut'), identifiants: (o) => ipcRenderer.invoke('carnet:gsIdentifiants', o),
   connecter: (o) => ipcRenderer.invoke('carnet:gsConnecter', o), annuler: () => ipcRenderer.invoke('carnet:gsAnnuler'),

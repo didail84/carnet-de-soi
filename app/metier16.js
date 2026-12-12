@@ -48,6 +48,7 @@
     ['assistant', 'Mon assistant', 'Rédiger une annonce, un message, préparer une séance'],
     ['enligne', 'Paiement en ligne', 'HelloAsso : liens, paiements reçus, paiement sur place'],
     ['echeances', 'Échéances', 'Péremption du matériel, fin des abonnements, adhésions'],
+    ['lettres', 'Lettres aux mairies', 'Demander une salle ou un gîte : lettres types, suivi, relances'],
     ['contacter', 'Contacter', 'Mail, SMS, WhatsApp, appels groupés, sondages, fichiers Excel'],
     ['gsheet', 'Inscriptions Google Sheet', 'La feuille des élèves : réservations, places, envoi WhatsApp'],
     ['therapie', 'Suivi yoga thérapie', 'Fiche, séances, programme à la maison, bilan'],

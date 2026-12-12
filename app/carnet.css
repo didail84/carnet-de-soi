@@ -838,3 +838,16 @@ tr.v114-fait td { color: var(--texte-2); }
 .v118-etat { margin: 0 8px; }
 .v118-cats { margin-top: 10px; }
 .v118-bas { margin-top: 10px; }
+
+/* ---------- 1.19 : lettres aux mairies ---------- */
+.v119-lettre { background: #fff; color: #222; border: 1px solid var(--bord, #ddd); border-radius: 6px; padding: 28px 32px; max-width: 720px; margin: 8px 0 14px; font: 14px/1.55 Georgia, 'Times New Roman', serif; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+.v119-lettre p { margin: 0 0 10px; }
+.v119-tete { display: flex; justify-content: space-between; gap: 24px; font-size: 13px; margin-bottom: 18px; }
+.v119-tete > div:first-child { color: #2e5a46; }
+.v119-dest { min-width: 42%; padding-top: 32px; }
+.v119-date { text-align: right; }
+.v119-sign { margin-left: 52%; }
+.v119-ecrire .champ textarea { min-height: 52px; }
+.v119-form-modele textarea[data-k=corps] { min-height: 340px; font-family: inherit; }
+[data-theme="dark"] .v119-lettre { background: #fbfaf7; }
+@media print { .v119-lettre { box-shadow: none; border: 0; } }

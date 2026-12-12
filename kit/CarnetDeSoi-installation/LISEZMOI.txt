@@ -2,7 +2,7 @@ LE CARNET DE SOI - mode d'emploi rapide
 ========================================
 
 INSTALLER (Windows)
-1. Le plus simple : telecharger CarnetDeSoi-1.18.0-win-x64.exe sur
+1. Le plus simple : telecharger CarnetDeSoi-1.19.0-win-x64.exe sur
    https://github.com/didail84/carnet-de-soi/releases et double-cliquer dessus.
    Si Windows affiche "Windows a protege votre ordinateur" : cliquer sur
    "Informations complementaires" puis "Executer quand meme" (logiciel non signe).
@@ -53,6 +53,15 @@ BIBLIOTHEQUE (version 1.3)
   (les couvertures s'affichent quand l'ordinateur est connecte a Internet).
 - Onglet Ressources gratuites : fiches d'autres organismes a ouvrir ; pour les
   distribuer aux adherents, demander l'accord de l'organisme.
+
+NOUVEAUTES 1.19 (lettres aux mairies)
+- Plus d'outils > Lettres aux mairies : les communes a moins de 30 km de
+  Chateauneuf-Miravail, Montfroc et Sederon, triees par distance.
+- Coordonnees des mairies depuis l'annuaire officiel (bouton), 8 lettres
+  types (salle, stage, pret gratuit, gite communal, seminaire, gite prive,
+  relance, remerciement), PDF a imprimer ou mail, suivi des reponses et
+  relance apres 15 jours.
+- A faire une fois : Reglages > Association : remplir l'adresse.
 
 NOUVEAUTES 1.18 (visites du site internet)
 - Statistiques > Site internet : visiteurs, pages vues, pages les plus vues,

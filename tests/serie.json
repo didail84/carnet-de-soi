@@ -23,6 +23,7 @@
     "app/metier115.js",
     "app/metier117.js",
     "app/metier118.js",
+    "app/metier119.js",
     "app/qualite/journal.js",
     "app/qualite/qualite.js",
     "app/qualite/cas-reels.js",
@@ -51,10 +52,11 @@
       "app/metier114.js",
       "app/metier115.js",
       "app/metier117.js",
-      "app/metier118.js"
+      "app/metier118.js",
+      "app/metier119.js"
     ],
     "commande": "node tests/banc-noeud.js",
-    "mutants": 220,
+    "mutants": 240,
     "seuil": 0.9,
     "objectif": 0.7,
     "zones": {
@@ -113,6 +115,10 @@
       "app/metier118.js": {
         "debut": "  /* ================== Classement des sources",
         "fin": "  /* ================== 7. Excel"
+      },
+      "app/metier119.js": {
+        "debut": "/* ================== 1. Les communes",
+        "fin": "/* ================== Comment faire"
       }
     }
   },
