@@ -56,7 +56,8 @@ jobs:
         env:
           W: ${{ secrets.CREATEUR_WHATSAPP }}
           C: ${{ secrets.CREATEUR_COMMUNAUTE }}
-        run: node -e "require('fs').writeFileSync('app/createur.json', JSON.stringify({whatsapp: process.env.W || '', communaute: process.env.C || ''}))"
+        run: |
+          node -e "require('fs').writeFileSync('app/createur.json', JSON.stringify({whatsapp: process.env.W || '', communaute: process.env.C || ''}))"
       - run: npm run ${{ matrix.cmd }}
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
