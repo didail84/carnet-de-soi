@@ -1,0 +1,125 @@
+{
+  "logiciel": "Le Carnet de Soi",
+  "page": "app/index.html",
+  "depot": "didail84/carnet-de-soi",
+  "bancNoeud": [
+    "app/metier.js",
+    "app/metier14.js",
+    "app/metier15.js",
+    "app/metier16.js",
+    "app/metier17.js",
+    "app/metier18.js",
+    "app/sequences.js",
+    "app/publication.js",
+    "app/fiches.js",
+    "app/pictos.js",
+    "app/livres.js",
+    "app/yoga.js",
+    "app/metier19.js",
+    "app/metier111.js",
+    "app/metier112.js",
+    "app/metier113.js",
+    "app/metier114.js",
+    "app/metier115.js",
+    "app/metier117.js",
+    "app/metier118.js",
+    "app/qualite/journal.js",
+    "app/qualite/qualite.js",
+    "app/qualite/cas-reels.js",
+    "app/qualite/cas-reference.js"
+  ],
+  "exclure": [
+    "Tout effacer",
+    "Effacer l’exemple",
+    "Supprimer",
+    "Importer"
+  ],
+  "attendre": 2500,
+  "mutation": {
+    "fichiers": [
+      "app/metier.js",
+      "app/metier14.js",
+      "app/metier15.js",
+      "app/metier16.js",
+      "app/metier17.js",
+      "app/metier18.js",
+      "app/yoga.js",
+      "app/metier19.js",
+      "app/metier111.js",
+      "app/metier112.js",
+      "app/metier113.js",
+      "app/metier114.js",
+      "app/metier115.js",
+      "app/metier117.js",
+      "app/metier118.js"
+    ],
+    "commande": "node tests/banc-noeud.js",
+    "mutants": 220,
+    "seuil": 0.9,
+    "objectif": 0.7,
+    "zones": {
+      "app/metier.js": {
+        "debut": "/* ---------- Saison",
+        "fin": "/* Modèles de flyers"
+      },
+      "app/metier14.js": {
+        "debut": "/* ================== Réservations",
+        "fin": "/* ================== Défis"
+      },
+      "app/metier15.js": {
+        "debut": "/* ================== Réglages",
+        "fin": "/* ================== Migration v6"
+      },
+      "app/metier16.js": {
+        "debut": "  var VIDES",
+        "fin": "  C.JARGON"
+      },
+      "app/metier17.js": {
+        "debut": "/* ================== Petits outils d'heures",
+        "fin": "/* ================== Exemple (entraînement"
+      },
+      "app/yoga.js": {
+        "debut": "/* ---------------- Outils",
+        "fin": "  racine.CDS_YOGA = {"
+      },
+      "app/metier19.js": {
+        "debut": "  function quantite(v)",
+        "fin": "  /* Exemple : un peu"
+      },
+      "app/metier111.js": {
+        "debut": "  function lire(regle, v, nom)",
+        "fin": "  /* ================== Migration v9"
+      },
+      "app/metier112.js": {
+        "debut": "  /* Commandes lues par l'API",
+        "fin": "  /* Chiffrement (AES-GCM"
+      },
+      "app/metier113.js": {
+        "debut": "  /* Format de la feuille et colonnes",
+        "fin": "  /* ================== 8. Envoi"
+      },
+      "app/metier114.js": {
+        "debut": "  C.analyseStrategie = function",
+        "fin": "  /* Pour l'assistant IA"
+      },
+      "app/metier115.js": {
+        "debut": "  /* ================== 2. Réponses",
+        "fin": "  /* ================== 7. Excel"
+      },
+      "app/metier117.js": {
+        "debut": "  /* ================== 1. Péremption",
+        "fin": "  /* Notification Windows"
+      },
+      "app/metier118.js": {
+        "debut": "  /* ================== Classement des sources",
+        "fin": "  /* ================== 7. Excel"
+      }
+    }
+  },
+  "bancs": [
+    "node tests/banc-pdf.js"
+  ],
+  "avant": [
+    "tests/avant-serie.js"
+  ]
+}

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Carnet de Soi</title>
+<meta name="claude:search" content="Logiciel de gestion d'une association de Hatha yoga et de yoga thérapie : adhérents, planning des cours et pointage des présences, cartes de séances, encaissements et remise de chèques, accompagnements individuels, stages, comptabilité et communication. Interface claire en français avec barre latérale sombre et accent vert sauge. Version page en mode réduit d'une application de bureau.">
+<link rel="stylesheet" href="carnet.css">
+<link rel="stylesheet" href="socle/socle.css">
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side">
+    <div class="logo">
+      <img class="logo-asso" src="logo-association.png" alt="">
+      <div><b>Le Carnet de Soi</b><small id="nom-asso">Un chemin vers Soi</small></div>
+    </div>
+    <nav id="nav">
+      <h6>Principal</h6>
+      <button data-vue="yoga"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M4 11c3 1 5 1 8 1s5 0 8-1M12 12v4M7 21c1.5-3 3-5 5-5s3.5 2 5 5"/></svg><span class="txt">Le yoga</span></button>
+      <button data-vue="tableau"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="txt">Tableau de bord</span></button>
+      <button data-vue="calendrier"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><rect x="7" y="13" width="4" height="4" rx="1"/></svg><span class="txt">Mon calendrier</span></button>
+      <button data-vue="adherents"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.7 3.4-5.5 6.5-5.5s5.7 1.8 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.5c2.6.2 4.3 1.8 5 4.5"/></svg><span class="txt">Adhérents</span><span class="pastille" id="past-adh" hidden></span></button>
+      <button data-vue="planning"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M8 17h6"/></svg><span class="txt">Planning et présences</span></button>
+      <button data-vue="paiements"><svg class="ico" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10.5h19M6.5 15h4"/></svg><span class="txt">Cartes et paiements</span><span class="pastille" id="past-pay" hidden></span></button>
+      <button data-vue="individuels"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M5 21c.9-4 3.6-6 7-6s6.1 2 7 6"/><path d="M18 4l1.5 1.5L22 3"/></svg><span class="txt">Accompagnements</span></button>
+      <button data-vue="stages"><svg class="ico" viewBox="0 0 24 24"><path d="M3 20l6.5-11 4 6 2.5-3.5L21 20z"/><circle cx="17" cy="6" r="2"/></svg><span class="txt">Stages et ateliers</span></button>
+      <button data-vue="orga"><svg class="ico" viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6M8 11h2M14 11h2"/></svg><span class="txt">Organiser un stage</span></button>
+      <button data-vue="enligne"><svg class="ico" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M7 15h3"/><path d="M15 15.5l1.5 1.5 3-3"/></svg><span class="txt">Paiement en ligne</span></button>
+      <button data-vue="therapie"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/><path d="M9 12h2l1-2 1.5 4 1-2H17"/></svg><span class="txt">Suivi yoga thérapie</span></button>
+      <button data-vue="assistant"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span class="txt">Mon assistant</span></button>
+      <button data-vue="gsheet"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg><span class="txt">Inscriptions Google Sheet</span></button>
+      <button data-vue="contacter"><svg class="ico" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><span class="txt">Contacter</span></button>
+      <button data-vue="echeances"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 13v3l2 1"/></svg><span class="txt">Échéances</span><span class="pastille" id="past-ech" hidden></span></button>
+      <button data-vue="formations"><svg class="ico" viewBox="0 0 24 24"><path d="M2.5 9L12 4.5 21.5 9 12 13.5z"/><path d="M6 11v5c1.6 1.6 3.8 2.5 6 2.5s4.4-.9 6-2.5v-5M21.5 9v6"/></svg><span class="txt">Formations</span></button>
+      <button data-vue="association"><svg class="ico" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v9M19 10v9M9.5 10v9M14.5 10v9M3 21h18"/></svg><span class="txt">Association et compta</span></button>
+      <h6>Outils</h6>
+      <button data-vue="flyers"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.5"/><circle cx="12" cy="9" r="2.5"/><path d="M8 15h8M9 18h6"/></svg><span class="txt">Flyers</span><span class="pastille" id="past-fly" hidden></span></button>
+      <button data-vue="studio"><svg class="ico" viewBox="0 0 24 24"><path d="M6 2.5h8l4.5 4.5v14.5H6z"/><path d="M14 2.5V7h4.5M9 12h6M9 15.5h6M9 19h3.5"/></svg><span class="txt">Studio PDF</span></button>
+      <button data-vue="publier"><svg class="ico" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/></svg><span class="txt">Publier</span><span class="pastille" id="past-pub" hidden></span></button>
+      <button data-vue="communication"><svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/></svg><span class="txt">Communication</span></button>
+      <button data-vue="bibliotheque"><svg class="ico" viewBox="0 0 24 24"><path d="M12 4c2.5 3 3 6 0 9.5C9 10 9.5 7 12 4z"/><path d="M4 13.5c4-.5 6.5 1 8 4.5-4 .7-6.7-.6-8-4.5zM20 13.5c-4-.5-6.5 1-8 4.5 4 .7 6.7-.6 8-4.5z"/><path d="M6 21h12"/></svg><span class="txt">Bibliothèque</span></button>
+      <button data-vue="stats"><svg class="ico" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span class="txt">Statistiques</span></button>
+    </nav>
+    <div class="bas">
+      <button data-vue="sauvegarde"><svg class="ico" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg><span class="txt">Sauvegarde</span></button>
+      <button data-vue="reglages"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="txt">Réglages</span></button>
+      <button data-vue="aide"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5v.1"/></svg><span class="txt">Aide</span></button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="menus" id="menus"></div>
+    <div class="bandeau" id="bandeau-reduit" hidden></div>
+    <div class="bandeau exemple" id="bandeau-exemple" hidden>Données d’exemple fictives chargées. <button class="btn petit" id="btn-effacer-exemple">Effacer l’exemple et commencer pour de vrai</button></div>
+    <header class="top">
+      <h1 id="titre">Tableau de bord</h1><span class="sous" id="sous-titre"></span>
+      <span class="esp"></span>
+      <button class="recherche-btn" id="btn-recherche">🔍 Rechercher partout <kbd>Ctrl K</kbd></button>
+      <select class="saison" id="saison" title="Saison affichée"></select>
+      <button class="btn" id="btn-exporter">⤓ Enregistrer sous…</button>
+      <button class="btn prim" id="btn-nouveau">+ Nouveau…</button>
+    </header>
+    <div class="corps">
+      <section id="vue" tabindex="-1"></section>
+      <aside id="detail" aria-label="Détail"><div class="tete"><h2 id="detail-titre"></h2><button class="fermer" id="detail-fermer" title="Fermer (Échap)">×</button></div><div class="contenu" id="detail-contenu"></div></aside>
+    </div>
+  </div>
+</div>
+
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/xlsx.full.min.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="lib/pdf-lib.min.js"></script>
+<script src="lib/fontkit.umd.min.js"></script>
+<script src="lib/pdf.min.js"></script>
+<script src="socle/socle.js"></script>
+<script src="metier.js"></script>
+<script src="metier14.js"></script>
+<script src="sequences.js"></script>
+<script src="metier15.js"></script>
+<script src="metier16.js"></script>
+  <script src="metier17.js"></script>
+  <script src="metier18.js"></script>
+<script src="qualite/journal.js"></script>
+<script src="qualite/qualite.js"></script>
+<script src="qualite/cas-reels.js"></script>
+<script src="qualite/cas-reference.js"></script>
+<script src="ui.js"></script>
+<script src="media.js"></script>
+<script src="editeur/accessoires.js"></script>
+<script src="editeur/rendu.js"></script>
+<script src="editeur/editeur.js"></script>
+<script src="publication.js"></script>
+<script src="retouche/retouche.js"></script>
+<script src="flyers.js"></script>
+<script src="studio.js"></script>
+<script src="publier.js"></script>
+<script src="fiches.js"></script>
+<script src="pictos.js"></script>
+<script src="livres.js"></script>
+<script src="yoga.js"></script>
+<script src="metier19.js"></script>
+<script src="metier111.js"></script>
+<script src="metier112.js"></script>
+<script src="metier113.js"></script>
+<script src="metier114.js"></script>
+<script src="metier115.js"></script>
+<script src="metier117.js"></script>
+<script src="metier118.js"></script>
+<script src="bibliotheque.js"></script>
+<script src="v14.js"></script>
+<script src="v15.js"></script>
+<script src="v15-reglages.js"></script>
+<script src="v16.js"></script>
+  <script src="v17.js"></script>
+  <script src="v18.js"></script>
+  <script src="v19.js"></script>
+  <script src="v111.js"></script>
+  <script src="v112.js"></script>
+  <script src="v113.js"></script>
+  <script src="v114.js"></script>
+  <script src="v115.js"></script>
+  <script src="v116.js"></script>
+  <script src="v117.js"></script>
+  <script src="v118.js"></script>
+<script src="socle/hote-carnet-de-soi.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+node_modules/
+# Numéro du créateur (écrit par l'installateur, jamais publié)
+createur.json
+dist/
+.env
+*.env
+controle-qualite.json
+controle-serie*.json
+tests/controle-test-du-test.json
+*.original-test-du-test
+.DS_Store
+Thumbs.db

@@ -1,0 +1,209 @@
+LE CARNET DE SOI - mode d'emploi rapide
+========================================
+
+INSTALLER (Windows)
+1. Le plus simple : telecharger CarnetDeSoi-1.18.0-win-x64.exe sur
+   https://github.com/didail84/carnet-de-soi/releases et double-cliquer dessus.
+   Si Windows affiche "Windows a protege votre ordinateur" : cliquer sur
+   "Informations complementaires" puis "Executer quand meme" (logiciel non signe).
+2. En secours : double-cliquer sur Installer_Windows.bat (Node.js doit etre installe,
+   https://nodejs.org/fr). L'installateur arrive sur le Bureau.
+
+PREMIERS REGLAGES
+- Reglages : verifier les coordonnees de l'association, le RNA, l'IBAN et les tarifs
+  (supplement de deplacement a domicile : a choisir).
+- Planning > Lieux, puis Cours de la semaine (jour, heure, nombre de places).
+- Adherents : ajouter chaque personne, son adhesion et sa carte.
+- Facultatif : cle Gemini gratuite pour l'assistant (Reglages > Assistant IA),
+  code de verrouillage, mot de passe des notes privees (A NOTER : sans lui, les
+  notes ne peuvent plus etre lues).
+- Pour decouvrir : Sauvegarde > Charger l'exemple fictif, puis "Effacer l'exemple".
+
+OU SONT LES DONNEES
+- Dans le logiciel lui-meme, sur cet ordinateur (rien n'est envoye sur Internet).
+- Copies automatiques : Documents\Didail\Sauvegardes (une par jour, et toutes les
+  30 minutes en cas de changement). Restaurer : Reglages (roue en bas) > Sauvegardes.
+- Conseil : une fois par mois, Sauvegarde > Exporter la sauvegarde sur une cle USB.
+
+FLYERS ET BIBLIOTHEQUE (version 1.1)
+- Flyers : choisir un modele, ajouter une photo, cliquer sur les textes pour les
+  modifier, puis "Imprimer / exporter" (planche A4 a decouper, PDF imprimeur, image).
+- Bibliotheque : fiches a imprimer et livret PDF ; "Mes documents PDF" pour ranger
+  vos propres PDF.
+- ATTENTION : photos et documents ne sont pas dans la sauvegarde automatique.
+  Bibliotheque > Mes documents PDF > "Sauvegarder documents et photos" (cle USB).
+
+EDITEUR, STUDIO PDF ET PUBLIER (version 1.2)
+- Flyers et Studio PDF : bouton "Accessoires..." et "Pastilles...", Maj+clic pour
+  choisir plusieurs elements, puis aligner / grouper / verrouiller.
+- Studio PDF > Modifier un PDF : ouvrir un PDF, choisir un outil (texte, signature,
+  tampon, caviarder...), puis "Enregistrer le PDF" (l'original n'est pas modifie).
+- Publier > Comptes, a faire une seule fois :
+  * Site : dans WordPress, Comptes > Profil > Mots de passe d'application,
+    nom "Carnet de Soi", copier le mot de passe dans le logiciel.
+  * Facebook / Instagram : il faut une Page Facebook et un compte Instagram
+    professionnel relie a cette Page, puis une application sur
+    developers.facebook.com (les etapes sont ecrites dans le logiciel).
+  * Les mots de passe restent chiffres sur cet ordinateur : apres une
+    reinstallation sur un autre PC, il faut reconnecter les comptes.
+
+BIBLIOTHEQUE (version 1.3)
+- 40 fiches illustrees, dont alimentation et hydratation.
+- Onglet Livres : couverture, resume, lecture gratuite pour les livres anciens
+  (les couvertures s'affichent quand l'ordinateur est connecte a Internet).
+- Onglet Ressources gratuites : fiches d'autres organismes a ouvrir ; pour les
+  distribuer aux adherents, demander l'accord de l'organisme.
+
+NOUVEAUTES 1.18 (visites du site internet)
+- Statistiques > Site internet : visiteurs, pages vues, pages les plus vues,
+  d'ou viennent les visiteurs, effet des publications et des messages,
+  conseils. Visites de la semaine sur l'accueil.
+- A faire une fois sur le site : Extensions > Ajouter > "Koko Analytics"
+  > Installer > Activer. Puis Statistiques > Site internet > Liaison >
+  "Tester et lire les chiffres" (le site doit etre relie dans Publier).
+- Option : Google Analytics, si le site l'utilise deja.
+
+NOUVEAUTES 1.17 (echeances)
+- Nouvelle rubrique Echeances : peremption du materiel, fin des
+  abonnements (assurance, salle, site, telephone...), date limite pour
+  resilier, adhesions a renouveler avant le 31 aout.
+- Alertes 30 jours puis 7 jours avant (reglable) : sur l'accueil, dans la
+  barre de gauche et en notification Windows une fois par jour.
+- Bouton Renouvele : la date avance et la depense peut etre notee.
+- Materiel : remplir "Perime le" sur une ligne pour etre prevenue.
+
+NOUVEAUTES 1.16 : sauvegarde automatique a la fermeture du logiciel
+(et de chaque fiche modifiee). Rien a regler.
+
+NOUVEAUTES 1.15 (suivi des envois)
+- Contacter > Suivi des envois : chaque message envoye est garde ; on coche
+  les reponses (favorable, defavorable) ; venues, reservations, inscriptions
+  et paiements qui suivent sont comptes tout seuls.
+- Statistiques > Analyse et strategie > Messages et sondages : ce qui marche
+  le mieux (moyen, jour, heure, age...), qui ne repond jamais, trop de
+  messages, conseils.
+- Option : reponses aux mails reperees dans Gmail (Compte Google).
+
+NOUVEAUTES 1.14 (contacter et statistiques)
+- Fiche adherent : genre, moyens de contact a cocher (WhatsApp, SMS, appel,
+  mail), moyen prefere ; boutons pour appeler ou ecrire en un clic.
+- Rubrique "Contacter" : envoi groupe, sondages "qui sera la ?", listes
+  d'appels, fichiers Excel, carnet d'adresses pour le telephone.
+- Mails envoyes depuis Gmail avec piece jointe : onglet "Compte Google".
+- Statistiques > Analyse et strategie : profil, frequentation, fidelite,
+  conseils tires des chiffres, export Excel.
+
+NOUVEAUTES 1.13 (inscriptions par Google Sheet)
+- Reglages > Options : cocher "Inscriptions par Google Sheet".
+- Rubrique "Inscriptions Google Sheet" > Liaison et colonnes : coller le lien
+  de la feuille, puis "Relier mon compte Google" (le navigateur s'ouvre).
+- Les inscriptions reconnues deviennent des reservations (liste d'attente si
+  complet). Les autres attendent votre choix, qui est retenu.
+- Envoyer par WhatsApp : lien de la feuille + places de la semaine.
+- Option : places restantes ecrites dans un onglet a part de la feuille.
+
+NOUVEAUTES 1.12.1 : logo de l'association (l'arbre) sur l'accueil, le menu et les PDF.
+
+NOUVEAUTES 1.12 (options a cocher)
+- Reglages > Options : cocher pour activer, decocher pour cacher (rien n'est efface).
+- Paiement en ligne HelloAsso : liens dans les messages et les flyers, paiements
+  recus recuperes sans doublon, paiement immediat sur place (QR code).
+- Suivi en yoga therapie : fiche, seances, programme a la maison, bilan.
+  Chiffre par un code : SANS CE CODE, LES SUIVIS NE PEUVENT PAS ETRE RELUS.
+- Mon assistant : annonces, messages, textes du site, seances, questions.
+  Cle Gemini gratuite conseillee ; sans elle, modeles tout prets.
+
+NOUVEAUTES 1.11 (organiser un stage)
+- Materiel : duree de vie indicative, colonne "A changer vers", alerte quand
+  du materiel arrive en fin de vie.
+- "Organiser un stage" : salle pretee ou louee, repas, couchage, chambres,
+  programme, intervenants, taches, materiel, infos pratiques, bilan.
+- Prix conseille : salle, honoraires et frais repartis sur tous les
+  participants, repas par personne, supplement hebergement.
+- Regimes alimentaires effaces automatiquement apres le stage.
+
+NOUVEAUTES 1.10 (materiel)
+- "Le yoga" > "Materiel" : le materiel du Hatha yoga et un comparatif de prix
+  (releves le 11/12/2026, a verifier avant d'acheter).
+- Inventaire du materiel de l'association, valeur, achat note en depense.
+- "Equiper un cours" : ce qui manque pour N eleves et le cout ; liste d'achat PDF.
+
+NOUVEAUTES 1.9 (le yoga au centre)
+- Les massages, l'alimentation et le "mode de vie" sont retires : fiches, livres,
+  ressources et flyer "Atelier massage" (remplace par "Atelier Hatha yoga").
+- Nouvelle rubrique "Le yoga" : 30 styles de yoga expliques (origine, differences,
+  bienfaits, pour qui, precautions), recherche, filtres, comparaison et PDF.
+- Onglets "Le Hatha yoga", "Pranayama", "Les postures" (nom sanskrit et dessin)
+  et "Mots du yoga".
+- 10 nouvelles fiches : seance de Hatha yoga, huit membres, yamas et niyamas,
+  textes du Hatha yoga, bandhas, mudras, bhramari, kapalabhati, sitali, trataka.
+- Vos fiches personnelles deja rangees en "massage" ou "mode de vie" sont gardees
+  et classees en "Hatha yoga".
+
+NOUVEAUTES 1.8 (WhatsApp)
+- Fiche d'un adherent : bouton "WhatsApp" a cote du telephone.
+- Messages prets (deplacement, annulation, place liberee, rappels, Prevenir les
+  gens, disponibilites) : bouton "WhatsApp". Pour un groupe, WhatsApp s'ouvre avec
+  le message pret et vous choisissez le groupe.
+- Besoin d'aide ? : "Envoyer par WhatsApp" (le numero est demande la premiere fois).
+- Bouton bulle en bas a droite : "Contacter le createur" et la communaute WhatsApp.
+- Pour Didier : le numero ne doit pas etre dans le code. Dans GitHub, depot >
+  Settings > Secrets and variables > Actions : CREATEUR_WHATSAPP (et
+  CREATEUR_COMMUNAUTE). Kit de secours : creer app\createur.json avant d'installer :
+  {"whatsapp": "06 ...", "communaute": "https://chat.whatsapp.com/..."}
+
+NOUVEAUTES 1.7 (un seul calendrier)
+- Mon calendrier : cours, accompagnements, stages et formations ensemble, en
+  Jour, Semaine ou Mois, chacun de sa couleur.
+- Cliquer sur un moment libre : cours particulier, stage ou formation, avec la date
+  et l'heure deja remplies. Faire glisser un rendez-vous pour le deplacer : un
+  message pret a envoyer s'ouvre pour prevenir les personnes.
+- Chevauchements signales (cadre rouge), avec le temps de route des seances a
+  domicile (Reglages > Calendrier et agenda : vitesse moyenne, marge entre lieux).
+- Formations (Plus d'outils) : celles que vous donnez (participants, presences,
+  feuille d'emargement, attestations en PDF) et celles que vous suivez (cout, heures).
+- Mes disponibilites : vos creneaux habituels, la liste de ce qui est libre a copier
+  dans un SMS ou un e-mail, et un texte pour le site.
+- Google Agenda ou Outlook : Reglages > Calendrier et agenda. La personne qui aide
+  cree UNE FOIS l'identifiant de l'application (marche a suivre dans l'ecran), puis
+  "Relier mon agenda". Un calendrier "Yoga - Carnet de Soi" est cree et tenu a jour.
+  FamilyWall : y ajouter ce meme compte Google ou Outlook (FamilyWall Premium).
+
+NOUVEAUTES 1.6 (pour bien demarrer)
+- Au premier lancement, quelques questions preparent le logiciel, puis une
+  visite guidee montre ou tout se trouve.
+- Sur l'Accueil : "Que voulez-vous faire ?" avec de gros boutons.
+- Bloquee ? Bouton "Comment faire ?" en haut (ou F1), ou
+  "Besoin d'aide ?" en bas a gauche.
+- Une erreur ? Bouton "Annuler" en haut.
+- Pour s'exercer sans risque : Aide > "M'entrainer sans risque".
+- Menu complet : en bas a gauche, "Passer en mode complet".
+
+NOUVEAUTES 1.5
+- Le logiciel s'ouvre sur l'Accueil (modifiable dans Reglages > Accueil).
+- Imprimer : Ctrl+P ou le bouton Imprimer en haut (apercu page par page).
+- Scanner : bouton Scanner en haut. Le scanner doit etre installe dans
+  Windows (Parametres > Bluetooth et appareils > Imprimantes et scanners).
+  Sans scanner : "Photo d'un document" (photo prise au telephone).
+- Reglages : 11 onglets ; la recherche en haut retrouve un reglage.
+- Petites fleurs a cote des titres : cliquer pour replier ou deplier.
+- Bouton "?" a cote du titre de chaque ecran (ou F2) : aide de l'ecran.
+- Reglages > Sauvegarde et securite > "Copier sur une cle USB".
+
+NOUVEAUTES 1.4
+- A regler une fois dans Reglages : "Annulations et liste d'attente" (delai,
+  decompter ou non la seance d'un desistement tardif).
+- Cours : bouton Reserver dans la fiche d'une seance ; si c'est complet, la
+  personne va en liste d'attente et recupere la place si quelqu'un se desiste.
+- Communication > Rappels a envoyer : les messages du jour, prets a envoyer.
+- Inscriptions en ligne gratuites : creer un formulaire sur helloasso.com,
+  puis Cartes et paiements > Import HelloAsso avec le fichier exporte.
+- Cartes et paiements > Releve bancaire : fichier CSV telecharge sur le site
+  de la banque, pour pointer les remises de cheques et les virements.
+- Bibliotheque > Creer une seance, puis Mode en cours (minuteur, gong,
+  coherence cardiaque, relaxation lue par la voix de l'ordinateur ; sous
+  Windows, une voix francaise est installee par defaut).
+- Statistiques > Satisfaction ; Association > Diaporama d'AG (PDF).
+
+UN PROBLEME ?
+Bouton bouclier en bas a gauche (ou Ctrl+Maj+Q) > Signaler une erreur.

@@ -1,0 +1,187 @@
+/* Le Carnet de Soi — historique des versions (affiché dans 🛡 › Versions). Le plus récent en premier. */
+window.QUALITE_JOURNAL = [
+  {version: '1.18.0', date: '2026-12-12', lignes: [
+    'Statistiques › Site internet : visiteurs et pages vues par jour, sur 7 jours, 30 jours, le mois, le mois dernier, la saison ou 12 mois, comparés à la période précédente ; pages vues dans la dernière heure ; courbe des visites, jours de la semaine.',
+    'Pages les plus vues (classées : cours, stages, tarifs, thérapie, contact…) et origine des visiteurs (Google, Facebook, Instagram, autres moteurs, assistants IA, messageries, accès direct, autres sites).',
+    'Liaison par l’extension gratuite Koko Analytics (sans cookies) avec le compte WordPress déjà relié dans Publier, ou, en option, par Google Analytics (pays, villes, appareils, durée des visites, nouveaux visiteurs) avec le compte Google déjà relié.',
+    'Croisements : visites après chaque publication (par réseau) et après chaque envoi de messages ; visites des pages de stage comparées aux inscriptions ; visites, séances d’essai et nouveaux adhérents mois par mois ; conseils.',
+    'Chiffres gardés dans le logiciel (3 ans), mis à jour à l’ouverture puis toutes les heures ; visites de la semaine sur l’accueil ; Excel, PDF ; conseils de l’assistant (il ne reçoit que des chiffres).',
+    'Données en version 15 : les sauvegardes 1.17 s’ouvrent sans perte.'
+  ]},
+  {version: '1.17.0', date: '2026-12-12', lignes: [
+    'Nouvelle rubrique « Échéances » : tout ce qui arrive à échéance, au même endroit (À traiter, Calendrier sur 12 mois, Abonnements, Adhésions, Réglages).',
+    'Matériel : date de péremption facultative (trousse de secours, huiles essentielles, produits d’entretien…) ; la fin de vie déjà calculée (tapis, sangles…) passe aussi par les alertes.',
+    'Abonnements et contrats de l’association : montant, rythme, date de fin, reconduction automatique, préavis ; alerte avant la fin et avant la date limite pour résilier ; bouton « Renouvelé » qui avance la date et peut noter la dépense ; coût par an et par mois.',
+    'Adhésions : alerte en juillet-août pour les adhérents pas encore réinscrits pour la saison suivante, et relance groupée depuis Contacter avec un modèle de message.',
+    'Alertes 30 jours puis 7 jours avant (réglable), « Vu », « Reporter », « Remettre en alerte » ; rappel dans « À faire aujourd’hui », pastille dans la barre de gauche, notification Windows une fois par jour, et en option dans l’agenda Google ou Outlook relié.',
+    'Exports Excel et PDF des échéances, Excel des abonnements ; Statistiques › Abonnements.',
+    'Données en version 14 : les sauvegardes 1.16 s’ouvrent sans perte.'
+  ]},
+  {version: '1.16.0', date: '2026-12-12', lignes: [
+    'Sauvegarde automatique à la fermeture : en fermant la fenêtre ou en quittant le logiciel, une sauvegarde « fermeture » est faite avant que la fenêtre se ferme (8 secondes au plus), y compris la saisie en cours.',
+    'Page Claude : sauvegarde quand l’onglet est fermé ou caché, s’il y a eu des changements.',
+    'En refermant une fiche après un changement, sauvegarde discrète (au plus toutes les 2 minutes).',
+    'Les 10 dernières sauvegardes de fermeture sont gardées (Réglages › Sauvegardes).'
+  ]},
+  {version: '1.15.0', date: '2026-12-11', lignes: [
+    'Suivi des envois (Contacter › Suivi des envois) : chaque envoi groupé, sondage, liste d’appels ou message depuis une fiche est gardé, avec ses destinataires.',
+    'Réponses pointées par personne (favorable, défavorable, a répondu), collées depuis WhatsApp ou les SMS, reprises des sondages et des appels ; relance des seules personnes sans réponse ; Excel de chaque envoi.',
+    'Effets comptés tout seuls dans les 21 jours (réglable) : venue au cours, réservation, inscription au stage, paiement, demande de ne plus recevoir de messages.',
+    'Statistiques › Analyse et stratégie › Messages et sondages : taux de réponse, de réponses favorables et d’effet, délai de réponse ; par moyen, modèle, jour et moment d’envoi, âge, genre, ville, ancienneté ; meilleur moyen par âge ; ceux qui ne répondent jamais ou toujours ; alerte de trop de messages par mois ; conseils ; export Excel.',
+    'Option : réponses aux mails Gmail repérées toutes seules (expéditeur et date seulement, jamais le contenu).',
+    'L’ouverture des mails et la lecture des messages ne sont jamais mesurées (pas de mouchard).',
+    'Données en version 13 : l’historique des contacts devient des envois suivis ; les sauvegardes 1.14 s’ouvrent sans perte.'
+  ]},
+  {version: '1.14.0', date: '2026-12-11', lignes: [
+    'Fiche adhérent : genre (pour les statistiques), moyens de contact cochés (WhatsApp, SMS, appel, mail), moyen préféré, refus des messages ; boutons pour appeler, écrire un SMS, un WhatsApp ou un mail avec le message déjà écrit ; journal des contacts.',
+    'Nouvelle rubrique « Contacter » : envoi groupé par le moyen choisi ou le préféré de chacun (cours, séance, liste d’attente, stage, lieu, inactifs, personnes cochées), modèles avec {prénom}, {date}, {séance}…, heures de tranquillité.',
+    'Mail : envoi direct depuis Gmail avec pièce jointe (compte Google relié) ou messagerie en copie cachée. SMS : QR code à scanner (groupé ou un par un) ou Lien avec Windows. WhatsApp : au groupe ou un par un. Appels : liste à cocher (répondu, message laissé, à rappeler).',
+    'Sondages « qui sera là ? » : texte prêt à coller dans un sondage WhatsApp, version « répondez 1, 2 ou 3 » par SMS ou WhatsApp, pointage des réponses (« je viens » réserve, « je ne viens pas » libère la place), réponses collées reconnues.',
+    'Fichiers Excel tout prêts (places, planning du mois, inscrits d’une séance ou d’un stage, relevé, contacts, sondage) : téléchargés, joints aux mails, ou partagés par un lien Google Drive (jamais les listes avec des noms).',
+    'Carnet d’adresses (vCard) pour mettre tous les élèves dans le téléphone et créer le groupe WhatsApp.',
+    'Statistiques › Analyse et stratégie : âge, genre, ville, ancienneté, niveau, origine ; fréquentation par mois, jour, moment, cours ; fréquence par personne ; croisements ; fidélité (essais, rétention, inactifs) ; argent ; stages ; communication ; conseils tirés des chiffres ; export Excel ; avis de l’assistant (chiffres seulement).',
+    'Correction : au démarrage, deux lectures simultanées du fichier de liaison (Google, agenda, HelloAsso) pouvaient faire oublier des identifiants tout juste enregistrés.',
+    'Données en version 12 : les sauvegardes 1.13 s’ouvrent sans perte.'
+  ]},
+  {version: '1.13.0', date: '2026-12-11', lignes: [
+    'Nouvelle option « Inscriptions par Google Sheet » (Réglages › Options) et rubrique du même nom.',
+    'Lecture de la feuille : directement dans l’application de bureau (compte Google relié, lecture seule par défaut, relecture automatique toutes les 15 minutes), ou par fichier .csv/.xlsx et copier-coller partout.',
+    'Trois formats reconnus tout seuls : une ligne par inscription (formulaire Google), une colonne par séance, une ligne par séance. Colonnes réglables par leur titre ou leur lettre.',
+    'Personnes reconnues par le mail, le téléphone ou le nom (accents, ordre, majuscules) ; les cas douteux sont proposés, jamais choisis tout seuls ; les choix sont retenus.',
+    'Séances reconnues par la date, l’heure, le nom du cours ou du lieu. Réservations sans doublon, liste d’attente si complet, fiche « essai » créée pour une nouvelle personne.',
+    'Ligne effacée de la feuille : annulation proposée, faite seulement avec l’accord de Sarah (la liste d’attente avance).',
+    'Places restantes écrites dans un onglet à part de la feuille (option), jamais dans les colonnes des élèves.',
+    'Envoi de la feuille par WhatsApp : lien, séances et places restantes, au groupe, à une personne ou à plusieurs ; rappel chaque semaine le jour choisi.',
+    'Données en version 11 : les sauvegardes 1.12 s’ouvrent sans perte.'
+  ]},
+  {version: '1.12.1', date: '2026-12-11', lignes: [
+    'Logo de l’association (l’arbre et la personne qui médite, repris du site yoga-therapie-04.fr) sur la page d’accueil et en haut du menu de gauche.',
+    'Il sert aussi de logo par défaut en haut des PDF tant qu’aucune autre image n’est choisie dans Réglages › Documents.'
+  ]},
+  {version: '1.12.0', date: '2026-12-11', lignes: [
+    'Nouvel onglet Réglages › Options : trois options à cocher ou décocher. Décochée, une option disparaît des menus et des écrans, sans rien effacer.',
+    'Option « Paiement en ligne HelloAsso » : liens de l’association et des stages, ajoutés aux infos pratiques, aux confirmations et au QR code des flyers ; récupération des paiements reçus (application de bureau, liaison chiffrée) ou import du fichier exporté, sans doublon ; paiement immédiat sur place avec QR code ; mode essai sur le bac à sable HelloAsso.',
+    'Option « Suivi en yoga thérapie » : fiche (motif, objectifs, précautions, accord), séances avec ressenti avant/après, programme à la maison (PDF, WhatsApp), bilan avec courbe et PDF. Données chiffrées (AES-GCM) par un code à part, jamais en clair dans les données ni les sauvegardes, refermées après quelques minutes sans utilisation.',
+    'Option « Mon assistant » : 12 aides (annonce de stage, message aux adhérents, relance, texte du site, réseaux, séance de Hatha yoga, programme de stage, question d’élève, courrier, bienvenue, assemblée générale, améliorer un texte), avec Gemini ou des modèles tout prêts sans Internet. Il ne reçoit jamais les noms des adhérents ni les données de santé.',
+    'Données en version 10 : les sauvegardes 1.11 s’ouvrent sans perte, options décochées.'
+  ]},
+  {version: '1.11.0', date: '2026-12-11', lignes: [
+    'Matériel : durée de vie indicative par type (tapis prêtés 18 mois, briques et sangles 4 ans…) et signes d’usure ; colonne « À changer vers » (encore bon, à surveiller, à changer) calculée depuis la date d’achat ; durée réglable par ligne ; alerte et « À faire » sur l’accueil ; option « prévoir les remplacements » pour équiper un cours.',
+    'Nouvelle rubrique « Organiser un stage » (atelier, stage d’un ou plusieurs jours, séminaire) : lieux avec salle prêtée ou louée et comparaison, repas, couchage et répartition des chambres, programme jour par jour, intervenants, tâches avec échéances, matériel à emporter, infos pratiques et confirmations, bilan, duplication pour l’année suivante.',
+    'Prix conseillé : tout ce qui se paie compte. Location de la salle, honoraires et frais de l’enseignante et des intervenants, autres frais : répartis sur tous les participants ; repas par personne ; couchage en supplément « avec hébergement ». Le prix s’applique au stage en un clic et le budget, le seuil et ce que doit chaque inscrit en tiennent compte.',
+    'Régimes alimentaires notés par participant pour le traiteur, effacés automatiquement après le stage.',
+    'Données en version 9 : les sauvegardes 1.10 s’ouvrent sans perte.'
+  ]},
+  {version: '1.10.0', date: '2026-12-11', lignes: [
+    'Nouvel onglet « Matériel » dans « Le yoga » : le matériel du Hatha yoga (tapis, briques, sangle, couverture, bolster, zafu, banc, chaise…), à quoi il sert, et un comparatif de prix relevés en ligne le 11 décembre 2026 (petit budget, milieu et haut de gamme, avec lien vers le vendeur).',
+    'Inventaire du matériel de l’association : quantité, état (bon, usé, à remplacer), prix, date d’achat, rangement ; valeur totale ; « Noter l’achat en dépense » l’ajoute aux comptes (catégorie Matériel).',
+    'Équiper un cours collectif : selon le nombre d’élèves et la gamme choisie, ce qu’il faut, ce qu’on a, ce qui manque et le coût estimé ; liste d’achat en PDF.',
+    'Données en version 8 : les sauvegardes 1.9 s’ouvrent avec un inventaire vide.'
+  ]},
+  {version: '1.9.0', date: '2026-12-10', lignes: [
+    'Le logiciel est recentré sur le yoga et le Hatha yoga : fiches, livres et ressources de massage, d’alimentation et de « mode de vie » retirés ; modèle de flyer « Atelier massage » remplacé par « Atelier Hatha yoga ».',
+    'Nouvelle rubrique « Le yoga » : lexique de 30 styles de yoga (origine, ce qui les distingue, bienfaits, pour qui, précautions), avec recherche, filtres, comparaison côte à côte et PDF à distribuer.',
+    'Onglets « Le Hatha yoga » (sens du mot, histoire et textes, piliers, corps subtil), « Pranayama » (13 techniques avec précautions), « Les postures » (20 asanas avec nom sanskrit et dessin) et « Mots du yoga » (48 mots sanskrits).',
+    '10 nouvelles fiches à imprimer : construire une séance de Hatha yoga, les huit membres, yamas et niyamas, les textes du Hatha yoga, bandhas, mudras, bhramari, kapalabhati, sitali, trataka.',
+    'Depuis la fiche d’un style : publier le texte sur le site ou l’envoyer par WhatsApp ; recherche Ctrl+K dans les styles et les mots sanskrits ; « Le yoga » dans le menu simple.'
+  ]},
+  {version: '1.8.0', date: '2026-12-10', lignes: [
+    'WhatsApp : bouton sur la fiche de chaque adhérent (message « Bonjour … » prêt).',
+    'Tous les messages prêts partent aussi par WhatsApp : déplacement d’un rendez-vous, annulation d’un cours, place libérée, rappels, communication (groupe ou personne), disponibilités.',
+    '« Besoin d’aide ? » : envoi par WhatsApp en plus de l’e-mail (image de l’écran enregistrée à part, à joindre).',
+    'Socle 3.2 : bouton 💬 « Contacter le créateur » (WhatsApp, avec le logiciel et la version) et « Rejoindre la communauté ».',
+    'Le numéro n’est jamais écrit dans le code public : il vient de l’installateur (secret GitHub) ou des Réglages.'
+  ]},
+  {version: '1.7.1', date: '2026-12-10', lignes: [
+    'Séance déplacée à une autre heure : la nouvelle heure apparaît partout (accueil, planning, fiche de séance, pointage, messages, relevé) et sert au calcul de l’annulation tardive.',
+    'Glisser-déposer : la page ne défile plus toute seule pendant qu’on fait glisser un rendez-vous (plus de dépôt au mauvais endroit).',
+    'Impression du calendrier : les jours de la semaine et les numéros des jours du mois sont bien imprimés.',
+    'Réglages : la barre d’onglets passe sur deux lignes au lieu de déborder ; une valeur refusée est remplacée par la valeur enregistrée.',
+    'Calendrier : un changement de « Affichage à l’ouverture » s’applique tout de suite ; Formations › Bilan : choix de la saison dans l’écran (aussi en mode simple).',
+    'Liaison d’agenda : plus d’envoi si le réglage « Agenda à relier » ne correspond plus à l’agenda relié (message clair).'
+  ]},
+  {version: '1.7.0', date: '2026-12-10', lignes: [
+    'Un seul calendrier (« Mon calendrier ») : cours, accompagnements, stages et formations ensemble, en jour, semaine ou mois, chacun de sa couleur ; cases à cocher pour masquer une sorte de rendez-vous.',
+    'Clic sur un moment libre : cours particulier, stage, formation donnée ou suivie — l’assistant s’ouvre avec la date et l’heure déjà remplies.',
+    'Glisser un rendez-vous pour le déplacer (ou « Déplacer… ») : résumé avant de valider, une seule séance pour un cours, et un message prêt à copier ou à envoyer aux personnes concernées.',
+    'Chevauchements signalés partout (calendrier, assistant, formulaire), avec le temps de route des séances à domicile calculé avec les km et un temps minimum entre deux lieux.',
+    'Nouvelle rubrique « Formations » : celles que je donne (dates, programme, participants, présences, paiements, feuille d’émargement et attestations de fin de formation en PDF) et celles que je suis (dates, coût, heures) ; bilan de la formation continue par saison.',
+    '« Mes disponibilités » : créneaux habituels pour les cours particuliers, liste de ce qui est vraiment libre prête à envoyer, et texte pour le site.',
+    'Impression de la semaine ou du mois (paysage), en PDF depuis l’aperçu.',
+    'Liaison directe avec Google Agenda ou Outlook (application installée) : calendrier dédié « Yoga — Carnet de Soi » tenu à jour tout seul, moments occupés de l’agenda personnel pris en compte, noms envoyés seulement si on le demande. FamilyWall : par le compte Google ou Outlook.',
+    'Contrôle qualité : 7 nouveaux cas (heures et trajets calculés à la main, créneaux libres refaits minute par minute, déplacements, formations, ce qui part vers l’agenda, migration v7) et un banc de la liaison avec de faux Google et Outlook.'
+  ]},
+  {version: '1.6.0', date: '2026-12-10', lignes: [
+    'Mode simple par défaut : 6 rubriques (Accueil, Mes cours, Mes adhérents, L’argent, Prévenir les gens, Plus d’outils), de gros boutons, des mots de tous les jours ; le mode complet revient d’un clic.',
+    'Accueil « Que voulez-vous faire ? » : pointer le cours du jour, inscrire une personne, encaisser, prévenir, imprimer, scanner, nouveau stage, préparer la rentrée.',
+    'Assistants pas à pas (une question à la fois, résumé avant d’enregistrer) pour inscrire une personne, encaisser un paiement, créer un stage, préparer la rentrée.',
+    'Premier lancement : mise en route en quelques questions (taille du texte, association, lieux, cours, tarifs), puis une visite guidée de 8 étapes.',
+    'Bulles d’aide au survol des boutons ; « Comment faire ? » (F1) répond aux questions posées avec vos mots et emmène au bon endroit ; « Poser une question » à l’assistant.',
+    'Bouton « Annuler » toujours visible et proposé après chaque action ; avertissement avant de fermer un formulaire non enregistré ; « ✓ Enregistré » après chaque changement.',
+    'Formulaires plus clairs : exemple dans chaque champ, champs obligatoires marqués, erreurs expliquées en clair et curseur placé au bon endroit.',
+    'Mode entraînement : s’exercer sur des personnes fictives, puis retrouver ses vraies données intactes. « Besoin d’aide ? » prépare un e-mail avec une image de l’écran.',
+    'Aide › « Pour bien démarrer » : visite guidée, Comment faire, entraînement, petit lexique, fiche d’essai de 10 missions (PDF), mise en route.',
+    'Mots techniques remplacés (copie de sécurité au lieu d’export JSON, « Mettre dans mon agenda » au lieu de .ics…).'
+  ]},
+  {version: '1.5.0', date: '2026-12-10', lignes: [
+    'Nouvelle page d’accueil dans le style du site : bandeau avec paysage ou photo, « Bonjour Sarah », phrase du jour, les trois cartes du site (séances collectives, accompagnements, ateliers et stages), à faire aujourd’hui, rappels, anniversaires.',
+    'Imprimer (Ctrl+P, bouton en haut, menu Fichier) avec un vrai aperçu page par page : imprimante, copies, format, orientation, couleur, en-tête et numéros de page ; enregistrement en PDF.',
+    'Numériser (bouton Scanner) : le scanner ou l’imprimante multifonction par l’outil de Windows, un fichier déjà scanné, ou la photo d’un document redressée en plaçant ses 4 coins ; plusieurs pages ; rangement dans la fiche d’un adhérent et/ou les documents de l’association.',
+    'Flèches fleurs pour replier les cartes et les sections (lotus, feuille, pétales, pousse ou flèche simple), y compris les groupes du menu de gauche ; l’état replié est retenu.',
+    'Réglages complets en 11 onglets avec recherche : apparence (thème, 6 couleurs, taille du texte, polices, densité, flèches, barres de défilement), accueil, impression et scan, cours, rappels, documents PDF (couleur, police, logo, mentions), mode « en cours » (voix, vitesse, gong, rythme de cohérence cardiaque), sauvegarde et sécurité, raccourcis clavier modifiables, remise à zéro et export des réglages.',
+    'Barres de défilement fines ou larges, toujours visibles si on le souhaite ; Maj + molette pour aller de gauche à droite ; bouton « remonter en haut » ; bord du panneau de détail et du panneau de l’éditeur à faire glisser.',
+    'Aide « ? » (F2) sur chaque écran ; pointage à gros boutons pour une tablette ; export du planning vers Google Agenda, iPhone ou Outlook (.ics) ; anniversaires des adhérents ; copie sur clé USB en un clic avec vérification.',
+    'Le début de la saison se règle (septembre par défaut).'
+  ]},
+  {version: '1.4.0', date: '2026-12-10', lignes: [
+    'Réservations et liste d’attente sur chaque cours : quand quelqu’un se désiste, la première personne en attente récupère la place et son message est prêt à envoyer.',
+    'Règle d’annulation réglable (Réglages) : un désistement moins de 24 h avant (délai au choix) peut être décompté de la carte, avec « ne pas décompter » au cas par cas.',
+    'Communication › Rappels à envoyer : stage du lendemain, carte presque terminée, adhésion à renouveler, relance après une séance d’essai, place libérée ; e-mail ou copie pour SMS, puis « Fait ».',
+    'Cartes et paiements › Import HelloAsso : le fichier des inscriptions ou paiements en ligne crée les adhérents et les paiements, sans doublon (lignes remboursées ignorées).',
+    'Cartes et paiements › Relevé bancaire : le fichier CSV de la banque retrouve les remises de chèques et les virements ; on pointe d’un clic.',
+    'Fiche adhérent : relevé personnel en PDF et fiche d’entrée à signer (questionnaire de santé à cocher par la personne, règlement), notée « reçue le » sans garder les réponses.',
+    'Bibliothèque › Créer une séance : durée, niveau, thème, postures à éviter ; séance illustrée, modifiable, en PDF, enregistrée ou rangée en séance type.',
+    'Mode « en cours » plein écran : minuteur par étape, gong, cohérence cardiaque animée (5 min), relaxations lues à voix haute.',
+    'Bibliothèque › Défis 21 jours (bouger, s’hydrater, respirer) : feuille à cocher en PDF, message et publication.',
+    'Statistiques › Satisfaction : questionnaire à imprimer (avec QR code vers un questionnaire en ligne si on le souhaite), saisie des réponses, moyennes et commentaires.',
+    'Association › Assemblée générale : diaporama de la saison en PDF (chiffres, fréquentation, stages, origines, comptes, avis).'
+  ]},
+  {version: '1.3.0', date: '2026-12-10', lignes: [
+    'Bibliothèque : 21 nouvelles fiches (40 en tout) — postures debout, stabilité, hanches, nuque et épaules, séance du soir, gainage doux, chien tête en bas, respiration complète, souffle océan, expiration longue, relaxation progressive, visualisation, marche consciente, auto-massages (nuque, ventre, jambes), massage du dos en duo.',
+    'Fiches « Bien manger au quotidien », « Bien s’hydrater », « Manger en pleine conscience » et « Bouger un peu chaque jour », avec les repères officiels (Santé publique France, Anses) et leurs sources.',
+    'Chaque fiche est illustrée par des dessins de postures (34 dessins originaux), à l’écran et dans les PDF, nets à l’impression.',
+    'Nouvel onglet Livres : 30 livres (yoga, respiration, méditation, massage, alimentation, textes anciens) avec couverture, résumé, liens Open Library et Google Livres, lecture gratuite pour les 9 livres du domaine public ; liste « à lire », « lu », « dans ma bibliothèque » ; ajout de ses propres livres avec contrôle de l’ISBN.',
+    'Nouvel onglet Ressources gratuites : 15 fiches et documents d’organismes (Office fédéral du sport suisse, académies, Santé publique France, MSA, Anses…) à ouvrir sur leur site.'
+  ]},
+  {version: '1.2.0', date: '2026-12-10', lignes: [
+    'Éditeur enrichi (flyers et documents) : 27 polices classées (élégantes, manuscrites, modernes, titres zen) et ajout de ses propres polices (.ttf, .otf).',
+    'Texte : gras, italique, plus grand et couleur sur quelques mots, interligne, espacement des lettres, MAJUSCULES, contour, ombre réglable, dégradé, texte en arc.',
+    '71 accessoires (lotus, mandalas, feuillages, lavande, soleil, lune, vagues, galets, cadres, rubans, bannières, séparateurs, pictos) et 9 pastilles (Gratuit, Nouveau, Dernières places, Complet…).',
+    'Fonds en dégradé, halo, motifs et textures (papier, aquarelle, lin, grain) ; plusieurs photos avec forme ronde, arche, goutte ou bords flous, bordure et opacité.',
+    'Mise en page : sélection multiple (Maj+clic), aligner et répartir, grouper, verrouiller, rotation, grille et repères magnétiques, zoom, copier / coller le style, Ctrl+D.',
+    'Studio PDF : documents de plusieurs pages (programme de stage, bulletins d’adhésion et d’inscription à remplir à l’écran, règlement intérieur, lettre d’information, bon cadeau, attestation, affiche du planning), PDF net au texte sélectionnable.',
+    'Modifier un PDF existant : ajouter texte, image, signature à la souris, tampon ; surligner, cacher, caviarder (suppression réelle) ; tourner, supprimer, déplacer, insérer des pages ; assembler plusieurs PDF.',
+    'Publier : écrire une fois, versions pour le site, Facebook, Instagram et TikTok, « Publier partout » avec rapport, programmation, historique avec liens ; raccourcis « Annoncer ce stage », annulation, publier un flyer ou un document.',
+    'Comptes du site et de Meta chiffrés par Windows, jamais dans les sauvegardes. Flyers : PDF au texte net (sélectionnable) au lieu d’une image.'
+  ]},
+  {version: '1.1.0', date: '2026-12-10', lignes: [
+    'Nouvelle rubrique Flyers : 7 modèles (stage, rentrée, plein air, séance découverte, accompagnement, planning, page vierge), formats A5, A4, A6, carré et vertical.',
+    'Photo de fond : recadrage, zoom, luminosité, contraste, noir et blanc, sépia, flou, voile de couleur ; palettes zen en un clic.',
+    'Éditeur : blocs déplaçables et redimensionnables, textes, encadrés, formes, 10 icônes, 2ᵉ photo, QR code, planning / tarifs / coordonnées automatiques, 7 polices intégrées, recto verso, annuler / rétablir.',
+    'Impression : PDF 300 points par pouce, PDF imprimeur avec fond perdu de 3 mm, planches A4 à découper (2 A5 ou 4 A6, traits de coupe), images JPG et PNG.',
+    'Distribution : lieux de dépôt par village, rappel « à repasser », efficacité de chaque flyer ; nouveau champ « Comment nous a-t-il connus ? » sur les fiches.',
+    'Bibliothèque : 19 fiches à imprimer (yoga, respiration, relaxation, massages, mode de vie), livret PDF avec sommaire, fiches personnelles ; rayon « Mes documents PDF » avec lecteur intégré.',
+    'Assistant IA : accroches de flyer et relecture des fautes.'
+  ]},
+  {version: '1.0.0', date: '2026-12-09', lignes: [
+    'Première version, pour l’association « Un chemin vers Soi » (Sarah Paquet).',
+    'Adhérents : fiche complète, adhésion par saison (1er septembre → 31 août), consentements RGPD et photos, personne à prévenir, notes corporelles chiffrées.',
+    'Planning : cours de la semaine par lieu (Sisteron, Noyers-sur-Jabron, Séderon, plein air), séances créées automatiquement, vacances zone B, pointage des présences, séances d’essai, annulation avec message prêt.',
+    'Cartes et paiements : séance à l’unité, cartes 5 et 10 décomptées à chaque présence, espèces / chèque / virement, bordereau de remise de chèques, reçus et attestations PDF.',
+    'Accompagnements personnalisés : tarif adulte ou réduit, domicile / visio, supplément de déplacement, notes de séance chiffrées.',
+    'Stages et ateliers : budget, seuil de rentabilité, inscriptions, liste d’attente automatique, acomptes et soldes.',
+    'Association : livre des recettes et dépenses, résultat, séances payées d’avance, dossier d’assemblée générale PDF, bureau et échéances.',
+    'Outils : communication par groupes avec modèles de messages, bibliothèque de postures et de séances types, assistant IA (Gemini ou Claude), statistiques de fréquentation.',
+    'Socle commun 3.1 : sauvegardes automatiques, Ctrl+Z, corbeille, recherche Ctrl+K, mode sombre, code de verrouillage, mode démo, contrôle qualité.'
+  ]}
+];
