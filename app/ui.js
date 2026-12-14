@@ -586,9 +586,10 @@
 
   /* ================== 9. Bibliothèque de séances ================== */
   function vueBibliotheque() {
-    var o = onglets('bibliotheque', [['fiches', 'Fiches à imprimer'], ['livres', 'Livres'], ['ressources', 'Ressources gratuites'], ['documents', 'Mes documents PDF'], ['creer', 'Créer une séance'], ['defis', 'Défis 21 jours'], ['types', 'Séances types'], ['postures', 'Postures'], ['ia', 'Idées de séance (assistant)']]);
+    var o = onglets('bibliotheque', [['fiches', 'Fiches à imprimer'], ['createur', 'Créer une fiche'], ['recuperer', 'Récupérer sur Internet'], ['livres', 'Livres'], ['ressources', 'Ressources gratuites'], ['documents', 'Mes documents PDF'], ['creer', 'Créer une séance'], ['defis', 'Défis 21 jours'], ['types', 'Séances types'], ['postures', 'Postures'], ['ia', 'Idées de séance (assistant)']]);
     var s = sous('bibliotheque', 'fiches');
     if ((s === 'creer' || s === 'defis') && window.CarnetV14) return o + (s === 'creer' ? CarnetV14.vueCreer() : CarnetV14.vueDefis());
+    if ((s === 'createur' || s === 'recuperer') && window.CarnetV121) return o + window.CarnetV121.vue(s);
     if (['fiches', 'documents', 'livres', 'ressources'].indexOf(s) >= 0 && window.CarnetBiblio) return o + window.CarnetBiblio.vue(s);
     if (s === 'postures') {
       var q = ((etat.filtre.post || {}).q || '').toLowerCase();

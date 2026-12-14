@@ -3005,6 +3005,146 @@
     var v0 = C.vide(); t.egal(C.bienvenue(v0, '2026-10-15', 9).lignes.join(' | '), 'Pas de séance aujourd’hui', 'carnet vide : rien d’autre');
   }, {groupe: 'A. Valeurs de référence'});
 
+  /* ---------------- 1.21 : créateur de fiches, récupération sur Internet ---------------- */
+  Q.cas('1.21 : respiration et durée (calcul à la main et double calcul)', function (t) {
+    if (!C.dureeRespiration) return t.vrai(false, 'module 1.21 absent');
+    /* À la main : 4 + 4 + 4 = 12 s par cycle ; 15 cycles = 180 s = 3 min ; 4 + 8 = 12 s × 10 = 120 s ; 4 + 7 + 8 = 19 s × 4 = 76 s = 1 min 16 s */
+    var b1 = C.nettoyerBloc({type: 'respiration', inspire: 4, retenue: 4, expire: 4, cycles: 15}), b2 = C.nettoyerBloc({type: 'respiration', inspire: 4, expire: 8, cycles: 10}), b3 = C.nettoyerBloc({type: 'respiration', inspire: '4', retenue: '7', expire: '8', cycles: '4'});
+    t.egal(C.dureeRespiration(b1) + ' ' + C.dureeRespiration(b2) + ' ' + C.dureeRespiration(b3), '180 120 76', 'durées en secondes');
+    t.egal(C.texteRespiration(b1), 'Inspirez 4 s, retenez 4 s, expirez 4 s · 15 cycles · environ 3 min', 'texte 4-4-4');
+    t.egal(C.texteRespiration(b2), 'Inspirez 4 s, expirez 8 s · 10 cycles · environ 2 min', 'texte 4-8 sans rétention');
+    t.egal(C.texteRespiration(b3), 'Inspirez 4 s, retenez 7 s, expirez 8 s · 4 cycles · environ 1 min 16 s', 'respiration 4-7-8');
+    t.egal(C.texteRespiration(C.nettoyerBloc({type: 'respiration', inspire: '5,5', expire: 5.5, cycles: 1})), 'Inspirez 5,5 s, expirez 5,5 s · 1 cycle · environ 11 s', 'virgule décimale, 1 cycle');
+    t.egal(C.dureeRespiration(C.nettoyerBloc({type: 'respiration', inspire: 4, expire: 4})), null, 'sans nombre de cycles : pas de durée');
+    t.egal([0, 9, 59, 60, 61, 125, 3600].map(C.mmss).join('|'), '0 s|9 s|59 s|1 min|1 min 01 s|2 min 05 s|60 min', 'minutes et secondes');
+    /* Double calcul sur une grille de valeurs : cycles × somme des temps */
+    var ok = true; [1, 3, 6].forEach(function (i) { [0, 2].forEach(function (r) { [4, 9].forEach(function (e) { [1, 7, 200].forEach(function (c) { if (C.dureeRespiration(C.nettoyerBloc({type: 'respiration', inspire: i, retenue: r, expire: e, cycles: c})) !== c * (i + r + e)) ok = false; }); }); }); });
+    t.vrai(ok, '36 combinaisons vérifiées');
+    t.egal(C.texteDuree(C.nettoyerBloc({type: 'duree', minutes: 10})) + ' | ' + C.texteDuree(C.nettoyerBloc({type: 'duree', series: 3, repetitions: 8})) + ' | ' + C.texteDuree(C.nettoyerBloc({type: 'duree', repetitions: 1})) + ' | ' + C.texteDuree(C.nettoyerBloc({type: 'duree', series: 2, texte: 'sans pause'})), '10 min | 3 × 8 répétitions | 1 répétition | 2 séries · sans pause', 'durée et répétitions');
+    leve(t, function () { C.nettoyerBloc({type: 'respiration', inspire: 0}); }, 'inspiration nulle refusée');
+    leve(t, function () { C.nettoyerBloc({type: 'respiration', inspire: 21}); }, 'inspiration de 21 s refusée');
+    t.egal(C.nettoyerBloc({type: 'respiration', inspire: 20, expire: 30, retenue: 30, cycles: 200}).cycles, 200, 'bornes hautes acceptées');
+    leve(t, function () { C.nettoyerBloc({type: 'respiration', expire: 31}); }, 'expiration de 31 s refusée');
+    leve(t, function () { C.nettoyerBloc({type: 'respiration', cycles: 201}); }, '201 cycles refusés');
+    leve(t, function () { C.nettoyerBloc({type: 'respiration', cycles: 2.5}); }, 'cycles non entiers refusés');
+    leve(t, function () { C.nettoyerBloc({type: 'respiration', retenue: -1}); }, 'rétention négative refusée');
+    leve(t, function () { C.nettoyerBloc({type: 'duree', minutes: 'Infinity'}); }, 'durée infinie refusée');
+    leve(t, function () { C.nettoyerBloc({type: 'duree', repetitions: 501}); }, '501 répétitions refusées');
+    leve(t, function () { C.nettoyerBloc({type: 'piege'}); }, 'type de bloc inconnu');
+  }, {groupe: 'A. Valeurs de référence'});
+  Q.cas('1.21 : fiche en blocs (modèles, postures, parties, enregistrement)', function (t) {
+    if (!C.nettoyerFicheBlocs) return t.vrai(false, 'module 1.21 absent');
+    t.egal(C.MODELES_FICHE.map(function (m) { return m.id; }).join(), 'exercice,enchainement,respiration,routine,dos,sommeil', '6 modèles');
+    var toutes = true; C.MODELES_FICHE.forEach(function (m) { var f = C.nouvelleFicheDepuisModele(m.id); (f.blocs || []).forEach(function (b) { if (b.type === 'postures' && b.poses.length !== (m.f.blocs.filter(function (x) { return x.type === 'postures'; })[0].poses.length)) toutes = false; }); });
+    t.vrai(toutes, 'toutes les postures des modèles existent dans les dessins');
+    var f = C.nouvelleFicheDepuisModele('dos');
+    t.egal(f.blocs.map(function (b) { return b.type; }).join(), 'objectif,materiel,postures,precautions,variantes', 'blocs du modèle « dos »');
+    t.egal(f.poses.join(), 'genoux_poitrine,chat,sphinx,torsion_allongee,enfant', 'postures reprises pour la liste des fiches');
+    t.egal(f.sections.map(function (x) { return x.t + (x.o ? '#' : '') + ':' + x.l.length; }).join('|'), 'Objectif:1|Matériel:2|Les postures#:5|Précautions:2|Variantes:2', 'parties pour la lecture et le livret');
+    t.egal(f.sections[2].l[2], 'Sphinx / cobra : Coudes sous les épaules', 'posture nommée avec sa consigne');
+    var p = C.nettoyerBloc({type: 'postures', poses: ['chat', 'inconnue', 'enfant', 3], legendes: ['a', 'b', 'c', 'd']});
+    t.egal(p.poses.join() + ' ' + p.legendes.length, 'chat,enfant 2', 'postures inconnues écartées');
+    var douze = []; for (var i = 0; i < 15; i++) douze.push('chat'); t.egal(C.nettoyerBloc({type: 'postures', poses: douze}).poses.length, 12, '12 postures au plus');
+    var lg = []; for (var j = 0; j < 40; j++) lg.push('Ligne ' + j); t.egal(C.nettoyerBloc({type: 'etapes', lignes: lg.join('\n')}).lignes.length, 30, '30 lignes au plus');
+    t.egal(C.nettoyerBloc({type: 'etapes', lignes: '1. Un\n\n- Deux\n• Trois'}).lignes.join('|'), 'Un|Deux|Trois', 'numéros et puces retirés, lignes vides ignorées');
+    leve(t, function () { C.nettoyerFicheBlocs({titre: '  ', blocs: []}); }, 'titre obligatoire');
+    var b41 = []; for (var k = 0; k < 41; k++) b41.push({type: 'texte', texte: 'x'}); leve(t, function () { C.nettoyerFicheBlocs({titre: 'X', blocs: b41}); }, '41 blocs refusés');
+    var b40 = b41.slice(1); t.egal(C.nettoyerFicheBlocs({titre: 'X', blocs: b40}).blocs.length, 40, '40 blocs acceptés');
+    var g = C.nettoyerFicheBlocs({titre: 'X', cat: 'piege', format: 'A3', blocs: [], mots: 'Dos, maison, dos, , ' + 'x'.repeat(50)});
+    t.egal(g.cat + ' ' + g.format + ' ' + g.mots.join('|'), 'yoga A4 dos|maison|' + 'x'.repeat(30), 'catégorie et format par défaut, mots-clés propres');
+    var onze = []; for (var m = 0; m < 12; m++) onze.push('m' + m); t.egal(C.lireMots(onze).length, 10, '10 mots-clés au plus');
+    var d = C.vide(), e = C.enregistrerFicheBlocs(d, f);
+    t.vrai(/^fi/.test(e.id) && d.fiches.length === 1, 'fiche enregistrée');
+    var e2 = C.enregistrerFicheBlocs(d, Object.assign({}, f, {titre: 'Dos (v2)', blocs: [{type: 'texte', texte: 'Court'}]}), e.id);
+    t.egal(d.fiches.length + ' ' + e2.id + ' ' + d.fiches[0].titre + ' ' + d.fiches[0].poses.length + ' ' + d.fiches[0].sections.length, '1 ' + e.id + ' Dos (v2) 0 1', 'modification : mêmes identifiant, anciennes postures retirées');
+    leve(t, function () { C.enregistrerFicheBlocs(d, f, 'inconnu'); }, 'fiche à modifier introuvable');
+    var cp = C.dupliquerFiche(d, d.fiches[0]); t.egal(d.fiches.length + ' ' + cp.titre + ' ' + (cp.id !== e.id), '2 Dos (v2) (copie) true', 'dupliquer');
+    var dep = (window.CDS_FICHES || []).filter(function (x) { return x.id === 'fi-salutation'; })[0];
+    var tr = C.dupliquerFiche(d, dep); t.vrai(tr.blocs.length >= 2 && tr.blocs[0].type === 'postures' && tr.poses.join() === dep.poses.join(), 'fiche de départ transformée en blocs, postures gardées');
+    var sb = C.sectionsVersBlocs([{t: 'Précautions', l: ['a']}, {t: 'Matériel utile', l: ['b']}, {t: 'À retenir', l: ['c', 'd']}, {t: 'Les bienfaits', l: ['e']}, {t: 'Déroulé', l: ['f']}, {t: 'Autre', l: ['g'], o: true}, {t: 'Divers', l: ['h']}], []);
+    t.egal(sb.map(function (b) { return b.type; }).join(), 'precautions,materiel,retenir,objectif,etapes,etapes,texte', 'parties reconnues');
+  }, {groupe: 'C. Cohérence'});
+  Q.cas('1.21 : adresse à récupérer (sites publics seulement)', function (t) {
+    if (!C.analyserAdresse) return t.vrai(false, 'module 1.21 absent');
+    t.egal(C.analyserAdresse('yoga-therapie-04.fr/fiches#haut'), 'https://yoga-therapie-04.fr/fiches', 'https ajouté, ancre retirée');
+    t.egal(C.analyserAdresse('http://exemple.fr/a.pdf'), 'http://exemple.fr/a.pdf', 'http accepté');
+    t.egal(C.analyserAdresse('https://8.8.8.8/x'), 'https://8.8.8.8/x', 'adresse IP publique acceptée');
+    t.egal(C.analyserAdresse('https://172.32.0.1/'), 'https://172.32.0.1/', '172.32 n’est pas privé');
+    t.egal(C.analyserAdresse('https://172.15.0.1/'), 'https://172.15.0.1/', '172.15 n’est pas privé');
+    ['http://localhost:8080', 'https://127.0.0.1', 'http://10.0.0.1', 'http://172.16.0.1', 'http://172.31.255.1', 'http://192.168.1.254', 'http://169.254.169.254', 'http://100.64.0.1', 'http://0.0.0.0', 'https://224.0.0.1', 'https://[::1]/', 'https://[fd00::1]/', 'https://[fe80::1]/', 'https://[::ffff:127.0.0.1]/', 'https://nas/', 'https://box.lan/', 'https://imprimante.local/', 'ftp://exemple.fr', 'javascript:alert(1)', 'file:///c:/a.pdf', 'https://moi:secret@exemple.fr/', '', 'https://'].forEach(function (u) { leve(t, function () { C.analyserAdresse(u); }, 'refusée : ' + u); });
+  }, {groupe: 'A. Valeurs de référence'});
+  Q.cas('1.21 : lecture d’une page web (texte, PDF, licence)', function (t) {
+    if (!C.lireHTML) return t.vrai(false, 'module 1.21 absent');
+    var h = '<html><head><title>Ignoré</title><meta property="og:title" content="Le chat &amp; la vache"><meta name="author" content="Claire"></head><body><header>Menu</header><nav>Accueil</nav><main><h1>Titre</h1><p>Posez&nbsp;les mains&#8239;; respirez&#x2026;</p><ul><li>Un</li><li>Deux</li></ul><script>vol()</script><style>p{}</style><!-- note --><a href="/docs/fiche.pdf?v=2">La fiche</a><a href="https://autre.fr/b.PDF">B</a><a href="/docs/fiche.pdf?v=2">doublon</a><a href="javascript:alert(1)">x.pdf</a></main><footer>©</footer></body></html>';
+    var r = C.lireHTML(h, 'https://site.fr/a/page');
+    t.egal(r.titre, 'Le chat & la vache', 'titre (og:title, entités)');
+    t.egal(r.texte, '## Titre\nPosez les mains\u202f; respirez…\n• Un\n• Deux\nLa fiche B doublon x.pdf', 'texte lisible sans menu, script, style ni commentaire');
+    t.egal(r.pdfs.map(function (p) { return p.url; }).join(' '), 'https://site.fr/docs/fiche.pdf?v=2 https://autre.fr/b.PDF', 'PDF liés (adresses complètes, sans doublon ni javascript)');
+    t.egal(r.auteur + ' ' + r.site + ' ' + r.libre, 'Claire site.fr false', 'auteur, site, pas de licence libre');
+    t.vrai(C.lireHTML('<p>Contenu sous licence CC BY-SA 4.0</p>', 'https://a.fr').libre, 'licence citée dans le texte');
+    t.vrai(C.lireHTML('<a rel="license" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>', 'https://a.fr').libre, 'lien de licence (domaine public)');
+    t.vrai(!C.lireHTML('<a rel="license" href="https://exemple.fr/conditions">Conditions</a>', 'https://a.fr').libre, 'lien « license » non libre');
+    t.vrai(!C.lireHTML('<p>Tous droits réservés.</p>', 'https://a.fr').libre, 'tous droits réservés');
+    t.egal(C.lireHTML('<title>Seul titre</title>', 'https://a.fr').titre, 'Seul titre', 'titre de la balise title');
+    t.egal(C.decoderEntites('&eacute;&#233;&#xE9;&#0;&#xD800;&inconnu;'), 'ééé&inconnu;', 'entités décodées, codes impossibles ignorés');
+    t.egal(C.lireHTML('', 'x').titre + C.lireHTML(null, 'x').texte, '', 'page vide');
+  }, {groupe: 'A. Valeurs de référence'});
+  Q.cas('1.21 : documents récupérés, droits, images libres, recherche', function (t) {
+    if (!C.ajouterDocumentRecupere) return t.vrai(false, 'module 1.21 absent');
+    var d = C.vide();
+    var x = C.ajouterDocumentRecupere(d, {id: 'm1', url: 'site.fr/fiche', titre: 'Fiche du chat', type: 'page', texte: 'Inspirez en creusant le dos', site: 'site.fr', mots: 'dos'}, '2026-12-14');
+    t.egal(x.source.url + ' ' + x.source.date + ' ' + x.type + ' ' + x.source.libre, 'https://site.fr/fiche 2026-12-14 page false', 'document rangé avec sa source');
+    leve(t, function () { C.ajouterDocumentRecupere(d, {id: 'm2', url: 'https://site.fr/fiche'}); }, 'déjà récupéré');
+    leve(t, function () { C.ajouterDocumentRecupere(d, {id: 'm3', url: 'http://192.168.0.2/a'}); }, 'adresse privée refusée');
+    leve(t, function () { C.ajouterDocumentRecupere(d, {url: 'https://a.fr'}); }, 'sans fichier enregistré');
+    var long = C.ajouterDocumentRecupere(d, {id: 'm4', url: 'https://a.fr/l', texte: 'a'.repeat(40000), libre: true, licence: 'CC BY 4.0', auteur: 'Anne', site: 'a.fr', titre: 'Libre'});
+    t.egal(long.texte.length, 30000, 'texte gardé : 30 000 caractères au plus');
+    var dr = C.droitsDistribution(x); t.vrai(!dr.ok && /usage personnel/.test(dr.message), 'document sans licence libre : pas de partage');
+    var dl = C.droitsDistribution(long); t.vrai(dl.ok && dl.mention === 'Libre — par Anne — a.fr — licence CC BY 4.0 — https://a.fr/l', 'document libre : partage avec mention (' + dl.mention + ')');
+    t.vrai(C.droitsDistribution({titre: 'F', sections: []}).ok && !C.droitsDistribution({titre: 'F', sections: []}).rappel, 'fiche écrite ici : partage');
+    t.vrai(/relisez-la/.test(C.droitsDistribution({titre: 'F', blocs: [], inspiree: {url: 'https://a.fr', titre: 'Page'}}).rappel), 'fiche inspirée : partage avec rappel');
+    t.egal(C.droitsDistribution({titre: 'Doc perso', taille: 10}).ok, true, 'PDF ajouté depuis l’ordinateur : à vous');
+    t.egal(C.droitsDistribution(null).ok, false, 'rien');
+    var pr = C.promptFicheInspiree({texte: 'b'.repeat(9000), titre: 'Page', site: 'a.fr'}, 'pour débutants');
+    t.vrai(/ORIGINALE/.test(pr) && /ne recopie aucune phrase/.test(pr) && /Consigne : pour débutants/.test(pr) && pr.split('--- TEXTE ---\n')[1].length === 6000, 'consigne à l’assistant (texte coupé à 6 000)');
+    var f = C.lireReponseFiche('# Titre IA\n**Une phrase.**\n## Pas à pas\n1. **Un**\n2. Deux\n## Attention\n- Prudence', {url: 'https://a.fr', titre: 'Page'});
+    t.egal(f.titre + ' | ' + f.intro + ' | ' + f.blocs.map(function (b) { return b.type; }).join() + ' | ' + f.blocs[0].lignes.join(',') + ' | ' + f.inspiree.url, 'Titre IA | Une phrase. | etapes,precautions | Un,Deux | https://a.fr', 'réponse de l’assistant → fiche inspirée');
+    leve(t, function () { C.lireReponseFiche('   ', {}); }, 'réponse vide');
+    t.egal(C.lireReponseFiche('Juste une phrase', {titre: 'Page X'}).titre, 'Fiche inspirée de Page X', 'sans titre : titre par défaut');
+    var u = C.adresseCommons('yoga chat', 50); t.vrai(/^https:\/\/commons\.wikimedia\.org\/w\/api\.php\?/.test(u) && /gsrlimit=30&/.test(u) && /gsrsearch=yoga%20chat%20filetype%3Abitmap/.test(u), 'adresse de recherche Commons (30 au plus)');
+    leve(t, function () { C.adresseCommons('  '); }, 'recherche vide');
+    var j = {query: {pages: {a: {title: 'File:A.jpg', index: 2, imageinfo: [{thumburl: 'https://upload.wikimedia.org/a.jpg', descriptionurl: 'https://commons.wikimedia.org/wiki/File:A.jpg', extmetadata: {LicenseShortName: {value: 'CC BY-SA 4.0'}, Artist: {value: '<a href="x">Marie</a> &amp; Co'}}}]}, b: {title: 'File:B.png', index: 1, imageinfo: [{url: 'https://upload.wikimedia.org/b.png', extmetadata: {LicenseShortName: {value: 'CC0'}}}]}, c: {title: 'File:C.jpg', imageinfo: [{thumburl: 'https://upload.wikimedia.org/c.jpg', extmetadata: {LicenseShortName: {value: 'CC BY-NC 2.0'}}}]}, e: {title: 'File:E.jpg', imageinfo: [{thumburl: 'https://ailleurs.fr/e.jpg', extmetadata: {LicenseShortName: {value: 'CC0'}}}]}, f: {title: 'File:F.jpg', imageinfo: [{thumburl: 'https://upload.wikimedia.org/f.jpg', extmetadata: {LicenseShortName: {value: 'All rights reserved'}}}]}, g: {title: 'File:G.jpg'}}}};
+    var im = C.lireCommons(j);
+    t.egal(im.map(function (x) { return x.titre + ':' + x.auteur + ':' + x.licence; }).join(' | '), 'B:Auteur inconnu:CC0 | A:Marie & Co:CC BY-SA 4.0', 'images libres seulement (NC, droits réservés, autre site écartés), dans l’ordre');
+    t.egal(C.mentionCredit(im[1]), 'Photo : Marie & Co, CC BY-SA 4.0, via Wikimedia Commons', 'crédit de l’auteur');
+    t.egal(C.lireCommons(null).length + C.lireCommons({}).length, 0, 'réponse vide');
+    t.vrai(C.basculerFavori(d, 'm1') && C.estFavori(d, 'm1') && !C.basculerFavori(d, 'm1') && !C.estFavori(d, 'm1'), 'favori ajouté puis retiré');
+    C.basculerFavori(d, 'm4');
+    t.egal(C.filtrerDocuments(d, {q: 'CREUSANT dos'}).map(function (x) { return x.id; }).join() + ' ' + C.filtrerDocuments(d, {fav: '1'}).map(function (x) { return x.id; }).join() + ' ' + C.filtrerDocuments(d, {q: 'creusant absent'}).length, 'm1 m4 0', 'recherche (tous les mots, sans accents ni majuscules) et favoris');
+    t.egal(C.chercherTexte('Le Sphinx, coudes sous les épaules, regard loin devant', 'epaules').extrait, 'Le Sphinx, coudes sous les épaules, regard loin devant', 'extrait');
+    t.egal(C.chercherTexte('x'.repeat(100) + ' cible ' + 'y'.repeat(100), 'cible').extrait.slice(0, 2), '…x', 'extrait coupé avec …');
+    t.vrai(C.chercherTexte('abc', ' ').ok && C.chercherTexte('abc', 'z').ok && !C.chercherTexte('abc', 'zz').ok, 'mot d’une lettre ignoré, deux lettres cherchées');
+    var ex = C.chercherTexte('x'.repeat(100) + ' cible ' + 'y'.repeat(100), 'cible').extrait;
+    t.egal(ex, '…' + 'x'.repeat(49) + ' cible ' + 'y'.repeat(69) + '…', 'extrait : 50 caractères avant, le mot, 70 après');
+    var gd = C.vide(); C.etatLettres(gd); for (var gq = 0; gq < 299; gq++) gd.gitesPrives.push({id: 'g' + gq, nom: 'G'});
+    C.ajouterGite(gd, {nom: 'Le 300e'}); leve(t, function () { C.ajouterGite(gd, {nom: 'Le 301e'}); }, '1.19 : 300 gîtes au plus');
+    var fd = C.vide(); for (var fq = 0; fq < 499; fq++) fd.fiches.push({id: 'f' + fq, titre: 'F'});
+    C.enregistrerFicheBlocs(fd, {titre: 'La 500e', blocs: []}); leve(t, function () { C.enregistrerFicheBlocs(fd, {titre: 'La 501e', blocs: []}); }, '500 fiches personnelles au plus');
+    t.egal(C.ajouterDocumentRecupere(C.vide(), {id: 'mt', url: 'https://a.fr/t', taille: 1234}).taille + ' ' + C.ajouterDocumentRecupere(C.vide(), {id: 'mu', url: 'https://a.fr/u', taille: -5}).taille, '1234 0', 'taille gardée, négative ramenée à 0');
+    t.egal(C.decoderEntites('&#xDFFF;&#xE000;&#x10FFFF;&#x110000;').length, 3, 'entités : fin des codes réservés exclue, E000 et 10FFFF gardés');
+    var fi = C.filtrerFiches(d, window.CDS_FICHES || [], {q: 'chaussettes'}); t.vrai(fi.length >= 1 && fi.every(function (z) { return /chaussettes/i.test(C.texteDeFiche(z)); }), 'recherche dans le contenu des fiches de départ');
+    t.egal(C.majDocument(d, 'm1', {titre: 'Nouveau', mots: 'a, b', cat: 'piege'}).titre + ' ' + d.documents[0].mots.join('|') + ' ' + d.documents[0].cat, 'Nouveau a|b yoga', 'document modifié');
+    leve(t, function () { C.majDocument(d, 'm1', {titre: ' '}); }, 'titre vide refusé');
+    leve(t, function () { C.majDocument(d, 'zz', {}); }, 'document introuvable');
+  }, {groupe: 'C. Cohérence'});
+  Q.cas('1.21 : anciennes données et exemple', function (t) {
+    if (!C.nettoyerFicheBlocs) return t.vrai(false, 'module 1.21 absent');
+    var v = C.migrer({version: 16, fiches: [{id: 'a', titre: 'Ancienne', sections: [{t: 'X', l: ['y']}]}, {id: 'b', titre: 'Blocs', blocs: [{type: 'etapes', lignes: ['Un']}, {type: 'piege'}]}, {id: 'c', titre: 'Bonne', blocs: [{type: 'etapes', lignes: ['Un']}], remplace: 'fi-dos'}], fichesFavorites: ['a', 3, null], documents: [{id: 'd', titre: 'D', mots: 'a,b,a', texte: 'z'.repeat(40000)}]});
+    t.egal([v.fiches[0].sections.length, v.fiches[1].blocs === undefined, v.fiches[2].sections[0].t + v.fiches[2].remplace, v.fichesFavorites.join(), v.documents[0].mots.join(), v.documents[0].texte.length].join(' / '), '1 / true / Pas à pasfi-dos / a / a,b / 30000', 'fiches anciennes gardées, bloc abîmé écarté sans perdre la fiche');
+    var e = C.exemple(); var fb = e.fiches.filter(function (f) { return f.blocs; });
+    t.egal(fb.length + ' ' + fb[0].titre + ' ' + e.fichesFavorites.length, '1 Soulager le bas du dos (exemple) 2', 'exemple : une fiche en blocs et deux favorites');
+  }, {groupe: 'C. Cohérence', etat: true});
+
   /* ================================================================
      D. CAS RÉELS
      ================================================================ */

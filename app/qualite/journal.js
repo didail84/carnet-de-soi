@@ -1,5 +1,13 @@
 /* Le Carnet de Soi — historique des versions (affiché dans 🛡 › Versions). Le plus récent en premier. */
 window.QUALITE_JOURNAL = [
+  {version: '1.21.0', date: '2026-12-14', lignes: [
+    'Fiches et séances › Créer une fiche : un créateur de fiches d’exercice en blocs (objectif, matériel, étapes numérotées, postures dessinées, respiration, durée ou répétitions, précautions, variantes, « À retenir », photo, texte), aperçu en direct, PDF A4 ou A5.',
+    'Six modèles de départ : fiche d’exercice, enchaînement de postures, respiration, routine à faire chez soi, dos, sommeil. Les fiches de départ se transforment aussi en fiche en blocs.',
+    'Fiches et séances › Récupérer sur Internet (dans l’application) : collez l’adresse d’une page ou d’un PDF ; « Garder pour moi » la range dans Mes documents avec sa source ; « M’en inspirer » demande à l’assistant une fiche réécrite avec ses propres mots.',
+    'Images libres de Wikimedia Commons (CC BY, CC BY-SA, CC0, domaine public) ajoutées aux fiches avec le nom de l’auteur et la licence ; liste de sources libres.',
+    'Droits : une fiche écrite ici, réécrite, ou un document sous licence libre s’envoie aux adhérents (Contacter, PDF joint) ; un document récupéré sans licence libre reste pour soi.',
+    'Rangement : fiches et documents favoris (★), mots-clés, recherche dans tout le texte des fiches et des documents récupérés, avec un extrait.'
+  ]},
   {version: '1.20.0', date: '2026-12-14', lignes: [
     'Fenêtre de bienvenue à chaque ouverture : « Bienvenue Sarah dans ton Carnet de Soi », la date, la journée en bref (séances, choses à faire, échéances) et la phrase du jour ; Entrée ou « Commencer » pour la fermer.',
     'Réglages › Accueil : afficher ou non la bienvenue, prénom, fermeture automatique (0 à 60 s) ; « Revoir la bienvenue » (aussi dans le menu Affichage).',

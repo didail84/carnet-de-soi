@@ -12,7 +12,7 @@
   var D = function () { return U.donnees(); };
   var CATS = window.CDS_CATEGORIES_FICHES || {};
   var choisies = {};
-  var filtre = {q: '', cat: '', lq: '', lcat: '', lgratuit: '', rcat: ''};
+  var filtre = {q: '', cat: '', lq: '', lcat: '', lgratuit: '', rcat: '', fav: '', dq: '', dcat: '', dfav: ''};
   function pictos(f, t) { return window.PICTOS && f.poses && f.poses.length ? '<div class="pictos">' + f.poses.slice(0, 6).map(function (k) { return PICTOS.svg(k, t || 56); }).join('') + '</div>' : ''; }
   function ouvrirLien(u) { if (!u) return; if (window.socleDisque && socleDisque.ouvrirExterne) socleDisque.ouvrirExterne(u); else window.open(u, '_blank', 'noopener'); }
 
@@ -28,28 +28,30 @@
   function vue(s) { return s === 'documents' ? vueDocuments() : s === 'livres' ? vueLivres() : s === 'ressources' ? vueRessources() : vueFiches(); }
   function vueFiches() {
     var q = filtre.q.toLowerCase();
-    var l = toutesLesFiches().filter(function (f) {
+    var l = CDS.filtrerFiches ? CDS.filtrerFiches(D(), toutesLesFiches(), {cat: filtre.cat, fav: filtre.fav, q: filtre.q}) : toutesLesFiches().filter(function (f) {
       if (filtre.cat && f.cat !== filtre.cat) return false;
       if (q && (f.titre + ' ' + f.intro + ' ' + (f.public || '')).toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
     var n = Object.keys(choisies).filter(function (k) { return choisies[k] && fiche(k); }).length;
     return '<div class="outils-liste"><input type="search" id="q-fiches" placeholder="Rechercher une fiche…" value="' + esc(filtre.q) + '" data-bib="q">' +
-      '<select data-bib="cat"><option value="">Toutes les catégories</option>' + options(CATS, filtre.cat) + '</select><span class="compte">' + l.length + ' fiche(s)' + (n ? ' · ' + n + ' cochée(s)' : '') + '</span><span class="esp"></span>' +
+      '<select data-bib="cat"><option value="">Toutes les catégories</option>' + options(CATS, filtre.cat) + '</select>' + (CDS.estFavori ? '<select data-bib="fav" aria-label="Favorites"><option value="">Toutes</option><option value="1"' + (filtre.fav ? ' selected' : '') + '>★ Favorites</option></select>' : '') + '<span class="compte">' + l.length + ' fiche(s)' + (n ? ' · ' + n + ' cochée(s)' : '') + '</span><span class="esp"></span>' +
       '<button class="btn" data-act="bib-livret"' + (n ? '' : ' disabled') + '>📘 Livret PDF des fiches cochées</button><button class="btn" data-act="bib-livret" data-tout="1">Tout en un livret</button><button class="btn prim" data-act="bib-nouvelle">+ Ma fiche</button></div>' +
       '<p class="compte" style="margin-top:-4px">Fiches de départ rédigées pour l’association : relisez-les avant de les distribuer, et modifiez-les à votre façon (votre version remplace celle de départ).</p>' +
       (l.length ? '<div class="fiches">' + l.map(function (f) {
-        return '<div class="mini fiche-carte" data-act="bib-lire" data-id="' + f.id + '">' + (f.poses && window.PICTOS ? '<span class="fiche-picto">' + PICTOS.svg(f.poses[0], 38) + '</span>' : '') + '<input type="checkbox" class="coche-fiche" data-act="bib-cocher" data-id="' + f.id + '"' + (choisies[f.id] ? ' checked' : '') + ' title="Ajouter au livret" aria-label="Ajouter au livret"><span class="fiche-cat">' + esc(CATS[f.cat] || f.cat) + (f.perso ? ' · ma version' : '') + '</span><b>' + esc(f.titre) + '</b><small class="compte">' + esc([f.public, f.duree].filter(Boolean).join(' · ')) + '</small><p class="compte" style="margin:8px 0 0">' + esc((f.intro || '').slice(0, 130)) + ((f.intro || '').length > 130 ? '…' : '') + '</p></div>';
+        return '<div class="mini fiche-carte" data-act="bib-lire" data-id="' + f.id + '">' + (f.poses && window.PICTOS ? '<span class="fiche-picto">' + PICTOS.svg(f.poses[0], 38) + '</span>' : '') + '<input type="checkbox" class="coche-fiche" data-act="bib-cocher" data-id="' + f.id + '"' + (choisies[f.id] ? ' checked' : '') + ' title="Ajouter au livret" aria-label="Ajouter au livret"><span class="fiche-cat">' + esc(CATS[f.cat] || f.cat) + (f.perso ? (f.blocs ? ' · créée ici' : ' · ma version') : '') + '</span><b>' + (CDS.estFavori && CDS.estFavori(D(), f.id) ? '<span class="bib-etoile" title="Favorite">★</span> ' : '') + esc(f.titre) + '</b><small class="compte">' + esc([f.public, f.duree].filter(Boolean).join(' · ')) + '</small><p class="compte" style="margin:8px 0 0">' + esc((f.intro || '').slice(0, 130)) + ((f.intro || '').length > 130 ? '…' : '') + '</p></div>';
       }).join('') + '</div>' : '<div class="carte vide"><p>Aucune fiche ne correspond.</p></div>');
   }
   function lecture(f) {
+    if (f.blocs && window.CarnetV121) return CarnetV121.apercuHTML(f);
     return '<div class="lecture"><span class="fiche-cat">' + esc(CATS[f.cat] || f.cat) + '</span><p class="compte">' + esc([f.public ? 'Pour : ' + f.public : '', f.duree].filter(Boolean).join(' · ')) + '</p>' + pictos(f, 64) + '<p>' + esc(f.intro) + '</p>' +
       (f.sections || []).map(function (s) { var t = s.o ? 'ol' : 'ul'; return '<h3>' + esc(s.t) + '</h3><' + t + '>' + (s.l || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</' + t + '>'; }).join('') +
       (f.source ? '<p class="compte" style="margin-top:10px">Source : ' + esc(f.source) + '</p>' : '') + '<div class="confid" style="margin-top:14px">⚠ ' + esc(window.CDS_PRECAUTION) + '</div></div>';
   }
   function ouvrirFiche(id) {
     var f = fiche(id); if (!f) return;
-    O.ouvrirDetail(f.titre, '<div class="btns" style="margin-bottom:12px"><button class="btn prim" data-act="bib-pdf" data-id="' + f.id + '">📄 PDF de la fiche</button><button class="btn" data-act="bib-modifier" data-id="' + f.id + '">' + (f.perso ? 'Modifier' : 'Faire ma version') + '</button>' +
+    O.ouvrirDetail(f.titre, '<div class="btns" style="margin-bottom:12px"><button class="btn prim" data-act="bib-pdf" data-id="' + f.id + '">📄 PDF de la fiche</button>' + (f.blocs && window.CarnetV121 ? '<button class="btn" data-act="bib-createur" data-id="' + f.id + '">Modifier dans le créateur</button>' : '<button class="btn" data-act="bib-modifier" data-id="' + f.id + '">' + (f.perso ? 'Modifier' : 'Faire ma version') + '</button>' + (window.CarnetV121 ? '<button class="btn" data-act="v121-transformer" data-id="' + f.id + '">Faire ma version en blocs</button>' : '')) +
+      (window.CarnetV121 ? '<button class="btn" data-act="v121-envoyer-fiche" data-id="' + f.id + '">✉ Envoyer</button><button class="btn" data-act="v121-fav-fiche" data-id="' + f.id + '">' + (CDS.estFavori(D(), f.id) ? '★ Favorite' : '☆ Favorite') + '</button>' : '') +
       '<button class="btn" data-act="bib-copier" data-id="' + f.id + '">Copier le texte</button>' + (f.perso ? '<button class="btn dang" data-act="bib-suppr" data-id="' + f.id + '">' + (f.remplace ? 'Revenir à la fiche de départ' : 'Supprimer') + '</button>' : '') + '</div>' + lecture(f));
   }
   function texteFiche(f) {
@@ -93,6 +95,7 @@
     }
   }
   function ecrireFiche(doc, f) {
+    if (f.blocs && window.CarnetV121) return CarnetV121.ecrirePDF(doc, f);
     enTete(doc, CATS[f.cat] || '');
     var y = 30, M = 18, L = 210 - 2 * M;
     function place(h) { if (y + h > 278) { doc.addPage(); enTete(doc, (CATS[f.cat] || '') + ' — suite'); y = 26; } }
@@ -127,9 +130,11 @@
   function telecharger(nom, doc) { if (window.Socle) Socle.exports.telecharger(nom, doc.output('blob')); O.toast('PDF prêt : ' + nom, 'ok'); }
   function nomSur(t) { return String(t || 'fiche').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9 _-]+/g, ' ').trim().replace(/\s+/g, '-').toLowerCase().slice(0, 60); }
   function pdfFiche(f) {
+    if (f.blocs && window.CarnetV121) return CarnetV121.pdf(f);
     if (!O.horsCadre()) return; if (!window.jspdf) return O.toast('Module PDF absent', 'bad');
     var doc = nouveauPDF(); ecrireFiche(doc, f); piedsDePage(doc); telecharger('fiche-' + nomSur(f.titre) + '.pdf', doc);
   }
+  function docFiche(f) { if (!window.jspdf) return null; var doc = nouveauPDF(); ecrireFiche(doc, f); piedsDePage(doc); return doc; }
   /* Le numéro de page du sommaire suppose une page par fiche : on le vérifie en préparant le livret */
   function livretAvecPages(liste, titre) {
     if (!window.jspdf || !liste.length) return pdfLivretPages(liste, titre, []);
@@ -228,10 +233,11 @@
 
   /* ================== Mes documents PDF ================== */
   function vueDocuments() {
-    var l = (D().documents || []).map(function (x) { return Object.assign({}, x, {catL: CATS[x.cat] || 'Autre', ko: Math.round((x.taille || 0) / 1024)}); });
-    return '<div class="outils-liste"><span class="compte">Rangez ici vos propres documents : programmes de stage, fiches reçues en formation, statuts, attestation d’assurance… Ils restent sur cet ordinateur.</span><span class="esp"></span>' +
+    var brut = CDS.filtrerDocuments ? CDS.filtrerDocuments(D(), {q: filtre.dq, cat: filtre.dcat, fav: filtre.dfav}) : (D().documents || []);
+    var l = brut.map(function (x) { var ex = filtre.dq && CDS.chercherTexte ? CDS.chercherTexte([x.titre, x.notes, x.texte].join(' '), filtre.dq).extrait : ''; return Object.assign({}, x, {catL: CATS[x.cat] || 'Autre', ko: Math.round((x.taille || 0) / 1024), orig: x.source ? (x.source.site || 'Internet') : 'Mon ordinateur', extrait: ex, fav: CDS.estFavori && CDS.estFavori(D(), x.id)}); });
+    return '<div class="outils-liste"><input type="search" id="q-docs" placeholder="Chercher dans les documents (titre et texte)…" value="' + esc(filtre.dq) + '" data-bib="dq"><select data-bib="dcat"><option value="">Toutes les catégories</option>' + options(CATS, filtre.dcat) + '</select><select data-bib="dfav" aria-label="Favoris"><option value="">Tous</option><option value="1"' + (filtre.dfav ? ' selected' : '') + '>★ Favoris</option></select><span class="compte">' + l.length + ' document(s)</span></div><div class="outils-liste"><span class="compte">Rangez ici vos propres documents : programmes de stage, fiches reçues en formation, statuts, attestation d’assurance… Ils restent sur cet ordinateur.</span><span class="esp"></span>' +
       '<label class="btn prim">+ Ajouter des PDF<input type="file" id="bib-import" accept="application/pdf,.pdf" multiple hidden></label></div>' +
-      O.tableau('docs', [{k: 'titre', titre: 'Document'}, {k: 'catL', titre: 'Catégorie'}, {k: 'ko', titre: 'Taille', num: true, html: function (x) { return x.ko > 1024 ? (x.ko / 1024).toFixed(1).replace('.', ',') + ' Mo' : x.ko + ' Ko'; }}, {k: 'ajoute', titre: 'Ajouté le', html: function (x) { return CDS.dateFR((x.ajoute || '').slice(0, 10)); }}],
+      O.tableau('docs', [{k: 'titre', titre: 'Document', html: function (x) { return (x.fav ? '<span class="bib-etoile">★</span> ' : '') + esc(x.titre) + ((x.mots || []).length ? ' <small class="compte">' + esc(x.mots.join(', ')) + '</small>' : '') + (x.extrait ? '<br><small class="compte">' + esc(x.extrait) + '</small>' : ''); }}, {k: 'catL', titre: 'Catégorie'}, {k: 'orig', titre: 'Origine', html: function (x) { return x.source ? esc(x.orig) + ' ' + O.tag(x.source.libre ? 'libre' : 'personnel', x.source.libre ? 'ok' : 'info') : esc(x.orig); }}, {k: 'ko', titre: 'Taille', num: true, html: function (x) { return x.ko > 1024 ? (x.ko / 1024).toFixed(1).replace('.', ',') + ' Mo' : x.ko + ' Ko'; }}, {k: 'ajoute', titre: 'Ajouté le', html: function (x) { return CDS.dateFR((x.ajoute || '').slice(0, 10)); }}],
         l, {act: 'bib-doc', triDefaut: 'ajoute', triDesc: true, vide: 'Aucun document. Ajoutez vos PDF : ils seront rangés par catégorie et consultables ici.', videIco: '📚'}) +
       '<div class="carte" style="margin-top:16px"><h3>Sauvegarde des documents et des photos</h3><p class="compte">Les PDF et les photos des flyers sont gardés à part des autres données. Pensez à les sauvegarder sur une clé USB de temps en temps.</p><div class="btns"><button class="btn" data-act="bib-media-exporter">Sauvegarder documents et photos</button><label class="btn">Restaurer<input type="file" id="bib-media-import" accept=".json,application/json" hidden></label></div></div>';
   }
@@ -239,7 +245,8 @@
     var x = CDS.parId(D().documents, id); if (!x) return;
     MEDIA.lire(id).then(function (r) {
       var url = r ? URL.createObjectURL(r.blob) : '';
-      O.ouvrirDetail(x.titre, '<div class="btns" style="margin-bottom:10px"><button class="btn" data-act="bib-doc-copie" data-id="' + id + '">Enregistrer une copie</button><button class="btn" data-act="bib-doc-modifier" data-id="' + id + '">Renommer, classer</button><button class="btn dang" data-act="bib-doc-suppr" data-id="' + id + '">Supprimer</button></div>' +
+      var dr = CDS.droitsDistribution ? CDS.droitsDistribution(x) : {ok: true};
+      O.ouvrirDetail(x.titre, (x.source ? '<p class="compte">' + (x.type === 'page' ? 'Page' : 'PDF') + ' récupéré le ' + esc(CDS.dateFR(x.source.date)) + ' — <a href="#" data-act="bib-lien" data-u="' + esc(x.source.url) + '">' + esc(x.source.site || x.source.url) + '</a>' + (x.source.auteur ? ' · ' + esc(x.source.auteur) : '') + ' ' + O.tag(x.source.libre ? 'licence libre' : 'usage personnel', x.source.libre ? 'ok' : 'info') + '</p>' : '') + '<div class="btns" style="margin-bottom:10px"><button class="btn" data-act="bib-doc-copie" data-id="' + id + '">Enregistrer une copie</button>' + (window.CarnetV121 ? '<button class="btn" data-act="v121-fav-fiche" data-id="' + id + '">' + (CDS.estFavori(D(), id) ? '★ Favori' : '☆ Favori') + '</button>' + (dr.ok ? '<button class="btn" data-act="v121-envoyer-doc" data-id="' + id + '">✉ Envoyer</button>' : '<button class="btn" disabled title="' + esc(dr.message) + '">✉ Envoi réservé aux documents libres</button>') : '') + '<button class="btn" data-act="bib-doc-modifier" data-id="' + id + '">Renommer, classer</button><button class="btn dang" data-act="bib-doc-suppr" data-id="' + id + '">Supprimer</button></div>' +
         (r ? '<iframe class="visionneuse" src="' + url + '" title="' + esc(x.titre) + '"></iframe><p class="compte">Si le document ne s’affiche pas, utilisez « Enregistrer une copie » puis ouvrez-le avec le lecteur PDF de l’ordinateur.</p>' : '<div class="alerte warn">Fichier introuvable sur cet ordinateur (il a peut-être été ajouté sur un autre ordinateur : restaurez la sauvegarde des documents).</div>') +
         (x.notes ? '<p>' + esc(x.notes) + '</p>' : ''), function () { document.getElementById('detail').classList.add('large'); });
     });
@@ -285,9 +292,11 @@
     'bib-livret': function (el) {
       var l = el.dataset.tout ? toutesLesFiches() : toutesLesFiches().filter(function (f) { return choisies[f.id]; });
       l.sort(function (a, b) { var k = Object.keys(CATS); return k.indexOf(a.cat) - k.indexOf(b.cat); });
-      livretAvecPages(l, el.dataset.tout ? 'Livret de pratique' : 'Mes fiches de pratique');
+      var titreL = el.dataset.tout ? 'Livret de pratique' : 'Mes fiches de pratique';
+      if (window.CarnetV121) Promise.all(l.filter(function (f) { return f.blocs; }).map(CarnetV121.preparerPhotos)).then(function () { livretAvecPages(l, titreL); }); else livretAvecPages(l, titreL);
     },
     'bib-nouvelle': function () { O.ouvrirDetail('Nouvelle fiche', formFiche()); },
+    'bib-createur': function (el) { if (window.CarnetV121) CarnetV121.ouvrirCreateur(el.dataset.id); },
     'bib-modifier': function (el) { var f = fiche(el.dataset.id); O.ouvrirDetail(f.perso ? 'Modifier la fiche' : 'Ma version de la fiche', formFiche(f)); },
     'bib-enregistrer': function (el) {
       var v = O.lireForm(O.zoneDe(el)); if (!v) return;
@@ -308,9 +317,9 @@
     'bib-doc-copie': function (el) { var x = CDS.parId(D().documents, el.dataset.id); MEDIA.lire(el.dataset.id).then(function (r) { if (!r) return O.toast('Fichier introuvable', 'bad'); if (!O.horsCadre()) return; Socle.exports.telecharger(nomSur(x.titre) + '.pdf', r.blob); }); },
     'bib-doc-modifier': function (el) {
       var x = CDS.parId(D().documents, el.dataset.id);
-      O.ouvrirDetail('Document', '<div class="form">' + champ({k: 'titre', label: 'Titre', val: x.titre, req: true}) + champ({k: 'cat', label: 'Catégorie', type: 'select', options: options(Object.assign({}, CATS, {autre: 'Autre'}), x.cat)}) + champ({k: 'notes', label: 'Notes', type: 'textarea', val: x.notes}) + '<button class="btn prim" data-act="bib-doc-enr" data-id="' + x.id + '">Enregistrer</button></div>');
+      O.ouvrirDetail('Document', '<div class="form">' + champ({k: 'titre', label: 'Titre', val: x.titre, req: true}) + champ({k: 'cat', label: 'Catégorie', type: 'select', options: options(Object.assign({}, CATS, {autre: 'Autre'}), x.cat)}) + champ({k: 'mots', label: 'Mots-clés (séparés par des virgules)', val: (x.mots || []).join(', ')}) + champ({k: 'notes', label: 'Notes', type: 'textarea', val: x.notes}) + '<button class="btn prim" data-act="bib-doc-enr" data-id="' + x.id + '">Enregistrer</button></div>');
     },
-    'bib-doc-enr': function (el) { var v = O.lireForm(O.zoneDe(el)); if (!v) return; var id = el.dataset.id; O.modifier(function (d) { Object.assign(CDS.parId(d.documents, id), v); }, 'Document enregistré'); ouvrirDocument(id); },
+    'bib-doc-enr': function (el) { var v = O.lireForm(O.zoneDe(el)); if (!v) return; var id = el.dataset.id; if (v.mots !== undefined && CDS.lireMots) v.mots = CDS.lireMots(v.mots); O.modifier(function (d) { Object.assign(CDS.parId(d.documents, id), v); }, 'Document enregistré'); ouvrirDocument(id); },
     'bib-doc-suppr': function (el) { var id = el.dataset.id; Socle.ui.confirmer('Supprimer ce document de la bibliothèque ?', function () { MEDIA.supprimer(id); O.modifier(function (d) { d.documents = d.documents.filter(function (x) { return x.id !== id; }); }, 'Document supprimé'); O.fermerDetail(); }); },
     'bib-media-exporter': function () {
       if (O.cadre()) return O.toast('Dans la page Claude, les fichiers ne peuvent pas être téléchargés : faites-le depuis l’application.', 'warn');
@@ -334,5 +343,5 @@
     });
   });
 
-  window.CarnetBiblio = {vue: vue, livres: tousLesLivres, ficheLivre: ficheLivre, fiches: toutesLesFiches, pdfFiche: pdfFiche, pdfLivret: livretAvecPages, texteVersSections: texteVersSections, sectionsVersTexte: sectionsVersTexte};
+  window.CarnetBiblio = {docFiche: docFiche, rouvrir: function (id) { if (fiche(id)) ouvrirFiche(id); else if (CDS.parId(D().documents || [], id)) ouvrirDocument(id); }, vue: vue, livres: tousLesLivres, ficheLivre: ficheLivre, fiches: toutesLesFiches, pdfFiche: pdfFiche, pdfLivret: livretAvecPages, texteVersSections: texteVersSections, sectionsVersTexte: sectionsVersTexte};
 })();

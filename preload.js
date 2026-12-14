@@ -28,6 +28,9 @@ contextBridge.exposeInMainWorld('carnetFenetre', {
   pleinEcran: (x) => ipcRenderer.invoke('carnet:pleinEcran', x),
   surPleinEcran: (f) => { ipcRenderer.removeAllListeners('carnet:etatPleinEcran'); ipcRenderer.on('carnet:etatPleinEcran', (_e, v) => f(!!v)); }
 });
+contextBridge.exposeInMainWorld('carnetRecup', {
+  recuperer: (o) => ipcRenderer.invoke('carnet:recuperer', o)
+});
 contextBridge.exposeInMainWorld('carnetAnnuaire', {
   communes: (dep) => ipcRenderer.invoke('carnet:annuaireCommunes', dep),
   mairie: (o) => ipcRenderer.invoke('carnet:annuaireMairie', o)

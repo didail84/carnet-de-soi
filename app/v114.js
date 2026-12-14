@@ -112,7 +112,7 @@
     }).join('') + '</div></div>';
     h += '<div class="carte"><h3>3. Le message</h3><div class="form"><div class="champ"><label for="v114-modele">Modèle</label><select id="v114-modele" data-v114-cv="modele">' + C.MODELES_CONTACT.map(function (x) { return '<option value="' + x.id + '"' + (x.id === CV.modele ? ' selected' : '') + '>' + esc(x.titre) + '</option>'; }).join('') + '</select></div>' +
       '<div class="champ"><label for="v114-sujet">Objet (mail)</label><input id="v114-sujet" value="' + esc(CV.sujet) + '"></div><div class="champ"><label for="v114-texte">Texte</label><textarea id="v114-texte" rows="8">' + esc(CV.texte) + '</textarea><span class="aide-champ">Trous remplis pour chacun : ' + C.TROUS.map(esc).join(' ') + '</span></div>' +
-      '<div class="champ"><label for="v114-piece">Joindre un fichier Excel</label><select id="v114-piece" data-v114-cv="piece"><option value="">Aucun</option>' + ['places', 'planning'].map(function (k) { return '<option value="' + k + '"' + (CV.piece === k ? ' selected' : '') + '>' + esc(C.TABLEAUX_EXCEL[k]) + '</option>'; }).join('') + '</select><span class="aide-champ">Mail : en pièce jointe. WhatsApp et SMS : un lien vers le fichier (Google Drive). Les listes avec des noms ne s’envoient que par mail.</span></div></div></div>';
+      '<div class="champ"><label for="v114-piece">Joindre un fichier</label><select id="v114-piece" data-v114-cv="piece"><option value="">Aucun</option>' + (/^(fiche|doc):/.test(CV.piece) ? '<option value="' + esc(CV.piece) + '" selected>' + esc(nomPiece()) + ' (PDF)</option>' : '') + ['places', 'planning'].map(function (k) { return '<option value="' + k + '"' + (CV.piece === k ? ' selected' : '') + '>' + esc(C.TABLEAUX_EXCEL[k]) + '</option>'; }).join('') + '</select><span class="aide-champ">Mail : en pièce jointe. WhatsApp et SMS : un lien vers le fichier (Google Drive). Les listes avec des noms ne s’envoient que par mail.</span></div></div></div>';
     var calme = C.momentCalme(d, new Date());
     if (calme) h += '<p class="v114-calme">🌙 ' + esc(calme) + ' Vous pouvez quand même envoyer.</p>';
     h += '<div class="section-titre">4. Envoyer</div>';
@@ -127,8 +127,8 @@
       if (!l.length) { h += '<p class="compte">Personne ne peut être joint ainsi.</p></div>'; return; }
       if (k === 'mail') {
         var gmail = GS && GST && GST.mail;
-        h += gmail ? '<p class="compte">Envoi direct depuis ' + esc(GST.compte) + (perso ? ', un mail par personne (le message contient {prénom})' : ', chacun en copie cachée') + (CV.piece ? ', avec le fichier Excel joint' : '') + '.</p><button class="btn prim" data-act="v114-mail-gmail">Envoyer les ' + l.length + ' mails</button>'
-          : '<p class="compte">Votre messagerie s’ouvre avec les adresses en copie cachée' + (perso ? ' (les trous {prénom}… sont retirés : un même message pour tous)' : '') + '.' + (CV.piece ? ' Le fichier Excel est enregistré : joignez-le au mail.' : '') + (GS ? ' Pour un envoi direct avec pièce jointe : onglet « Compte Google ».' : '') + '</p>' +
+        h += gmail ? '<p class="compte">Envoi direct depuis ' + esc(GST.compte) + (perso ? ', un mail par personne (le message contient {prénom})' : ', chacun en copie cachée') + (CV.piece ? ', avec le fichier joint' : '') + '.</p><button class="btn prim" data-act="v114-mail-gmail">Envoyer les ' + l.length + ' mails</button>'
+          : '<p class="compte">Votre messagerie s’ouvre avec les adresses en copie cachée' + (perso ? ' (les trous {prénom}… sont retirés : un même message pour tous)' : '') + '.' + (CV.piece ? ' Le fichier est enregistré : joignez-le au mail.' : '') + (GS ? ' Pour un envoi direct avec pièce jointe : onglet « Compte Google ».' : '') + '</p>' +
             C.liensMailGroupe(l.map(function (p) { return p.mail; }), C.remplirTrous(d, CV.sujet, null), C.remplirTrous(d, CV.texte, null)).map(function (x, i, t) { return '<button class="btn' + (i ? '' : ' prim') + '" data-act="v114-mailto" data-u="' + esc(x.lien) + '" data-n="' + x.nombre + '">Ouvrir la messagerie' + (t.length > 1 ? ' (' + (i + 1) + '/' + t.length + ', ' + x.nombre + ' adresses)' : '') + '</button>'; }).join(' ');
       } else if (k === 'whatsapp') {
         var w = CV.wa;
@@ -167,7 +167,7 @@
   V.fichier = fichier;
   V.telecharger = telecharger; V.D = D;
   function telecharger(f) { if (S && S.exports) S.exports.telecharger(f.nom, f.blob, f.blob.type); }
-  function pieceGroupe() { if (!CV.piece) return null; try { return fichier(C.tableauExcel(D(), CV.piece, {semaines: 2}, O.auj())); } catch (e) { O.toast(e.message, 'bad'); return null; } }
+  function pieceGroupe() { if (!CV.piece) return null; if (/^(fiche|doc):/.test(CV.piece)) { var pf = window.CarnetV121 ? CarnetV121.piece(CV.piece) : null; if (!pf) O.toast('Fiche à préparer de nouveau : ouvrez-la et touchez « Envoyer »', 'warn'); return pf; } try { return fichier(C.tableauExcel(D(), CV.piece, {semaines: 2}, O.auj())); } catch (e) { O.toast(e.message, 'bad'); return null; } }
   /* Lien Drive du fichier (WhatsApp, SMS) — jamais pour des listes avec des noms */
   function lienPiece() {
     var f = pieceGroupe(); if (!f) return Promise.resolve('');
@@ -175,7 +175,9 @@
     if (!(GS && GST && GST.drive)) { telecharger(f); O.toast('Fichier enregistré : glissez-le dans WhatsApp (ou reliez Google Drive pour envoyer un lien)', 'info'); return Promise.resolve(''); }
     return GS.deposer({nom: f.nom, base64: f.base64}).then(function (r) { if (r.ok) return r.lien; O.toast(r.erreur, 'bad'); return ''; });
   }
-  function avecLien(t, lien) { return lien ? t + '\n\n📎 ' + (C.TABLEAUX_EXCEL[CV.piece] || 'Fichier') + ' : ' + lien : t; }
+  function nomPiece() { return /^(fiche|doc):/.test(CV.piece) && window.CarnetV121 ? CarnetV121.nomPiece(CV.piece) : C.TABLEAUX_EXCEL[CV.piece] || 'Fichier'; }
+  V.nomPiece = nomPiece;
+  function avecLien(t, lien) { return lien ? t + '\n\n📎 ' + nomPiece() + ' : ' + lien : t; }
   function lireMessage() { var s = document.getElementById('v114-sujet'), t = document.getElementById('v114-texte'); if (s) CV.sujet = s.value; if (t) CV.texte = t.value; }
   function objetEnvoi() { return (CV.sujet && C.remplirTrous(D(), CV.sujet, null)) || String(CV.texte).split('\n').filter(Boolean)[1] || 'Message'; }
   /* Chaque envoi devient une campagne (1.15) : réponses et effets suivis ensuite */

@@ -331,6 +331,7 @@ app.whenReady().then(() => {
   require('./helloasso-main.js').installer({app, ipcMain, shell, safeStorage, net});
   require('./gsheet-main.js').installer({app, ipcMain, shell, safeStorage, net});
   require('./annuaire-main.js').installer({ipcMain, net});
+  require('./recup-main.js').installer({ipcMain, net});
   require('./socle-main.js').installer({app, ipcMain, shell, dialog, Notification, PKG, fenetre: () => win});
   createWindow();
   if (!BANC) setTimeout(checkUpdate, 8000);
