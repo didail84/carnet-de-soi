@@ -1,5 +1,14 @@
 /* Un chemin vers Soi — historique des versions (affiché dans 🛡 › Versions). Le plus récent en premier. */
 window.QUALITE_JOURNAL = [
+  {version: '1.25.0', date: '2026-12-14', lignes: [
+    'Association › Subventions : dossier en PDF (présentation, chiffres de la saison, projet, budget prévisionnel équilibré, lettre de demande), suivi et relance 60 jours après l’envoi. Aucun nom d’adhérent dans le dossier.',
+    'Communication › Lettre du mois : votre mot, les stages des deux mois à venir, les vacances, la fiche et la vidéo du mois ; envoi par mail depuis Contacter. « Ne plus recevoir la lettre » dans la fiche de l’adhérent.',
+    'Parrainage : dans la fiche du nouvel adhérent, « Qui l’a fait venir ? ». Dès qu’il a payé son adhésion ou sa carte, « Offrir la séance » l’ajoute à la carte du parrain (nombre réglable).',
+    'Cartes et paiements › ANCV et Pass’Sport : nouveaux moyens de paiement (Chèques-Vacances, Coupons Sport, Pass’Sport avec son code), demandes de remboursement, commission, sommes reçues ; rappel avant la date limite du Pass’Sport.',
+    'Cours en plein air : météo des 7 prochains jours sur l’accueil (Open-Meteo), avis « à déplacer » selon la pluie, le vent, le froid ou la chaleur ; « Prévenir : cours en salle » déplace la séance et prépare le message.',
+    'Musique : un lien (Spotify, Deezer, YouTube…) par cours, séance type ou séance ; « Ouvrir la musique » dans la séance.',
+    'Grand contrôle : saison complète jouée de bout en bout, 23 anciennes sauvegardes relues sans perte, 10 ans de données ; affichage jusqu’à 50 fois plus rapide avec beaucoup de séances ; essai du vrai installateur Windows sur GitHub.'
+  ]},
   {version: '1.24.0', date: '2026-12-14', lignes: [
     'Visios : dans un accompagnement, une séance de cours ou un stage, partie « Visio ». Avec Google Agenda relié, « Créer le lien Google Meet » crée le lien et l’ajoute au rendez-vous de l’agenda. Sinon, on colle un lien Zoom, Jitsi, Teams ou autre.',
     'Rien à installer : les participants ouvrent le lien dans leur navigateur ou l’appli du téléphone.',

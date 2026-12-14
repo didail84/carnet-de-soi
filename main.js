@@ -359,6 +359,7 @@ app.whenReady().then(() => {
   VIDEOS = require('./videos-main.js').installer({app, ipcMain, shell, dialog, net, adressePermise: (u) => adressePermise(u)});
   require('./gsheet-main.js').installer({app, ipcMain, shell, safeStorage, net, cheminVideo: (f) => VIDEOS.chemin(f)});
   require('./annuaire-main.js').installer({ipcMain, net});
+  require('./meteo-main.js').installer({ipcMain, net});
   require('./recup-main.js').installer({ipcMain, net});
   require('./socle-main.js').installer({app, ipcMain, shell, dialog, Notification, PKG, fenetre: () => win});
   createWindow();

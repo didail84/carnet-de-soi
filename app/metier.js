@@ -205,6 +205,29 @@
     consommees += tardives;
     return {achetees: achetees, consommees: consommees, solde: achetees - consommees, tardives: tardives};
   };
+  /* 1.25 : pendant un affichage (« tour »), les soldes de tous les adhérents sont calculés en une seule lecture des séances.
+     Hors d'un tour (calculs, banc d'essai), le calcul direct ci-dessus reste utilisé : jamais de résultat périmé. */
+  (function () {
+    var direct = CDS.soldeSeances, profondeur = 0, cache = null;
+    function index(d) {
+      var ach = {}, pres = {}, tard = {};
+      d.cartes.forEach(function (c) { ach[c.adherentId] = (ach[c.adherentId] || 0) + c.nb; });
+      d.seances.forEach(function (s) {
+        if (s.annulee) return;
+        var vu = {}; (s.presents || []).forEach(function (id) { if (!vu[id]) { vu[id] = 1; pres[id] = (pres[id] || 0) + 1; } });
+        (s.desistements || []).forEach(function (x) { if (x.tardif && x.decompte) tard[x.adherentId] = (tard[x.adherentId] || 0) + 1; });
+      });
+      return {ach: ach, pres: pres, tard: tard};
+    }
+    CDS.debutTour = function () { if (profondeur++ === 0) cache = null; };
+    CDS.finTour = function () { if (profondeur > 0 && --profondeur === 0) cache = null; };
+    CDS.soldeSeances = function (d, adherentId) {
+      if (!profondeur) return direct(d, adherentId);
+      if (!cache || cache.d !== d) cache = {d: d, i: index(d)};
+      var i = cache.i, achetees = i.ach[adherentId] || 0, tardives = i.tard[adherentId] || 0, consommees = (i.pres[adherentId] || 0) + tardives;
+      return {achetees: achetees, consommees: consommees, solde: achetees - consommees, tardives: tardives};
+    };
+  })();
   CDS.cartesImpayees = function (d) { return d.cartes.filter(function (c) { return !c.paiementId; }); };
 
   /* ---------- Planning : séances datées à partir des cours de la semaine ---------- */

@@ -37,7 +37,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p ancienne
-          gh release download -R "${{ github.repository }}" --pattern "*.exe" -D ancienne || echo "Pas encore de version publiée avec installateur"
+          v="v$(node -p "require('./package.json').version")"
+          tag=$(gh api "repos/${{ github.repository }}/releases" --jq "[.[] | select(.draft == false and .tag_name != \"$v\" and ([.assets[].name] | any(endswith(\".exe\"))))][0].tag_name // empty")
+          if [ -n "$tag" ]; then echo "Version précédente : $tag"; gh release download "$tag" -R "${{ github.repository }}" --pattern "*.exe" -D ancienne; else echo "Pas encore de version précédente avec installateur"; fi
           ls -la ancienne
       - name: Installer, mettre à jour, lancer, désinstaller
         shell: pwsh

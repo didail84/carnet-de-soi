@@ -995,3 +995,14 @@ input.erreur { border-color: var(--bad) !important; }
 .v124-micro { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; }
 .v124-jauge { flex: 1; height: 10px; border-radius: 5px; background: var(--ligne); overflow: hidden; }
 .v124-jauge i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .08s; }
+
+/* ===== 1.25 ===== */
+.v125-budget { background: var(--fond-doux, #f3f1ec); border-radius: 8px; padding: 8px 12px; }
+.v125-budget .rouge, .rouge { color: #b3261e; font-weight: 600; }
+.v125-apercu { white-space: pre-wrap; font-family: inherit; background: var(--fond-doux, #f3f1ec); border-radius: 8px; padding: 12px; max-height: 360px; overflow: auto; }
+.v125-meteo { border-left: 4px solid #5b8fb9; margin-bottom: 14px; }
+.v125-meteo li { align-items: center; gap: 10px; }
+.v125-meteo li.v125-deplacer { background: rgba(179, 38, 30, .06); }
+.v125-meteo li.v125-surveiller { background: rgba(230, 160, 30, .08); }
+.v125-lieu { margin: 8px 0; }
+.v125-parr .coche { margin-top: 8px; }

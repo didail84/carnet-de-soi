@@ -42,6 +42,10 @@ contextBridge.exposeInMainWorld('carnetVideos', {
 contextBridge.exposeInMainWorld('carnetRecup', {
   recuperer: (o) => ipcRenderer.invoke('carnet:recuperer', o)
 });
+contextBridge.exposeInMainWorld('carnetMeteo', {
+  position: (nom) => ipcRenderer.invoke('carnet:meteoPosition', nom),
+  previsions: (o) => ipcRenderer.invoke('carnet:meteoPrevisions', o)
+});
 contextBridge.exposeInMainWorld('carnetAnnuaire', {
   communes: (dep) => ipcRenderer.invoke('carnet:annuaireCommunes', dep),
   mairie: (o) => ipcRenderer.invoke('carnet:annuaireMairie', o)

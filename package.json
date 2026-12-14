@@ -1,7 +1,7 @@
 {
   "name": "carnet-de-soi",
   "productName": "Un chemin vers Soi",
-  "version": "1.24.0",
+  "version": "1.25.0",
   "description": "Gestion d'une association de yoga et de bien-être : adhérents, planning et présences, cartes de séances, paiements, accompagnements, stages, comptabilité, communication.",
   "author": {
     "name": "Didier Beltran"
@@ -16,7 +16,7 @@
   },
   "scripts": {
     "start": "electron .",
-    "test": "node tests/banc-socle.js && node tests/banc-noeud.js && node tests/banc-agenda.js && node tests/banc-helloasso.js && node tests/banc-gsheet.js && node tests/banc-annuaire.js && node tests/banc-recup.js && node tests/banc-videos.js && node tests/banc-pdf.js && electron . --banc-essai --no-sandbox",
+    "test": "node tests/banc-socle.js && node tests/banc-noeud.js && node tests/banc-agenda.js && node tests/banc-helloasso.js && node tests/banc-gsheet.js && node tests/banc-annuaire.js && node tests/banc-recup.js && node tests/banc-videos.js && node tests/banc-sauvegardes.js && node tests/banc-meteo.js && node tests/banc-pdf.js && electron . --banc-essai --no-sandbox",
     "test:socle": "node tests/banc-socle.js",
     "test:serie": "node tests/serie.js",
     "test:complet": "node tests/serie.js --complet",
@@ -26,7 +26,8 @@
     "dist": "electron-builder --publish never",
     "dist:win": "electron-builder --win --publish never",
     "dist:mac": "electron-builder --mac --publish never",
-    "dist:linux": "electron-builder --linux --publish never"
+    "dist:linux": "electron-builder --linux --publish never",
+    "test:grand-controle": "node tests/essai-saison.js && node tests/essai-gros.js"
   },
   "devDependencies": {
     "electron": "43.7.11",
@@ -51,6 +52,7 @@
       "annuaire-main.js",
       "recup-main.js",
       "videos-main.js",
+      "meteo-main.js",
       "package.json",
       "app/**",
       "build/icon.png"

@@ -28,6 +28,7 @@
     "app/metier121.js",
     "app/metier123.js",
     "app/metier124.js",
+    "app/metier125.js",
     "app/qualite/journal.js",
     "app/qualite/qualite.js",
     "app/qualite/cas-reels.js",
@@ -61,7 +62,8 @@
       "app/metier120.js",
       "app/metier121.js",
       "app/metier123.js",
-      "app/metier124.js"
+      "app/metier124.js",
+      "app/metier125.js"
     ],
     "commande": "node tests/banc-noeud.js",
     "mutants": 240,
@@ -139,6 +141,10 @@
       "app/metier124.js": {
         "debut": "/* ================== Liens acceptés",
         "fin": "/* ================== Guides, migration"
+      },
+      "app/metier125.js": {
+        "debut": "/* =================================================================== 1. Subventions",
+        "fin": "/* =================================================================== Excel, guides, migration"
       }
     }
   },

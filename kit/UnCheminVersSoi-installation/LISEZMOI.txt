@@ -2,7 +2,7 @@ UN CHEMIN VERS SOI - mode d'emploi rapide
 ========================================
 
 INSTALLER (Windows)
-1. Le plus simple : telecharger UnCheminVersSoi-1.24.0-win-x64.exe sur
+1. Le plus simple : telecharger UnCheminVersSoi-1.25.0-win-x64.exe sur
    https://github.com/didail84/carnet-de-soi/releases et double-cliquer dessus.
    Si Windows affiche "Windows a protege votre ordinateur" : cliquer sur
    "Informations complementaires" puis "Executer quand meme" (logiciel non signe).
@@ -53,6 +53,15 @@ BIBLIOTHEQUE (version 1.3)
   (les couvertures s'affichent quand l'ordinateur est connecte a Internet).
 - Onglet Ressources gratuites : fiches d'autres organismes a ouvrir ; pour les
   distribuer aux adherents, demander l'accord de l'organisme.
+
+NOUVEAUTES 1.25
+- Association > Subventions : dossier PDF complet (chiffres, projet, budget).
+- Communication > Lettre du mois, et Parrainages (seance offerte).
+- Cartes et paiements > ANCV et Pass'Sport : remboursements a demander.
+- Cours en plein air : meteo sur l'accueil, "Prevenir : cours en salle".
+- Musique : un lien par cours, seance type ou seance.
+- Plus rapide avec beaucoup de donnees. Fiche de controle de 15 minutes
+  a faire apres la mise a jour (PDF fourni).
 
 NOUVEAUTES 1.24 (visios)
 - Accompagnement, seance ou stage en visio : partie "Visio" de la fiche.

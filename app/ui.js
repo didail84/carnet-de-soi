@@ -141,7 +141,7 @@
     var f = c.querySelector('input:not([type=checkbox]), select, textarea'); if (f && !rendreFn) setTimeout(function () { try { f.focus(); } catch (e) { /* rien */ } }, 50);
   }
   function fermerDetail(force) { if (force !== true && window.CarnetV16 && CarnetV16.retenirFermeture && CarnetV16.retenirFermeture(function () { fermerDetail(true); })) return; if (window.CarnetV16) CarnetV16.propre(); document.getElementById('detail').classList.remove('ouvert'); detail.ouvert = false; detail.rendre = null; }
-  function rafraichirDetail() { if (detail.ouvert && detail.rendre) { try { detail.rendre(); } catch (e) { fermerDetail(); } } }
+  function rafraichirDetail() { if (detail.ouvert && detail.rendre) { if (CDS.debutTour) CDS.debutTour(); try { detail.rendre(); } catch (e) { fermerDetail(); } finally { if (CDS.finTour) CDS.finTour(); } } }
 
   /* ================== Navigation ================== */
   var VUES = {
@@ -157,7 +157,8 @@
     rendre();
     var z = document.getElementById('vue'); if (z) z.scrollTop = 0;
   }
-  function rendre() {
+  function rendre() { if (CDS.debutTour) CDS.debutTour(); try { return rendreBrut.apply(this, arguments); } finally { if (CDS.finTour) CDS.finTour(); } }
+  function rendreBrut() {
     var v = VUES[etat.vue];
     document.getElementById('titre').textContent = v[0];
     document.getElementById('sous-titre').textContent = ['tableau', 'adherents', 'paiements', 'association', 'stats'].indexOf(etat.vue) >= 0 ? 'Saison ' + etat.saison.replace('-', '–') : '';
@@ -286,6 +287,7 @@
     if (window.CarnetV14) h += CarnetV14.sectionAdherent(a);
     if (window.CarnetV15) h += CarnetV15.sectionAdherent(a);
     if (window.CarnetV123) h += CarnetV123.sectionAdherent(a);
+    if (window.CarnetV125) h += CarnetV125.sectionAdherent(a);
     h += '<div class="btns" style="margin-bottom:14px">' + (ad ? '' : '<button class="btn prim petit" data-act="form-adhesion" data-id="' + id + '">Enregistrer l’adhésion</button>') +
       '<button class="btn petit" data-act="form-carte" data-id="' + id + '">Vendre une carte</button><button class="btn petit" data-act="nouvel-individuel" data-id="' + id + '">Accompagnement</button>' +
       '<button class="btn petit" data-act="modifier-adherent" data-id="' + id + '">Modifier</button><button class="btn petit" data-act="attestation" data-id="' + id + '">Attestation</button></div>';
@@ -377,7 +379,7 @@
       var p = s.presents.indexOf(a.id) >= 0 || s.essais.indexOf(a.id) >= 0;
       h += '<li data-nom="' + esc(CDS.nomComplet(a).toLowerCase()) + '"><label><input type="checkbox" data-act="pointer" data-s="' + s.id + '" data-id="' + a.id + '"' + (p ? ' checked' : '') + '> ' + (a.photo && a.photo.accord ? '<span class="avatar mini">' + initiales(a) + '</span>' : '') + esc(CDS.nomComplet(a)) + (a.lieuHabituel !== c.lieuId ? ' <small>(' + esc(lieuNom(a.lieuHabituel)) + ')</small>' : '') + '</label>' + (a.statut === 'essai' ? tag('Essai', 'info') : soldeTag(a.id)) + '</li>';
     });
-    h += '</ul>' + (window.CarnetV124 ? CarnetV124.section(CarnetV124.cleDeSeance(s)) : '') + (window.CarnetV15 ? CarnetV15.boutonPointage(s) : '') + (window.CarnetV14 ? CarnetV14.sectionSeance(s) : '') + '<div class="section-titre">Personne à l’essai</div><div class="form"><div class="ligne3">' + champ({k: 'prenom', label: 'Prénom'}) + champ({k: 'nom', label: 'Nom'}) + champ({k: 'tel', label: 'Téléphone', type: 'tel'}) + '</div><button class="btn petit" data-act="ajouter-essai" data-id="' + s.id + '">+ Ajouter et pointer (séance gratuite)</button></div>';
+    h += '</ul>' + (window.CarnetV125 ? CarnetV125.sectionSeance(s) : '') + (window.CarnetV124 ? CarnetV124.section(CarnetV124.cleDeSeance(s)) : '') + (window.CarnetV15 ? CarnetV15.boutonPointage(s) : '') + (window.CarnetV14 ? CarnetV14.sectionSeance(s) : '') + '<div class="section-titre">Personne à l’essai</div><div class="form"><div class="ligne3">' + champ({k: 'prenom', label: 'Prénom'}) + champ({k: 'nom', label: 'Nom'}) + champ({k: 'tel', label: 'Téléphone', type: 'tel'}) + '</div><button class="btn petit" data-act="ajouter-essai" data-id="' + s.id + '">+ Ajouter et pointer (séance gratuite)</button></div>';
     h += '<div class="section-titre">Séance</div><div class="form">' + champ({k: 'seanceType', label: 'Séance type utilisée', type: 'select', options: '<option value="">—</option>' + D.seancesTypes.map(function (t) { return '<option value="' + t.id + '"' + (t.id === s.seanceType ? ' selected' : '') + '>' + esc(t.titre) + '</option>'; }).join('')}) +
       champ({k: 'note', label: 'Note', type: 'textarea', val: s.note}) + '<div class="btns"><button class="btn petit" data-act="enregistrer-seance" data-id="' + s.id + '">Enregistrer</button><button class="btn petit dang" data-act="annuler-seance" data-id="' + s.id + '">Annuler ce cours…</button></div></div>';
     return h;
@@ -394,8 +396,9 @@
 
   /* ================== 4. Cartes et paiements ================== */
   function vuePaiements() {
-    var o = onglets('paiements', [['encaissements', 'Encaissements'], ['cartes', 'Cartes de séances'], ['cheques', 'Chèques à déposer'], ['remises', 'Remises en banque'], ['import', 'Inscriptions en ligne'], ['banque', 'Relevé bancaire']]);
+    var o = onglets('paiements', [['encaissements', 'Encaissements'], ['cartes', 'Cartes de séances'], ['cheques', 'Chèques à déposer'], ['remises', 'Remises en banque'], ['import', 'Inscriptions en ligne'], ['banque', 'Relevé bancaire'], ['remboursements', 'ANCV et Pass’Sport']]);
     var s = sous('paiements', 'encaissements');
+    if (s === 'remboursements') return o + (window.CarnetV125 ? CarnetV125.vueRemboursements() : '');
     if ((s === 'import' || s === 'banque') && window.CarnetV14) return o + (s === 'import' ? CarnetV14.vueImport() : CarnetV14.vueBanque());
     var bout = '<button class="btn prim" data-act="form-paiement">+ Encaisser</button>';
     if (s === 'cartes') {
@@ -516,8 +519,9 @@
 
   /* ================== 7. Association et comptabilité ================== */
   function vueAssociation() {
-    var o = onglets('association', [['compta', 'Comptabilité'], ['depenses', 'Dépenses'], ['ag', 'Assemblée générale'], ['bureau', 'Bureau et échéances']]);
+    var o = onglets('association', [['compta', 'Comptabilité'], ['depenses', 'Dépenses'], ['ag', 'Assemblée générale'], ['bureau', 'Bureau et échéances'], ['subventions', 'Subventions']]);
     var s = sous('association', 'compta'), sa = etat.saison;
+    if (s === 'subventions') return o + (window.CarnetV125 ? CarnetV125.vueSubventions() : '');
     if (s === 'depenses') {
       var l = D.depenses.filter(function (x) { return CDS.dansSaison(x.date, sa); });
       return o + '<div class="outils-liste"><span class="compte">' + l.length + ' dépense(s) · ' + eur(l.reduce(function (m, x) { return m + x.montant; }, 0)) + '</span><span class="esp"></span><button class="btn prim" data-act="form-depense">+ Nouvelle dépense</button></div>' +
@@ -567,8 +571,9 @@
     return f;
   }
   function vueCommunication() {
-    var o = onglets('communication', [['messages', 'Messages groupés'], ['rappels', 'Rappels à envoyer' + (window.CDS && CDS.rappels ? ' (' + CDS.rappels(D, auj()).length + ')' : '')]]);
+    var o = onglets('communication', [['messages', 'Messages groupés'], ['rappels', 'Rappels à envoyer' + (window.CDS && CDS.rappels ? ' (' + CDS.rappels(D, auj()).length + ')' : '')], ['lettreinfo', 'Lettre du mois'], ['parrainages', 'Parrainages']]);
     if (sous('communication', 'messages') === 'rappels' && window.CarnetV14) return o + CarnetV14.vueRappels();
+    if ((etat.sous.communication === 'lettreinfo' || etat.sous.communication === 'parrainages') && window.CarnetV125) return o + (etat.sous.communication === 'lettreinfo' ? CarnetV125.vueLettre() : CarnetV125.vueParrainages());
     var f = comFiltre();
     var gens = destinataires(f.groupe, f.lieu), m = CDS.parId(D.modeles, f.modele) || D.modeles[0] || {texte: ''};
     var t = D.asso.tarifs;
@@ -808,7 +813,7 @@
     'supprimer-adherent': function (el) {
       var a = adh(el.dataset.id);
       S.ui.confirmer('Supprimer ' + CDS.nomComplet(a) + ' ? Ses paiements restent dans la comptabilité. La fiche va dans la corbeille (30 jours).', function () {
-        modifier(function () { D.adherents = D.adherents.filter(function (x) { return x.id !== a.id; }); if (CDS.retirerDesVideos) CDS.retirerDesVideos(D, a.id); if (CDS.retirerDesVisios) CDS.retirerDesVisios(D, a.id); if (S.corbeille) S.corbeille.jeter('adherent', a, CDS.nomComplet(a)); }, 'Fiche supprimée — récupérable dans la corbeille');
+        modifier(function () { D.adherents = D.adherents.filter(function (x) { return x.id !== a.id; }); if (CDS.retirerDesVideos) CDS.retirerDesVideos(D, a.id); if (CDS.retirerDesVisios) CDS.retirerDesVisios(D, a.id); if (CDS.retirerDesParrainages) CDS.retirerDesParrainages(D, a.id); if (S.corbeille) S.corbeille.jeter('adherent', a, CDS.nomComplet(a)); }, 'Fiche supprimée — récupérable dans la corbeille');
         fermerDetail();
       });
     },
@@ -900,10 +905,10 @@
       ouvrirDetail(c.id ? 'Modifier le cours' : 'Nouveau cours', '<div class="form">' + champ({k: 'nom', label: 'Nom du cours', val: c.nom, req: true}) + '<div class="ligne3">' + champ({k: 'jour', label: 'Jour', type: 'select', options: [1, 2, 3, 4, 5, 6, 7].map(function (j) { return '<option value="' + j + '"' + (+c.jour === j ? ' selected' : '') + '>' + capital(CDS.JOURS[j]) + '</option>'; }).join('')}) + champ({k: 'debut', label: 'Heure', type: 'time', val: c.debut, req: true}) + champ({k: 'duree', label: 'Durée', type: 'minutes', val: c.duree, max: 600}) + '</div>' +
         '<div class="ligne2">' + champ({k: 'lieuId', label: 'Lieu', type: 'select', options: D.lieux.map(function (l) { return '<option value="' + l.id + '"' + (l.id === c.lieuId ? ' selected' : '') + '>' + esc(l.nom) + '</option>'; }).join('')}) + champ({k: 'capacite', label: 'Places', type: 'places', val: c.capacite, max: 500}) + '</div>' +
         champ({k: 'niveau', label: 'Niveau', val: c.niveau}) + '<div class="ligne2">' + champ({k: 'debutPeriode', label: 'À partir du (facultatif)', type: 'date', val: c.debutPeriode, aide: 'Ex. : cours en plein air de mai à septembre'}) + champ({k: 'finPeriode', label: 'Jusqu’au (facultatif)', type: 'date', val: c.finPeriode}) + '</div>' +
-        champ({k: 'pauseVacances', label: 'Pause pendant les vacances scolaires', type: 'coche', val: c.pauseVacances}) + champ({k: 'actif', label: 'Cours actif', type: 'coche', val: c.actif !== false}) +
+        champ({k: 'pauseVacances', label: 'Pause pendant les vacances scolaires', type: 'coche', val: c.pauseVacances}) + champ({k: 'actif', label: 'Cours actif', type: 'coche', val: c.actif !== false}) + champ({k: 'musique', label: '🎵 Musique du cours (lien Spotify, Deezer, YouTube…, facultatif)', val: c.musique || '', ph: 'https://…'}) +
         '<div class="btns"><button class="btn prim" data-act="enregistrer-cours" data-id="' + (c.id || '') + '">Enregistrer</button>' + (c.id ? '<button class="btn dang" data-act="supprimer-cours" data-id="' + c.id + '">Supprimer</button>' : '') + '</div></div>');
     },
-    'enregistrer-cours': function (el) { var v = lireForm(zoneDe(el)); if (!v) return; v.jour = +v.jour; if (v.duree == null) v.duree = 60; if (v.capacite == null) v.capacite = 0; var id = el.dataset.id; modifier(function () { if (id) Object.assign(CDS.parId(D.cours, id), v); else D.cours.push(Object.assign({id: CDS.id('c')}, v)); }, 'Cours enregistré'); fermerDetail(); },
+    'enregistrer-cours': function (el) { var v = lireForm(zoneDe(el)); if (!v) return; if (v.musique && CDS.lienMusiqueValide && !CDS.lienMusiqueValide(v.musique).ok) return toast(CDS.lienMusiqueValide(v.musique).message, 'warn'); if (!v.musique) delete v.musique; v.jour = +v.jour; if (v.duree == null) v.duree = 60; if (v.capacite == null) v.capacite = 0; var id = el.dataset.id; modifier(function () { if (id) Object.assign(CDS.parId(D.cours, id), v); else D.cours.push(Object.assign({id: CDS.id('c')}, v)); }, 'Cours enregistré'); fermerDetail(); },
     'supprimer-cours': function (el) {
       var id = el.dataset.id, n = D.seances.filter(function (s) { return s.coursId === id && (s.presents.length || s.essais.length); }).length;
       S.ui.confirmer(n ? 'Ce cours a ' + n + ' séance(s) avec des présences : il sera seulement arrêté (historique gardé).' : 'Supprimer ce cours et ses séances futures vides ?', function () {
@@ -1024,11 +1029,11 @@
     'supprimer-posture': function (el) { var id = el.dataset.id; modifier(function () { D.postures = D.postures.filter(function (p) { return p.id !== id; }); }, 'Posture supprimée'); fermerDetail(); },
     'form-seance-type': function (el) {
       var t = CDS.parId(D.seancesTypes, el.dataset.id) || {duree: 75};
-      ouvrirDetail(t.id ? t.titre : 'Nouvelle séance type', '<div class="form">' + champ({k: 'titre', label: 'Titre', val: t.titre, req: true}) + '<div class="ligne2">' + champ({k: 'theme', label: 'Thème', val: t.theme}) + champ({k: 'duree', label: 'Durée', type: 'minutes', val: t.duree, max: 600}) + '</div>' + champ({k: 'deroule', label: 'Déroulé (une étape par ligne)', type: 'textarea', val: t.deroule}) +
+      ouvrirDetail(t.id ? t.titre : 'Nouvelle séance type', '<div class="form">' + champ({k: 'titre', label: 'Titre', val: t.titre, req: true}) + '<div class="ligne2">' + champ({k: 'theme', label: 'Thème', val: t.theme}) + champ({k: 'duree', label: 'Durée', type: 'minutes', val: t.duree, max: 600}) + '</div>' + champ({k: 'deroule', label: 'Déroulé (une étape par ligne)', type: 'textarea', val: t.deroule}) + champ({k: 'musique', label: '🎵 Musique de la séance type (lien, facultatif)', val: t.musique || '', ph: 'https://…'}) +
         (t.postures && t.postures.length ? '<p class="compte">Postures : ' + t.postures.map(function (id) { var p = CDS.parId(D.postures, id); return p ? esc(p.nom) : ''; }).filter(Boolean).join(', ') + '</p>' : '') + (t.ia ? '<p class="etiquette-ia">🤖 Proposée par l’assistant IA — à adapter</p>' : '') +
         '<div class="btns"><button class="btn prim" data-act="enregistrer-seance-type" data-id="' + (t.id || '') + '">Enregistrer</button>' + (t.id ? '<button class="btn" data-act="pdf-seance-type" data-id="' + t.id + '">Fiche PDF</button><button class="btn dang" data-act="supprimer-seance-type" data-id="' + t.id + '">Supprimer</button>' : '') + '</div></div>', function (z) { z.querySelector('textarea').style.minHeight = '180px'; });
     },
-    'enregistrer-seance-type': function (el) { var v = lireForm(zoneDe(el)); if (!v) return; var id = el.dataset.id; modifier(function () { if (id) Object.assign(CDS.parId(D.seancesTypes, id), v); else D.seancesTypes.push(Object.assign({id: CDS.id('st'), postures: []}, v)); }, 'Séance type enregistrée'); fermerDetail(); },
+    'enregistrer-seance-type': function (el) { var v = lireForm(zoneDe(el)); if (!v) return; if (v.musique && CDS.lienMusiqueValide && !CDS.lienMusiqueValide(v.musique).ok) return toast(CDS.lienMusiqueValide(v.musique).message, 'warn'); var id = el.dataset.id; modifier(function () { if (id) Object.assign(CDS.parId(D.seancesTypes, id), v); else D.seancesTypes.push(Object.assign({id: CDS.id('st'), postures: []}, v)); }, 'Séance type enregistrée'); fermerDetail(); },
     'supprimer-seance-type': function (el) { var id = el.dataset.id; modifier(function () { D.seancesTypes = D.seancesTypes.filter(function (t) { return t.id !== id; }); }, 'Séance supprimée'); fermerDetail(); },
     'pdf-seance-type': function (el) { var t = CDS.parId(D.seancesTypes, el.dataset.id); pdf('seance-' + t.titre, t.titre, [{texte: t.theme + ' · ' + t.duree + ' min'}, {texte: t.deroule}, {tableau: {lignes: (t.postures || []).map(function (id) { var p = CDS.parId(D.postures, id) || {}; return {posture: p.nom, precautions: p.precautions}; }), colonnes: [{cle: 'posture', titre: 'Posture'}, {cle: 'precautions', titre: 'Précautions'}]}}]); },
     'ia-seance': function (el) {

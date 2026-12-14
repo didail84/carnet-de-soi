@@ -32,7 +32,7 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 function pageReponse(ok, texte) {
   return '<!doctype html><html lang="fr"><meta charset="utf-8"><title>Un chemin vers Soi</title><body style="font-family:system-ui,sans-serif;background:#F6F4EF;color:#24302D;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">' +
     '<div style="background:#fff;padding:32px 40px;border-radius:14px;box-shadow:0 4px 24px rgba(0,0,0,.08);max-width:460px;text-align:center"><div style="font-size:42px">' + (ok ? '✓' : '⚠') + '</div><h1 style="font-size:20px">' +
-    (ok ? 'C’est fait !' : 'La connexion n’a pas abouti') + '</h1><p>' + texte + '</p></div></body></html>';
+    (ok ? 'C’est fait !' : 'La connexion n’a pas abouti') + '</h1><p>' + String(texte).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]) + '</p></div></body></html>';
 }
 /* Message clair à partir d'une réponse d'erreur */
 function erreurLisible(statut, corps) {

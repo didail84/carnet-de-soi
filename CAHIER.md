@@ -59,6 +59,24 @@ Un seul calendrier. 1 calendrier jour / semaine / mois (cours, stages, accompagn
 
 Didier a choisi les trois usages : Sarah le contacte (« Besoin d’aide ? » par WhatsApp), Sarah écrit à ses adhérents (bouton sur chaque fiche, et WhatsApp dans tous les messages prêts : déplacement, annulation, place libérée, rappels, communication, disponibilités), et « Contacter le créateur » dans le socle commun (socle 3.2.0) pour toute la gamme.
 
+## Version 1.25.0 (14 décembre 2026 : grand contrôle et six nouveautés, « Valide tout »)
+
+Grand contrôle (validé) :
+1. Saison complète simulée (`tests/essai-saison.js`, Electron) : fichier vide → 30 inscriptions → séances hors vacances → pointage → stage avec liste d'attente et visio → accompagnement → lettre de mairie → fiche et vidéo → dépenses → message groupé → bilan → Excel, PDF → sauvegarde/restauration → saison suivante. 21 contrôles recalculés à part.
+2. Anciennes sauvegardes : `tests/sauvegardes/v1.19.0` à `v1.24.0` figées depuis le code de chaque version (git), `tests/banc-sauvegardes.js` compare élément par élément (identifiants, total des paiements, présences, 2e migration sans effet). Versions 1.8 et 1.15 : pas de sauvegarde figée (historique Git commencé en 1.18).
+3. Installateur Windows : `.github/workflows/essai-installateur.yml` (installe la version publiée précédente puis la nouvelle par-dessus avec /S, une seule inscription dans Windows, lancement avec `--controle-demarrage=<fichier>` : banc interne complet + visite des 28 rubriques, désinstallation propre).
+4. 10 ans de données (`tests/essai-gros.js`) : 506 adhérents, 5 246 séances, 6 009 paiements. Trouvé : `soldeSeances` relisait toutes les séances pour chaque adhérent (accueil 3,8 s). Corrigé : index des soldes calculé une fois par affichage (`CDS.debutTour/finTour` dans `rendre` et `rafraichirDetail`) ; hors affichage, calcul direct (jamais périmé). Accueil 71 ms.
+5. Sécurité : CodeQL réparé (le dépôt n'a pas « Code scanning » : `upload: never`, lecture du SARIF par `tests/sarif.js`, échec si alerte grave) ; texte des pages de retour OAuth échappé ; aucun secret ni numéro du créateur dans le dépôt (le téléphone et le mail de l'association, publics, sont dans les données d'exemple).
+6. Fiche de contrôle de 15 minutes (PDF) pour le PC de Sarah.
+
+Nouveautés (validées) :
+7. Subventions (`d.subventions`) : budget lu par lignes « libellé ; montant », subvention proposée = dépenses − autres recettes, chiffres de la dernière saison terminée (ou de la saison en cours si vide), PDF et lettre, échéance de relance à 60 jours.
+8. Lettre du mois (`d.lettresInfo`) : stages des 62 jours, vacances du mois, fiche (pièce jointe) et vidéo (seulement si droit à l'image et lien), destinataires = actuels avec mail sauf `pasDeLettre`.
+9. Parrainage (`d.parrainages`) : acquis si le filleul paie adhésion ou carte après la date du parrainage ; séance offerte = carte « unite » à 0 €, sans recette.
+10. ANCV et Pass'Sport : modes `ancv`, `coupon`, `passsport` ; `d.remboursements` ; commission réglable ; échéance Pass'Sport (31 décembre pour la campagne 2026-2027, d'après le décret n° 2026-830) et rappel d'envoi des chèques ANCV.
+11. Plein air : `meteo-main.js` (geo.api.gouv.fr pour la position de la commune, Open-Meteo pour les prévisions, adresses et paramètres vérifiés, faux services `tests/meteo-faux.js`), avis selon seuils réglables, déplacement en salle (`seance.lieuId`, le calendrier montre la salle).
+12. Musique : lien sur le cours, la séance type ou la séance (la séance l'emporte, puis la séance type, puis le cours).
+
 ## Version 1.24.0 (14 décembre 2026 : « faire des visios à partir du logiciel, sans logiciel tiers »)
 
 Liste validée (« Je valide tout ») :
@@ -281,6 +299,7 @@ Recentrage d’après la page « Sarah Paquet, professeur de Hatha Yoga » du si
 
 ## Historique
 
+- **1.25.0** (2026-12-14) — grand contrôle (saison, sauvegardes, installateur Windows, 10 ans, sécurité) ; subventions, lettre du mois, parrainage, ANCV et Pass'Sport, plein air, musique.
 - **1.24.0** (2026-12-14) — visios : lien Google Meet automatique ou lien libre, envoi, rappels, « Rejoindre » sur l'accueil.
 - **1.23.0** (2026-12-14) — photo d'identité, photothèque, vidéothèque (import, webcam, vidéo de fiche, retouche, diffusion avec droit à l'image).
 - **1.22.0** (2026-12-14) — nouveau nom : « Un chemin vers Soi » (données, sauvegardes et mises à jour gardées).

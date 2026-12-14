@@ -3411,7 +3411,7 @@
     t.egal(C.evenements(d2, '2027-01-01', '2027-01-02').length, 2, 'stage de 61 jours (écart de 60) encore affiché');
     t.egal(C.chercherGuides('photo adhérent')[0].id, 'photo-identite', 'Comment faire ? : la meilleure réponse en premier');
     t.egal(C.chercherGuides('visio cours')[0].id, 'visio', 'Comment faire ? : la visio');
-    t.egal(C.chercherGuides('inscrire nouvelle personne').map(function (g) { return g.id; }).join() + ' / ' + C.chercherGuides('encaisser paiement chèque').map(function (g) { return g.id; }).join(), 'inscrire,inscrire-stage,gsheet-whatsapp,gsheet,essai,stage / encaisser,recu,cheques', 'Comment faire ? : ordre complet (égalités dans l’ordre de la liste)');
+    t.egal(C.chercherGuides('inscrire nouvelle personne').map(function (g) { return g.id; }).join() + ' / ' + C.chercherGuides('encaisser paiement chèque').map(function (g) { return g.id; }).join(), 'inscrire,inscrire-stage,gsheet-whatsapp,gsheet,essai,stage / encaisser,ancv,recu,cheques', 'Comment faire ? : ordre complet (égalités dans l’ordre de la liste)');
     /* Statistiques : bornes de période comprises, moyenne de présence */
     var ds = C.exemple('2026-12-11'), du = ds.individuels[0].date, au = ds.individuels[1].date;
     ds.sondages = [{id: 'so', cree: du, envoyes: ['a-01'], reponses: {'a-01': {}}}];
@@ -3426,6 +3426,206 @@
     var T = {suivis: []}, su = C.nouveauSuivi ? C.nouveauSuivi(T, {adherentId: 'a1', motif: 'dos'}) : null;
     if (su) { var s1 = C.ajouterSeanceTherapie(T, su.id, {date: '2026-10-01'}), s2 = C.ajouterSeanceTherapie(T, su.id, {date: '2026-10-01'}); var l = (T.suivis.filter(function (x) { return x.id === su.id; })[0] || su).seances; t.egal(l.map(function (x) { return x.id; }).join(), [s1.id, s2.id].join(), 'deux séances le même jour : dans l’ordre de saisie'); }
   }, {groupe: 'C. Cohérence'});
+
+  /* ---------------- 1.25 ---------------- */
+  function base125() {
+    return C.migrer({version: 16, asso: {nom: 'Un chemin vers Soi', responsable: 'Sarah Paquet'},
+      adherents: [{id: 'a1', prenom: 'Anne', nom: 'Un', statut: 'actif', mail: 'a@x.fr', naissance: '1950-05-01', genre: 'femme', ville: 'Séderon', cree: '2026-09-02'}, {id: 'a2', prenom: 'Bea', nom: 'Deux', statut: 'actif', mail: 'b@x.fr', naissance: '1990-05-01', genre: 'femme', ville: 'Montfroc', cree: '2025-09-02'}, {id: 'a3', prenom: 'Cle', nom: 'Trois', statut: 'actif', genre: 'homme', ville: 'Séderon', cree: '2026-10-01'}, {id: 'a4', prenom: 'Dom', nom: 'Quatre', statut: 'ancien', mail: 'd@x.fr'}],
+      lieux: [{id: 'L1', nom: 'Salle', pleinAir: false}, {id: 'L2', nom: 'Pré', pleinAir: true}],
+      cours: [{id: 'c1', nom: 'Hatha', lieuId: 'L1', jour: 1, debut: '18:30', duree: 75, actif: true}, {id: 'c2', nom: 'Au pré', lieuId: 'L2', jour: 4, debut: '10:00', duree: 60, actif: true}],
+      seances: [{id: 's1', coursId: 'c1', date: '2026-09-07', presents: ['a1', 'a2'], essais: [], annulee: false}, {id: 's2', coursId: 'c1', date: '2026-09-14', presents: ['a1', 'a3'], essais: ['x'], annulee: false}, {id: 's3', coursId: 'c1', date: '2026-09-21', presents: ['a1'], essais: [], annulee: true}, {id: 's4', coursId: 'c1', date: '2027-09-06', presents: ['a1'], essais: [], annulee: false}],
+      stages: [{id: 'st1', titre: 'Printemps', debut: '2027-03-20', fin: '2027-03-21', places: 2, prix: 90, inscrits: [{id: 'i1', adherentId: 'a1', attente: false}, {id: 'i2', adherentId: 'a2', attente: false}, {id: 'i3', adherentId: 'a3', attente: true}]}, {id: 'st2', titre: 'Été', debut: '2027-05-10', fin: '2027-05-10', places: 10, prix: 40, inscrits: []}],
+      vacances: [{id: 'v1', nom: 'Hiver', debut: '2027-02-20', fin: '2027-03-08'}],
+      cartes: [{id: 'k1', adherentId: 'a1', type: 'carte5', nb: 5, prix: 60, date: '2026-09-07', paiementId: 'p1'}],
+      paiements: [{id: 'p1', date: '2026-09-07', montant: 60, mode: 'cheque', objet: 'carte', adherentId: 'a1'}]});
+  }
+  Q.cas('1.25 : subvention — budget équilibré et lignes saisies (à la main)', function (t) {
+    if (!C.budgetSubvention) return t.vrai(false, 'module 1.25 absent');
+    var l = C.lireLignesBudget('Location de la salle ; 600\nTapis 12 x 25 €: 300,50 €\nIntervenante - 1 200\nAffiches 45 euros\n\n');
+    t.egal(l.map(function (x) { return x.libelle + '=' + x.montant; }).join(' | '), 'Location de la salle=600 | Tapis 12 x 25 €=300.5 | Intervenante=1200 | Affiches=45', 'lignes lues (séparateurs ; : - et milliers)');
+    ['Rien', 'Salle ; -5', 'Salle ; abc'].forEach(function (x) { var ok = false; try { C.lireLignesBudget(x); } catch (e) { ok = true; } t.vrai(ok, 'ligne refusée : ' + x); });
+    var d = base125(), s = C.nouvelleSubvention(d, {nom: 'Mairie', budget: {depenses: l, recettes: [{libelle: 'Participations', montant: 400}]}}, '2026-12-14');
+    /* 600 + 300,50 + 1 200 + 45 = 2 145,50 ; − 400 = 1 745,50 à demander ; part = 1 745,50 / 2 145,50 = 81,4 % */
+    var b = C.budgetSubvention(s);
+    t.egal([b.depenses, b.autresRecettes, b.propose, b.demande, b.totalRecettes, b.ecart, b.equilibre, b.part].join(), '2145.5,400,1745.5,1745.5,2145.5,0,true,81', 'budget calculé à la main');
+    C.modifierSubvention(d, s.id, {demande: 1500}); b = C.budgetSubvention(s);
+    t.egal([b.demande, b.totalRecettes, b.ecart, b.equilibre].join(), '1500,1900,-245.5,false', 'montant demandé à la main : déséquilibre signalé');
+    t.vrai(C.dossierSubvention(d, s, '2026-12-14').alertes.some(function (a) { return /pas équilibré/.test(a); }), 'alerte de déséquilibre dans le dossier');
+    C.modifierSubvention(d, s.id, {statut: 'accorde', demande: ''}); t.egal(s.accorde, null, 'accordé sans montant : rien inventé');
+    C.modifierSubvention(d, s.id, {statut: 'accorde', demande: 900}); t.egal(s.accorde, 900, 'accordé : le montant demandé par défaut');
+    C.modifierSubvention(d, s.id, {statut: 'refuse'}); t.egal(s.accorde, 0, 'refusé : 0 €');
+    [{nom: ''}, {nom: 'x', demande: -3}, {nom: 'x', envoye: '2026-02-30'}, {nom: 'x', budget: {depenses: [{libelle: 'a', montant: 'abc'}]}}].forEach(function (x) { var ok = false; try { C.nouvelleSubvention(d, x); } catch (e) { ok = true; } t.vrai(ok, 'dossier refusé : ' + JSON.stringify(x).slice(0, 40)); });
+    t.egal(C.saisonPrecedente('2026-2027') + ' ' + C.saisonPrecedente('x'), '2025-2026 x', 'saison précédente');
+  }, {groupe: 'A. Valeurs de référence'});
+  Q.cas('1.25 : chiffres de l’association (comptés à la main)', function (t) {
+    if (!C.chiffresAssociation) return t.vrai(false, 'module 1.25 absent');
+    var d = base125(), c = C.chiffresAssociation(d, '2026-2027', '2027-06-30');
+    /* séances non annulées de la saison : s1, s2 (s3 annulée, s4 saison suivante) ; présences 2 + 2 + 1 essai = 5 ; venus : a1, a2, a3 */
+    t.egal([c.seances, c.presences, c.moyenne, c.adherents, c.nouveaux, c.femmes, c.hommes].join(), '2,5,2.5,3,2,2,1', 'séances, présences, venus, nouveaux (créés dans la saison)');
+    t.egal(c.ages['75plus'] + ' ' + c.ages['30-44'] + ' ' + c.ages.inconnu, '1 1 1', 'âges au 1er septembre 2026 : 76 ans, 36 ans, inconnu');
+    t.egal(c.communes.map(function (x) { return x.nom + ':' + x.n; }).join(), 'Séderon:2,Montfroc:1', 'communes, la plus représentée d’abord');
+    t.egal(c.stages + ' ' + c.participantsStages + ' ' + c.recettes + ' ' + c.resultat, '2 2 60 60', 'stages (liste d’attente non comptée), recettes');
+    var x = C.dossierSubvention(d, C.nouvelleSubvention(d, {nom: 'Mairie', saison: '2027-2028', budget: {depenses: [{libelle: 'Salle', montant: 100}]}}), '2027-09-30');
+    t.vrai(/2026–2027 en chiffres/.test(x.sections[1].t) && !/en cours/.test(x.sections[1].t), 'projet 2027-2028 : chiffres de la saison terminée');
+    t.vrai(!/Anne|Bea|Cle/.test(JSON.stringify(x)), 'aucun prénom d’adhérent dans le dossier');
+    var y = C.dossierSubvention(d, C.nouvelleSubvention(d, {nom: 'Mairie', saison: '2026-2027', budget: {depenses: [{libelle: 'Salle', montant: 100}]}}), '2026-12-14');
+    t.vrai(/2026–2027 \(en cours, au 14\/12\/2026\)/.test(y.sections[1].t), 'saison précédente vide : saison en cours, datée');
+  }, {groupe: 'A. Valeurs de référence'});
+  Q.cas('1.25 : lettre du mois', function (t) {
+    if (!C.contenuLettreInfo) return t.vrai(false, 'module 1.25 absent');
+    var d = base125(), l = C.nouvelleLettreInfo(d, {mois: '2027-02', mot: 'Bonne année'}, '2027-01-20');
+    var c = C.contenuLettreInfo(d, l);
+    /* stages du 1er février au 4 avril (62 jours) : Printemps (complet) ; Été (10 mai) hors période ; vacances qui touchent février : Hiver */
+    t.vrai(/Printemps — 20\/03\/2027 au 21\/03\/2027 — 90 € \(complet, liste d’attente\)/.test(c.texte) && !/Été/.test(c.texte), 'stages des deux mois, complet signalé');
+    t.vrai(/Hiver : du 20\/02\/2027 au 07\/03\/2027/.test(c.texte), 'vacances (dernier jour = veille de la reprise)');
+    t.vrai(/^Bonjour \{prénom\},/.test(c.texte) && /LE MOT DE SARAH\nBonne année/.test(c.texte) && /stop/.test(c.texte) && c.sujet === 'Un chemin vers Soi — Les nouvelles de février 2027', 'mot, désinscription, sujet');
+    var ok = false; try { C.nouvelleLettreInfo(d, {mois: '2027-02'}); } catch (e) { ok = /existe déjà/.test(e.message); } t.vrai(ok, 'une seule lettre par mois');
+    var l2 = C.nouvelleLettreInfo(d, {mois: '2027-12', stages: false, vacances: false}); t.egal(C.contenuLettreInfo(d, l2).alertes.join(), 'La lettre est vide : écrivez un mot, ou choisissez une fiche ou une vidéo.', 'lettre vide signalée');
+    var v = C.ajouterVideo(d, {fichier: 'v-lettre01.mp4', titre: 'Chat', personnes: ['a2']});
+    C.modifierLettreInfo(d, l2.id, {videoId: v.id}); t.vrai(/droit à l’image/.test(C.contenuLettreInfo(d, l2).alertes.join()), 'vidéo avec une personne sans droit à l’image : refusée');
+    C.modifierVideo(d, v.id, {personnes: []}); t.vrai(/pas encore de lien/.test(C.contenuLettreInfo(d, l2).alertes.join()), 'vidéo sans lien : signalée');
+    C.enregistrerLien(d, v.id, 'youtube', 'https://youtu.be/x'); t.vrai(/VIDÉO DU MOIS : CHAT\nhttps:\/\/youtu\.be\/x/.test(C.contenuLettreInfo(d, l2).texte), 'vidéo du mois avec son lien');
+    t.egal(C.nomMois('2027-12') + ' / ' + C.nomMois('2027-01'), 'décembre 2027 / janvier 2027', 'noms des mois');
+    d.adherents[1].pasDeLettre = true; t.egal(C.destinatairesLettre(d).join(), 'a1', 'destinataires : actuels, avec mail, sans désinscription');
+    C.noterEnvoiLettre(d, l.id, ['a1', 'a1', 'zz'], '2027-02-01'); t.egal(JSON.stringify(l.envois), '[{"date":"2027-02-01","n":1}]', 'envoi noté');
+  }, {groupe: 'C. Cohérence'});
+  Q.cas('1.25 : parrainage (séance offerte, solde recalculé)', function (t) {
+    if (!C.ajouterParrainage) return t.vrai(false, 'module 1.25 absent');
+    var d = base125(), e = function (fn) { try { fn(); return ''; } catch (x) { return x.message; } };
+    t.vrai(/soi-même/.test(e(function () { C.ajouterParrainage(d, 'a1', 'a1'); })), 'pas de parrainage de soi-même');
+    var p = C.ajouterParrainage(d, 'a1', 'a3', '2026-10-01');
+    t.vrai(/déjà/.test(e(function () { C.ajouterParrainage(d, 'a2', 'a3'); })), 'un seul parrain par personne');
+    t.egal(C.etatParrainage(d, p), 'attente', 'filleul pas encore inscrit');
+    t.vrai(/pas encore inscrit/.test(e(function () { C.offrirParrainage(d, p.id); })), 'séance pas encore offerte');
+    C.ajouterPaiement(d, {date: '2026-09-30', montant: 20, mode: 'cheque', objet: 'adhesion', adherentId: 'a3'});
+    t.egal(C.etatParrainage(d, p), 'attente', 'paiement d’avant le parrainage : ne compte pas');
+    C.ajouterPaiement(d, {date: '2026-10-05', montant: 20, mode: 'cheque', objet: 'don', adherentId: 'a3'}); t.egal(C.etatParrainage(d, p), 'attente', 'un don ne compte pas');
+    C.ajouterPaiement(d, {date: '2026-10-05', montant: 20, mode: 'cheque', objet: 'adhesion', adherentId: 'a3'}); t.egal(C.etatParrainage(d, p), 'acquis', 'adhésion payée : séance à offrir');
+    var avant = C.soldeSeances(d, 'a1').solde; C.regler(d, 'parrainage.seances', 2);
+    var k = C.offrirParrainage(d, p.id, '2026-10-06');
+    t.egal([C.soldeSeances(d, 'a1').solde - avant, k.prix, k.offerte, C.etatParrainage(d, p), C.compta(d, '2026-2027').totalRecettes].join(), '2,0,true,offert,120', '2 séances ajoutées au parrain, sans recette (recettes : 60 + 3 × 20)');
+    t.vrai(/déjà offerte/.test(e(function () { C.offrirParrainage(d, p.id); })), 'pas deux fois');
+    t.egal(JSON.stringify(C.bilanParrainages(d)) + ' ' + C.parrainagesAdherent(d, 'a1').filleuls.length + ' ' + (C.parrainagesAdherent(d, 'a3').parrain.id === p.id), '{"total":1,"attente":0,"acquis":0,"offerts":1} 1 true', 'bilan et fiche');
+    t.egal(C.retirerDesParrainages(d, 'a3') + ' ' + d.parrainages.length, '1 0', 'adhérent supprimé : parrainage retiré');
+  }, {groupe: 'C. Cohérence'});
+  Q.cas('1.25 : Chèques-Vacances, Coupons Sport, Pass’Sport (calculs à la main)', function (t) {
+    if (!C.creerRemboursement) return t.vrai(false, 'module 1.25 absent');
+    var d = base125(), e = function (fn) { try { fn(); return ''; } catch (x) { return x.message; } };
+    t.egal([C.MODES.ancv, C.MODES.coupon, C.MODES.passsport].join(' | '), 'Chèques-Vacances (ANCV) | Coupons Sport (ANCV) | Pass’Sport', 'nouveaux moyens de paiement');
+    var p1 = C.ajouterPaiement(d, {date: '2026-11-04', montant: 100, mode: 'ancv', objet: 'carte', adherentId: 'a2', nbCheques: 5});
+    C.ajouterPaiement(d, {date: '2026-11-10', montant: 60, mode: 'coupon', objet: 'carte', adherentId: 'a3'});
+    var ps = C.ajouterPaiement(d, {date: '2026-10-02', montant: 50, mode: 'passsport', objet: 'adhesion', adherentId: 'a1', ref: 'ab12-cd34'});
+    t.egal(p1.nbCheques + ' ' + ps.code, '5 AB12-CD34', 'nombre de chèques et code gardés');
+    t.vrai(/Code/.test(e(function () { C.ajouterPaiement(d, {montant: 50, mode: 'passsport', objet: 'adhesion', code: 'a b'}); })) && /chèques/.test(e(function () { C.ajouterPaiement(d, {montant: 50, mode: 'ancv', objet: 'carte', nbCheques: 2.5}); })), 'code et nombre de chèques vérifiés');
+    t.egal(C.aRembourser(d, 'ancv').length + ' ' + C.aRembourser(d, 'passsport').length, '2 1', 'Coupons Sport rangés avec l’ANCV');
+    /* commission 1 % de 160 € = 1,60 € → attendu 158,40 € */
+    C.regler(d, 'ancv.commission', 1);
+    var r = C.creerRemboursement(d, 'ancv', C.aRembourser(d, 'ancv').map(function (p) { return p.id; }), '2026-11-20');
+    t.egal([r.montant, r.commission, r.attendu, r.paiementIds.length, C.aRembourser(d, 'ancv').length].join(), '160,1.6,158.4,2,0', 'demande ANCV : 160 € − 1,60 € = 158,40 €');
+    t.vrai(/Aucun/.test(e(function () { C.creerRemboursement(d, 'ancv', [p1.id]); })), 'déjà demandé : pas deux fois');
+    t.vrai(/avant la demande/.test(e(function () { C.noterRemboursement(d, r.id, '2026-11-01'); })), 'reçu avant la demande : refusé');
+    t.vrai(/impossible/.test(e(function () { C.noterRemboursement(d, r.id, '2026-12-01', 500); })), 'montant reçu impossible');
+    C.noterRemboursement(d, r.id, '2026-12-01', '158'); t.egal([r.statut, r.montantRecu, r.ecart].join(), 'rembourse,158,-0.4', 'reçu 158 € : écart de −0,40 €');
+    var b = C.bilanRemboursements(d); t.egal(JSON.stringify(b), '{"ancv":{"aDemander":0,"montantADemander":0,"enAttente":0,"montantEnAttente":0},"passsport":{"aDemander":1,"montantADemander":50,"enAttente":0,"montantEnAttente":0}}', 'bilan');
+    /* Pass'Sport payé le 2 octobre 2026 : à demander avant le 31 décembre 2026 (au 16 décembre : 15 jours → alerte) */
+    var ech = function (j) { return C.echeances(d, j).filter(function (x) { return x.type === 'passsport'; })[0]; };
+    t.egal([ech('2026-12-15').jours, ech('2026-12-15').alerte, ech('2026-12-16').alerte, ech('2027-01-02').niveau].join(), '16,false,true,bad', 'échéance Pass’Sport : alerte 15 jours avant, en retard après');
+    C.creerRemboursement(d, 'passsport', [ps.id], '2026-12-16'); t.vrai(!ech('2026-12-20'), 'demandé : plus d’échéance');
+    var d2 = base125(); C.regler(d2, 'ancv.delaiJours', 30); C.ajouterPaiement(d2, {date: '2026-11-04', montant: 20, mode: 'ancv', objet: 'carte'});
+    var a2 = function (j) { return C.echeances(d2, j).filter(function (x) { return x.type === 'ancv'; })[0]; };
+    t.egal(a2('2026-12-03').alerte + ' ' + a2('2026-12-04').alerte + ' ' + a2('2026-12-04').date, 'false true 2026-12-04', 'chèques ANCV gardés 30 jours : rappel le 4 décembre');
+    t.vrai(/Type/.test(e(function () { C.creerRemboursement(d, 'cb', []); })), 'type inconnu');
+    var s = C.nouvelleSubvention(d, {nom: 'Mairie', statut: 'envoye', envoye: '2026-10-01'});
+    t.egal(C.echeances(d, '2026-11-30').filter(function (x) { return x.type === 'subvention'; })[0].jours + ' ' + C.familleEcheance('subvention'), '0 association', 'subvention sans réponse : relance 60 jours après');
+  }, {groupe: 'A. Valeurs de référence'});
+  Q.cas('1.25 : plein air (météo à la main) et musique', function (t) {
+    if (!C.previsionSeance) return t.vrai(false, 'module 1.25 absent');
+    var m = {heures: ['2027-05-10T17:00', '2027-05-10T18:00', '2027-05-10T19:00', '2027-05-10T20:00', '2027-05-11T18:00'], pluie: [90, 10, 70, 20, 99], vent: [60, 5, 10, 50, 99], temp: [30, 18, 16, 14, -5]};
+    /* cours 18 h 30 → 19 h 45 : heures 18 et 19 seulement */
+    var p = C.previsionSeance(m, '2027-05-10', 18 * 60 + 30, 75);
+    t.egal(JSON.stringify(p), '{"pluie":70,"vent":10,"tmin":16,"tmax":18,"heures":2}', 'prévision sur les heures du cours');
+    t.egal(C.previsionSeance(m, '2027-05-10', 18 * 60, 60).heures + ' ' + C.previsionSeance(m, '2027-05-10', 18 * 60, 61).heures + ' ' + (C.previsionSeance(m, '2027-05-12', 600, 60) === null), '1 2 true', 'une heure pile = une heure ; jour sans prévision');
+    var S = {pluie: 60, vent: 40, froid: 8, chaud: 32};
+    t.egal(C.avisMeteo(p, S).niveau + ' ' + C.avisMeteo(p, S).raisons.join(), 'deplacer pluie probable (70 %)', 'pluie au-dessus du seuil');
+    t.egal(['pluie', 'vent', 'tmin', 'tmax'].map(function (k) { var x = {pluie: 0, vent: 0, tmin: 20, tmax: 20}; x[k] = {pluie: 60, vent: 40, tmin: 8, tmax: 32}[k]; return C.avisMeteo(x, S).niveau; }).join(), 'deplacer,deplacer,deplacer,deplacer', 'seuils compris');
+    t.egal([C.avisMeteo({pluie: 40, vent: 0, tmin: 20, tmax: 20}, S).niveau, C.avisMeteo({pluie: 39, vent: 29, tmin: 20, tmax: 20}, S).niveau, C.avisMeteo({pluie: 0, vent: 30, tmin: 20, tmax: 20}, S).niveau, C.avisMeteo(null, S).niveau].join(), 'surveiller,ok,surveiller,inconnu', 'à surveiller (20 % / 10 km/h sous le seuil)');
+    var d = base125();
+    t.vrai(C.positionValide(44.2, 5.5) && !C.positionValide(0, 0) && !C.positionValide('a', 2), 'position en France');
+    C.reglerPleinAir(d, 'L2', {lat: 44.20612, lon: 5.53749, commune: 'Séderon', repliId: 'L1'});
+    t.egal([d.lieux[1].lat, d.lieux[1].lon, d.lieux[1].repliId].join(), '44.2061,5.5375,L1', 'position arrondie, lieu de repli');
+    ['L2', 'zz'].forEach(function (r) { var ok = false; try { C.reglerPleinAir(d, 'L2', {repliId: r}); } catch (e) { ok = true; } t.vrai(ok, 'repli impossible : ' + r); });
+    /* jeudis du 13 au 26 mai 2027 au pré : 13 et 20 */
+    var l = C.seancesPleinAir(d, '2027-05-13', '2027-05-26'); t.egal(l.map(function (x) { return x.date + ' ' + x.debut + ' ' + x.duree; }).join(), '2027-05-13 600 60,2027-05-20 600 60', 'séances en plein air');
+    var s = C.deplacerEnSalle(d, 'c2', '2027-05-13', 'L1');
+    t.egal([s.lieuId, /Déplacé en salle \(Salle\)/.test(s.note), C.seancesPleinAir(d, '2027-05-13', '2027-05-26').length, C.evenements(d, '2027-05-13', '2027-05-13').filter(function (e) { return e.ref.id === 'c2'; })[0].lieu].join(), 'L1,true,1,Salle', 'déplacé : n’est plus dehors, le calendrier montre la salle');
+    C.deplacerEnSalle(d, 'c2', '2027-05-13', 'L1'); t.egal((s.note.match(/Déplacé/g) || []).length, 1, 'deux fois : une seule note');
+    t.vrai(/aura lieu en salle : Salle, à la même heure \(pluie probable \(70 %\) annoncés\)/.test(C.messageMeteo(d, l[0], d.lieux[0], ['pluie probable (70 %)']).texte), 'message prêt');
+    t.egal(['https://open.spotify.com/playlist/x', 'https://www.deezer.com/fr/playlist/1', 'https://youtu.be/x', 'https://music.apple.com/fr/x', 'https://soundcloud.com/x', 'https://exemple.fr/m'].map(function (u) { return C.lienMusiqueValide(u).service; }).join(), 'spotify,deezer,youtube,apple,soundcloud,autre', 'services de musique');
+    t.vrai(!C.lienMusiqueValide('http://open.spotify.com/x').ok && !C.lienMusiqueValide('').ok, 'lien non sécurisé refusé');
+    d.seancesTypes = [{id: 'ty', titre: 'Dos', musique: 'https://www.deezer.com/fr/playlist/1'}];
+    var se = d.seances[0];
+    t.egal(C.musiqueSeance(d, se), null, 'aucune musique');
+    C.reglerMusique(d, 'cours', 'c1', 'https://open.spotify.com/playlist/x'); t.egal(C.musiqueSeance(d, se).source, 'cours', 'musique du cours');
+    se.seanceType = 'ty'; t.egal(C.musiqueSeance(d, se).service, 'deezer', 'la séance type passe avant le cours');
+    C.reglerMusique(d, 'seance', se.id, 'https://youtu.be/x'); t.egal(C.musiqueSeance(d, se).source, 'séance', 'la séance passe avant tout');
+    C.reglerMusique(d, 'seance', se.id, ''); t.egal(C.musiqueSeance(d, se).service, 'deezer', 'musique de séance retirée');
+  }, {groupe: 'A. Valeurs de référence'});
+  Q.cas('1.25 : soldes rapides pendant l’affichage = calcul direct (double calcul)', function (t) {
+    var d = C.exemple('2026-12-11'), ids = d.adherents.map(function (a) { return a.id; });
+    var direct = ids.map(function (id) { return JSON.stringify(C.soldeSeances(d, id)); });
+    C.debutTour(); var tour = ids.map(function (id) { return JSON.stringify(C.soldeSeances(d, id)); });
+    var sx = d.seances.filter(function (x) { return !x.annulee && x.presents.indexOf(ids[0]) < 0; })[0]; sx.presents.push(ids[0]); var pendant = JSON.stringify(C.soldeSeances(d, ids[0])); C.finTour();
+    t.egal(tour.join(), direct.join(), 'mêmes soldes pour tous');
+    t.egal(pendant, direct[0], 'pendant un même affichage, le calcul est fait une fois');
+    t.vrai(JSON.stringify(C.soldeSeances(d, ids[0])) !== direct[0], 'après l’affichage : recalculé (rien de périmé)');
+    C.debutTour(); C.debutTour(); C.finTour(); var x = JSON.stringify(C.soldeSeances(d, ids[0])); C.finTour();
+    t.egal(x, JSON.stringify(C.soldeSeances(d, ids[0])), 'affichages imbriqués');
+    C.finTour(); C.finTour(); t.egal(JSON.stringify(C.soldeSeances(d, ids[1])), direct[1], 'fin en trop sans effet');
+  }, {groupe: 'B. Double calcul'});
+  Q.cas('1.25 : anciennes données', function (t) {
+    if (!C.lireLignesBudget) return t.vrai(false, 'module 1.25 absent');
+    var m = C.migrer({version: 16, subventions: [{id: 's1', nom: 'Mairie', budget: {depenses: [{libelle: 'a', montant: 10}]}}, {id: 's2', nom: ''}, null], parrainages: [{id: 'p1', parrainId: 'a', filleulId: 'a'}, {id: 'p2', parrainId: 'a', filleulId: 'b'}], lettresInfo: [{id: 'l1', mois: '2027-01'}], remboursements: [{id: 'r1'}]});
+    t.egal([m.subventions.length, m.subventions[0].id, m.parrainages.length, m.lettresInfo[0].envois.length, m.remboursements[0].paiementIds.length].join(), '1,s1,1,0,0', 'dossiers et parrainages abîmés retirés');
+    var v = C.migrer({version: 16}); t.egal([v.subventions, v.lettresInfo, v.parrainages, v.remboursements].map(function (x) { return Array.isArray(x) && x.length; }).join(), '0,0,0,0', 'anciennes données : listes vides');
+  }, {groupe: 'C. Cohérence', etat: true});
+
+  Q.cas('1.25 : limites exactes (à la main)', function (t) {
+    if (!C.nouvelleSubvention) return t.vrai(false, 'module 1.25 absent');
+    var e = function (f) { try { f(); return ''; } catch (x) { return x.message; } };
+    /* 300 dossiers au plus : le 300e passe, le 301e non */
+    var d = base125(); d.subventions = []; for (var i = 0; i < 299; i++) d.subventions.push({id: 'z' + i});
+    t.egal(e(function () { C.nouvelleSubvention(d, {nom: 'Mairie', financeur: 'commune'}, '2027-01-05'); }), '', '300e dossier accepté');
+    t.vrai(/300/.test(e(function () { C.nouvelleSubvention(d, {nom: 'Mairie', financeur: 'commune'}, '2027-01-05'); })), '301e dossier refusé');
+    /* La séance du jour même compte dans les chiffres */
+    var c = base125(); c.seances = [{id: 'q1', coursId: 'c1', date: '2027-03-10', presents: ['a1'], essais: [], annulee: false}];
+    t.egal(C.chiffresAssociation(c, '2026-2027', '2027-03-10').seances + ' ' + C.chiffresAssociation(c, '2026-2027', '2027-03-09').seances, '1 0', 'séance du jour comptée, pas celle du lendemain');
+    /* Vacances qui commencent le dernier jour du mois : dans la lettre */
+    var v = base125(); v.vacances = [{id: 'v9', nom: 'Hiver', debut: '2027-02-28', fin: '2027-03-15'}];
+    var txtL = function (l) { return JSON.stringify(C.contenuLettreInfo(v, l)); };
+    t.vrai(/Pas de cours/.test(txtL({mois: '2027-02', vacances: true, stages: false})), 'vacances du 28 février annoncées dans la lettre de février');
+    t.vrai(!/Pas de cours/.test(txtL({mois: '2027-01', vacances: true, stages: false})), 'pas dans la lettre de janvier');
+    /* Remboursement ANCV : jusqu'à 101 % accepté (100 € → 101 € oui, 101,02 € non) */
+    var r = base125(); r.paiements.push({id: 'pa', date: '2027-01-05', montant: 100, mode: 'ancv', objet: 'carte', adherentId: 'a1'});
+    var rb = C.creerRemboursement(r, 'ancv', ['pa'], '2027-01-10');
+    t.vrai(/impossible/.test(e(function () { C.noterRemboursement(r, rb.id, '2027-02-01', '101,02'); })), '101,02 € refusé');
+    t.egal(C.noterRemboursement(r, rb.id, '2027-02-01', '101').montantRecu, 101, '101 € accepté');
+    /* France : bornes comprises */
+    t.egal([C.positionValide(41, 5), C.positionValide(51.5, 10), C.positionValide(40.99, 5), C.positionValide(45, -5.5)].join(), 'true,true,false,true', 'position : bornes comprises');
+    /* Visio de 110 min : 2 parties de 55 */
+    t.egal(C.partiesVisio(110), [55, 55], '110 min → 55 + 55');
+    /* Envoi par WhatsApp bien noté */
+    var w = base124(); C.definirVisio(w, 'ind:i1', {lien: MEET}); C.noterEnvoiVisio(w, 'ind:i1', ['a1'], 'whatsapp', '2026-12-19');
+    t.egal(w.visios['ind:i1'].envois[0].moyen, 'whatsapp', 'moyen WhatsApp gardé');
+    /* 500 favorites au plus */
+    var f = {fichesFavorites: []}; for (var k = 0; k < 499; k++) f.fichesFavorites.push('f' + k);
+    t.egal(C.basculerFavori(f, 'neuve'), true, '500e favorite acceptée');
+    t.vrai(/500/.test(e(function () { C.basculerFavori(f, 'encore'); })), '501e refusée');
+    /* Recherche : mot au tout début du texte */
+    t.egal(C.chercherTexte('Respiration lente', 'respiration').ok, true, 'mot en tête du texte trouvé');
+    /* Coupe vidéo : 0,05 s de tolérance, pas plus */
+    t.vrai(/dépasse/.test(e(function () { C.verifierCoupe(10, 0, 10.052); })), 'fin 10,052 s refusée');
+    t.egal(e(function () { C.verifierCoupe(10, 0, 10.04); }), '', 'fin 10,04 s acceptée');
+  }, {groupe: 'A. Valeurs de référence'});
 
   /* ================================================================
      D. CAS RÉELS
