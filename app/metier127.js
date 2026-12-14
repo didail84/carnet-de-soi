@@ -9,7 +9,7 @@
   if (!C || !C.REGLAGES_DEFAUT) return;
 
   /* Réglages : au démarrage (la première fois seulement par défaut), vitesse de la voix, son, nouveautés */
-  C.REGLAGES_DEFAUT.visite = {auDemarrage: false, vitesse: 1, son: true, nouveautes: true};
+  C.REGLAGES_DEFAUT.visite = {auDemarrage: false, vitesse: 1, son: true, nouveautes: true, voix: '', motFetes: true};
   if (C.BORNES_REGLAGES) C.BORNES_REGLAGES['visite.vitesse'] = [0.6, 1.6, 0.1];
 
   var N = 'nav'; /* cible spéciale : le bouton de la rubrique dans le menu de gauche */
@@ -104,6 +104,64 @@
       return {vue: '', texte: p.length > 220 ? p.slice(0, 217).replace(/\s+\S*$/, '') + '…' : p};
     });
     return [{vue: 'tableau', texte: 'Le logiciel vient d’être mis à jour : version ' + version + '. Voici les nouveautés.'}].concat(l);
+  };
+
+  /* =================================================================== 1.28 : le mot de Noël et la voix la plus naturelle */
+  /* Message de Didier, lu avant la présentation, du 1er décembre au 6 janvier, une seule fois par hiver */
+  C.MOT_FETES = {
+    titre: 'Un petit mot pour toi, {prenom}',
+    signature: 'Didier',
+    paragraphes: [
+      'Bonjour {prenom} ! Avant de commencer, prends une grande inspiration… et expire doucement.',
+      'Didier te souhaite un très joyeux Noël, plein de douceur, de sérénité et de belles rencontres.',
+      'Il t’a préparé un petit cadeau : un carnet de bord pour l’association, qui se range tout seul et ne perd jamais rien. Il a été fait pour toi, pour que tu passes moins de temps sur les papiers et plus de temps sur ton tapis, avec tes élèves, un souffle à la fois.',
+      'Et pour la fin de l’année, Didier t’adresse ses meilleurs vœux : que la nouvelle année t’apporte la santé, l’équilibre et beaucoup de joie.',
+      'Maintenant, installe-toi confortablement : je te fais la visite.'
+    ]
+  };
+  /* Hiver concerné (2026 pour décembre 2026 et janvier 2027), ou '' hors de la période */
+  C.hiverFetes = function (auj) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(auj || ''))) return '';
+    var a = +auj.slice(0, 4), md = auj.slice(5);
+    if (md >= '12-01') return String(a);
+    if (md <= '01-06') return String(a - 1);
+    return '';
+  };
+  C.prenomVisite = function (d) {
+    var r = C.reglages(d || {}), p = (r.bienvenue && r.bienvenue.prenom) || String(((d || {}).asso || {}).responsable || '').trim().split(/\s+/)[0];
+    return p || 'Sarah';
+  };
+  C.motFetesActif = function (d, auj, dejaEntendu) {
+    var h = C.hiverFetes(auj);
+    if (!h || C.reglages(d || {}).visite.motFetes === false) return '';
+    return dejaEntendu === h ? '' : h;
+  };
+  C.chapitreMotFetes = function (d) {
+    var p = C.prenomVisite(d), r = function (t) { return t.replace(/\{prenom\}/g, p); };
+    return {id: 'mot', titre: r(C.MOT_FETES.titre), resume: 'De la part de ' + C.MOT_FETES.signature, fete: true,
+      etapes: C.MOT_FETES.paragraphes.map(function (t) { return {vue: 'tableau', texte: r(t), fete: true}; })};
+  };
+  /* Découpe un texte en phrases pour une lecture plus naturelle : une pause après chaque phrase, plus longue après « … » */
+  C.phrasesVoix = function (texte) {
+    var t = String(texte || '').replace(/\s+/g, ' ').trim(); if (!t) return [];
+    var out = [], re = /[^.!?…:]+(?:\.\.\.|…|[.!?:]+)?/g, m;
+    while ((m = re.exec(t))) { var x = m[0].trim(); if (!x) continue; var fin = /(…|\.\.\.)$/.test(x) ? 900 : /:$/.test(x) ? 350 : /[.!?]$/.test(x) ? 450 : 200; out.push({texte: x.replace(/\s*:$/, ','), pause: fin}); }
+    return out;
+  };
+  /* Classement des voix : les voix « naturelles » (neuronales) d'abord, puis les meilleures voix françaises connues */
+  var BONNES = [[/natural|neural|online|naturelle/i, 100], [/denise|eloise|vivienne|henri|remy|rémy|jérôme|josephine|brigitte/i, 70], [/am[ée]lie|aur[ée]lie|audrey|marie|thomas|jacques/i, 45], [/google/i, 40], [/julie/i, 35], [/hortense/i, 30], [/paul/i, 20]];
+  C.scoreVoix = function (v) {
+    if (!v || !/^fr/i.test(String(v.lang || '').replace('_', '-'))) return -1;
+    var n = String(v.name || ''), s = 0;
+    BONNES.forEach(function (b) { if (b[0].test(n)) s = Math.max(s, b[1]); });
+    if (/^fr[-_]FR/i.test(v.lang)) s += 10; else if (/^fr[-_](CA|BE|CH)/i.test(v.lang)) s += 4;
+    if (/compact|eloquence|grandma|grandpa|bad news|bells|bubbles|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|fred|junior|ralph|kathy|princess/i.test(n)) s -= 80;
+    return s;
+  };
+  C.meilleureVoix = function (voix, choisie) {
+    var l = (voix || []).filter(function (v) { return C.scoreVoix(v) >= 0; });
+    if (choisie) { var c = l.filter(function (v) { return v.name === choisie; })[0]; if (c) return c; }
+    return l.slice().sort(function (a, b) { return C.scoreVoix(b) - C.scoreVoix(a) || String(a.name).localeCompare(String(b.name)); })[0] || null;
   };
   if (C.GUIDES && !C.GUIDES.some(function (g) { return g.id === 'visite-parlee'; })) C.GUIDES.splice(C.GUIDES.length - 1, 0,
     {id: 'visite-parlee', q: 'Comment revoir la visite parlée ?', mots: 'visite parlee voix presentation decouvrir tutoriel apprendre demarrage', etapes: ['Aide › carte « Visite parlée » : « La présentation » ou « Choisir un chapitre ».', 'Cochez « Proposer la visite à chaque démarrage » pour la retrouver à chaque ouverture.'], aller: {vue: 'aide'}});

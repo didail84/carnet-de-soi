@@ -1,5 +1,11 @@
 /* Un chemin vers Soi — historique des versions (affiché dans 🛡 › Versions). Le plus récent en premier. */
 window.QUALITE_JOURNAL = [
+  {version: '1.28.0', date: '2026-12-14', lignes: [
+    'Un mot de Noël de Didier pour Sarah, lu juste avant la présentation, avec ses meilleurs vœux pour la nouvelle année.',
+    'Il passe une seule fois, du 1er décembre au 6 janvier, avec un petit décor de fête ; après, la visite commence directement.',
+    'Une voix plus naturelle : la meilleure voix française de l’ordinateur est choisie toute seule, et elle lit phrase par phrase, avec des respirations.',
+    'Le menu de la visite permet de choisir une autre voix et de l’essayer.'
+  ]},
   {version: '1.27.0', date: '2026-12-14', lignes: [
     'La visite parlée : une voix présente le logiciel en une minute, pendant que l’écran change de rubrique et que les boutons importants s’allument.',
     'Neuf chapitres à choisir : l’accueil, les adhérents, le calendrier, l’argent, prévenir les gens, le yoga, les sauvegardes, les réglages et l’aide.',

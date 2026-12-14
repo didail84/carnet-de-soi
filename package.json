@@ -1,7 +1,7 @@
 {
   "name": "carnet-de-soi",
   "productName": "Un chemin vers Soi",
-  "version": "1.27.0",
+  "version": "1.28.0",
   "description": "Gestion d'une association de yoga et de bien-être : adhérents, planning et présences, cartes de séances, paiements, accompagnements, stages, comptabilité, communication.",
   "author": {
     "name": "Didier Beltran"

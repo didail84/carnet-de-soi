@@ -59,6 +59,14 @@ Un seul calendrier. 1 calendrier jour / semaine / mois (cours, stages, accompagn
 
 Didier a choisi les trois usages : Sarah le contacte (« Besoin d’aide ? » par WhatsApp), Sarah écrit à ses adhérents (bouton sur chaque fiche, et WhatsApp dans tous les messages prêts : déplacement, annulation, place libérée, rappels, communication, disponibilités), et « Contacter le créateur » dans le socle commun (socle 3.2.0) pour toute la gamme.
 
+## Version 1.28.0 (14 décembre 2026 : le mot de Noël, voix plus naturelle)
+
+Demande : un message de vœux pour Sarah au début de la visite. Texte validé par Didier (mélange des trois propositions + vœux de fin d'année), voix de l'ordinateur « la plus humaine possible ».
+
+- `C.MOT_FETES` (texte validé, signature « Didier », prénom tiré de la bienvenue ou de la responsable), lu avant la présentation du 1er décembre au 6 janvier (`C.hiverFetes`), une fois par hiver (`mot-fetes` dans le stock), réglage `visite.motFetes`. Décor discret (étoiles, flocons) et signature à la dernière étape ; chapitre « Le mot de Noël » dans le menu pendant la période.
+- Voix : `C.scoreVoix` / `C.meilleureVoix` (voix « Natural/Online » d'abord, puis Denise, Eloise, Henri…, Amélie, Thomas, Google, Julie, Hortense, Paul ; voix fantaisie du Mac écartées) ; choix et essai de la voix dans le menu (`visite.voix`). Lecture phrase par phrase (`C.phrasesVoix`) avec pauses (0,45 s ; 0,9 s après « … »), vitesse × 0,95.
+- Les voix « naturelles » de Windows 11 (Denise, Henri) ne sont pas toujours proposées aux applications : sur Windows 10, Julie est en général la plus agréable.
+
 ## Version 1.27.0 (14 décembre 2026 : la visite parlée, façon A validée)
 
 Demande : qu'une voix explique rapidement à quoi sert le logiciel une fois installé, puis le fonctionnement des grands titres avec des captures. Liste en 5 points validée avec la façon **A** (visite dans le logiciel lui-même, l'écran change vraiment). Précision de Didier : case à cocher pour les démarrages suivants, **lancement automatique seulement au premier démarrage**.
@@ -323,6 +331,7 @@ Recentrage d’après la page « Sarah Paquet, professeur de Hatha Yoga » du si
 
 ## Historique
 
+- **1.28.0** (2026-12-14) — mot de Noël de Didier avant la visite (jusqu'au 6 janvier), voix la plus naturelle et lecture phrase par phrase, choix de la voix.
 - **1.27.0** (2026-12-14) — visite parlée : présentation d'une minute et 8 chapitres, proposée au premier démarrage (case pour chaque démarrage), nouveautés après mise à jour.
 - **1.26.0** (2026-12-14) — dossier des sauvegardes au choix ; intervenants et prestataires ; factures et devis ; dépenses à payer et compta par prestataire / voiture ; voiture (trajets, indemnités kilométriques, entretien, pleins).
 - **1.25.0** (2026-12-14) — grand contrôle (saison, sauvegardes, installateur Windows, 10 ans, sécurité) ; subventions, lettre du mois, parrainage, ANCV et Pass'Sport, plein air, musique.

@@ -1035,3 +1035,15 @@ input.erreur { border-color: var(--bad) !important; }
 .v127-cible { outline: 3px solid #E2A33B !important; outline-offset: 3px; border-radius: 8px; animation: v127-pouls 1.4s ease-in-out infinite; position: relative; z-index: 2; }
 @keyframes v127-pouls { 0%, 100% { box-shadow: 0 0 0 0 rgba(226,163,59,.55); } 50% { box-shadow: 0 0 0 10px rgba(226,163,59,0); } }
 @media (prefers-reduced-motion: reduce) { .v127-cible { animation: none; } }
+
+/* ---------- 1.28 : le mot de Noël ---------- */
+#v127-lecteur.v127-fete { background: linear-gradient(160deg, #fffaf2 0%, #f5efe4 100%); border: 1px solid #e8d6b5; overflow: hidden; padding-top: 28px; padding-bottom: 26px; }
+#v127-lecteur.v127-fete::before, #v127-lecteur.v127-fete::after { content: '✦  ❄  ✧    ❅   ✦     ❄'; position: absolute; top: 6px; left: 18px; right: 40px; font-size: 12px; letter-spacing: 10px; line-height: 14px; color: #c9a45c; opacity: .55; pointer-events: none; white-space: nowrap; overflow: hidden; }
+#v127-lecteur.v127-fete::after { content: "❄    ✧   ❅      ✦   ❄    ✧    ❅      ✦"; top: auto; bottom: 6px; color: #8fb3a3; }
+#v127-lecteur.v127-fete h3, #v127-lecteur.v127-fete .v127-tete b { color: #8a3b2e; }
+#v127-lecteur.v127-fete .v127-barre span { background: #b8863b; }
+#v127-lecteur .v127-signature { text-align: right; font-style: italic; font-size: 1.1rem; margin: -6px 0 10px; color: #8a3b2e; }
+#v127-lecteur .v127-ch-fete { width: 100%; margin: 6px 0 0; border-color: #e8d6b5; background: #fffaf2; }
+#v127-lecteur .v127-voix { display: flex; gap: 6px; align-items: center; margin-top: 8px; font-size: .92rem; }
+#v127-lecteur .v127-voix select { flex: 1; padding: 4px 6px; }
+html[data-theme="dark"] #v127-lecteur.v127-fete { background: linear-gradient(160deg, #2b2a26 0%, #24231f 100%); border-color: #5b4b2e; }

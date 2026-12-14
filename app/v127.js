@@ -13,27 +13,38 @@
   function R() { return C.reglages(U.donnees()).visite; }
   function stock(k, v) { if (!S || !S.stock) return v === undefined ? null : v; if (v === undefined) return S.stock.lire(k, null); S.stock.ecrire(k, v); return v; }
   function version() { return (S && S.conf && S.conf.version) || ''; }
+  function motActif() { return !!C.motFetesActif(U.donnees(), O.auj(), stock('mot-fetes') || ''); }
+  V.motActif = motActif;
   function testAutomatique() { return !!(navigator.webdriver || (F && F.banc) || window.__SERIE_BAVARD__ || window.__SERIE_MODE_COMPLET); }
   function simple() { return window.CarnetV16 && CarnetV16.simple ? CarnetV16.simple() : false; }
 
   /* ---------- Voix ---------- */
   function voixFr() {
     if (!SY) return null;
-    var l = SY.getVoices() || [], pref = (C.reglages(U.donnees()).enCours || {}).voix;
-    return l.filter(function (v) { return pref && v.name === pref; })[0] || l.filter(function (v) { return /^fr(-FR)?$/i.test(v.lang) || /^fr[-_]FR/i.test(v.lang); })[0] || l.filter(function (v) { return /^fr/i.test(v.lang); })[0] || null;
+    return C.meilleureVoix(SY.getVoices() || [], R().voix || (C.reglages(U.donnees()).enCours || {}).voix || '');
   }
+  if (SY && SY.addEventListener) SY.addEventListener('voiceschanged', function () { if (E.mode === 'menu' && document.getElementById('v127-lecteur')) dessiner(); });
   V.voixDisponible = function () { return !!(SY && voixFr()); };
-  function taire() { clearTimeout(E.minuteur); clearTimeout(E.garde); if (SY) try { SY.cancel(); } catch (e) { /* rien */ } }
+  function taire() { E.jeton = (E.jeton || 0) + 1; clearTimeout(E.minuteur); clearTimeout(E.garde); if (SY) try { SY.cancel(); } catch (e) { /* rien */ } }
   function dire(texte, fin) {
     taire();
     var r = R(), duree = C.dureeEtapeVisite(texte, r.vitesse), fait = false;
     var suite = function () { if (fait) return; fait = true; clearTimeout(E.garde); E.minuteur = setTimeout(fin, 700); };
     var v = r.son !== false ? voixFr() : null;
     if (v) {
-      var u = new SpeechSynthesisUtterance(texte); u.voice = v; u.lang = v.lang; u.rate = Math.max(0.6, Math.min(1.6, +r.vitesse || 1));
-      u.onend = suite; u.onerror = suite;
-      try { SY.speak(u); } catch (e) { E.minuteur = setTimeout(suite, duree); return; }
-      E.garde = setTimeout(suite, Math.max(duree * 2, 9000)); /* si la voix ne prévient pas de sa fin */
+      /* phrase par phrase, avec un temps de respiration entre elles : la voix paraît plus humaine */
+      var ph = C.phrasesVoix(texte), k = 0, jeton = E.jeton = (E.jeton || 0) + 1, vit = Math.max(0.6, Math.min(1.6, +r.vitesse || 1)) * 0.95;
+      var phrase = function () {
+        if (jeton !== E.jeton) return;
+        if (k >= ph.length) return suite();
+        var x = ph[k++], u = new SpeechSynthesisUtterance(x.texte);
+        try { u.voice = v; } catch (e) { /* voix non reconnue : celle par défaut, en français */ }
+        u.lang = v.lang || 'fr-FR'; u.rate = vit; u.pitch = 1;
+        u.onend = function () { if (jeton === E.jeton) E.minuteur = setTimeout(phrase, x.pause); }; u.onerror = function () { if (jeton === E.jeton) suite(); };
+        try { SY.speak(u); } catch (e) { suite(); }
+      };
+      phrase();
+      E.garde = setTimeout(suite, Math.max(duree * 2.4, 12000)); /* si la voix ne prévient pas de sa fin */
     } else E.minuteur = setTimeout(suite, duree);
   }
 
@@ -76,20 +87,25 @@
     var p = panneau(), ch = E.chapitres[E.ch];
     if (E.mode === 'invitation') {
       var vide = !(U.donnees().adherents || []).length;
-      p.innerHTML = '<button class="v127-x" data-v127="fermer" aria-label="Fermer">✕</button><h3>🔊 Découvrir le logiciel</h3><p>Une voix présente <b>Un chemin vers Soi</b> en une minute, puis chaque partie si vous le voulez. L’écran change tout seul pendant qu’elle parle.</p>' +
+      var mot = motActif(); p.classList.toggle('v127-fete', mot);
+      p.innerHTML = '<button class="v127-x" data-v127="fermer" aria-label="Fermer">✕</button>' + (mot ? '<h3>🎄 Un petit mot pour toi, ' + esc(C.prenomVisite(U.donnees())) + '</h3><p>Un message de Didier, puis une voix présente <b>Un chemin vers Soi</b> en une minute. L’écran change tout seul pendant qu’elle parle.</p>' : '<h3>🔊 Découvrir le logiciel</h3><p>Une voix présente <b>Un chemin vers Soi</b> en une minute, puis chaque partie si vous le voulez. L’écran change tout seul pendant qu’elle parle.</p>') +
         (vide ? '<label class="v127-coche"><input type="checkbox" data-v127="exemple" checked> Montrer avec l’exemple fictif (il s’efface ensuite en un clic)</label>' : '') +
         (SY ? (V.voixDisponible() ? '' : '<p class="compte">Pas de voix française sur cet ordinateur : le texte s’affichera, sans le son.</p>') : '<p class="compte">Pas de voix ici : le texte s’affichera, sans le son.</p>') +
-        '<div class="btns"><button class="btn prim" data-v127="presentation">▶ Écouter la présentation (1 min)</button><button class="btn" data-v127="menu">Choisir un chapitre</button><button class="btn" data-v127="fermer">Plus tard</button></div>' + caseDemarrage() + '<p class="compte">La visite reste dans Aide › Visite parlée.</p>';
+        '<div class="btns"><button class="btn prim" data-v127="presentation">' + (mot ? '▶ Écouter le message et la présentation' : '▶ Écouter la présentation (1 min)') + '</button><button class="btn" data-v127="menu">Choisir un chapitre</button><button class="btn" data-v127="fermer">Plus tard</button></div>' + caseDemarrage() + '<p class="compte">La visite reste dans Aide › Visite parlée.</p>';
       return;
     }
     if (E.mode === 'menu' || !ch) {
-      p.innerHTML = '<button class="v127-x" data-v127="fermer" aria-label="Fermer">✕</button><h3>🔊 La visite parlée</h3><div class="v127-menu">' + C.VISITE_CHAPITRES.map(function (c, k) { return '<button class="v127-ch" data-v127="ch" data-k="' + k + '"><b>' + esc(c.titre) + '</b><small>' + esc(c.resume) + ' · ' + Math.max(1, Math.round(C.dureeChapitreVisite(c, R().vitesse) / 60)) + ' min</small></button>'; }).join('') + '</div><div class="btns"><button class="btn prim" data-v127="tout">▶ Tout voir à la suite</button></div>' + caseDemarrage();
+      p.classList.remove('v127-fete');
+      var vx = SY ? (SY.getVoices() || []).filter(function (v) { return C.scoreVoix(v) >= 0; }).sort(function (a, b) { return C.scoreVoix(b) - C.scoreVoix(a) || String(a.name).localeCompare(String(b.name)); }) : [], vc = voixFr();
+      p.innerHTML = '<button class="v127-x" data-v127="fermer" aria-label="Fermer">✕</button><h3>🔊 La visite parlée</h3>' + (C.hiverFetes(O.auj()) ? '<button class="v127-ch v127-ch-fete" data-v127="mot"><b>🎄 Le mot de Noël</b><small>De la part de Didier</small></button>' : '') + '<div class="v127-menu">' + C.VISITE_CHAPITRES.map(function (c, k) { return '<button class="v127-ch" data-v127="ch" data-k="' + k + '"><b>' + esc(c.titre) + '</b><small>' + esc(c.resume) + ' · ' + Math.max(1, Math.round(C.dureeChapitreVisite(c, R().vitesse) / 60)) + ' min</small></button>'; }).join('') + '</div><div class="btns"><button class="btn prim" data-v127="tout">▶ Tout voir à la suite</button></div>' +
+        (vx.length ? '<div class="v127-voix"><label for="v127-voix">Voix</label><select id="v127-voix" data-v127="voix">' + vx.map(function (v) { return '<option value="' + esc(v.name) + '"' + (vc && vc.name === v.name ? ' selected' : '') + '>' + esc(v.name.replace(/^Microsoft /, '').replace(/ - French.*$/, '')) + (C.scoreVoix(v) >= 100 ? ' — naturelle' : '') + '</option>'; }).join('') + '</select><button class="btn petit" data-v127="essai-voix">Essayer</button></div>' : '<p class="compte">Pas de voix française sur cet ordinateur : la visite s’affiche en texte.</p>') + caseDemarrage();
       return;
     }
     var et = ch.etapes[E.i];
+    p.classList.toggle('v127-fete', !!ch.fete);
     p.innerHTML = '<button class="v127-x" data-v127="fermer" aria-label="Fermer">✕</button><div class="v127-tete"><b>' + esc(ch.titre) + '</b><small>' + (E.i + 1) + ' / ' + ch.etapes.length + (E.chapitres.length > 1 ? ' · chapitre ' + (E.ch + 1) + ' / ' + E.chapitres.length : '') + '</small></div>' +
       '<div class="v127-barre"><span style="width:' + Math.round((E.i + 1) / ch.etapes.length * 100) + '%"></span></div>' +
-      '<p class="v127-texte" aria-live="polite">' + esc(et.texte) + '</p>' + commandes(E.lecture) + caseDemarrage();
+      '<p class="v127-texte" aria-live="polite">' + esc(et.texte) + '</p>' + (ch.fete && E.i === ch.etapes.length - 1 ? '<p class="v127-signature">— ' + esc(C.MOT_FETES.signature) + '</p>' : '') + commandes(E.lecture) + caseDemarrage();
   }
   function jouer() {
     var ch = E.chapitres[E.ch]; if (!ch) return finir();
@@ -107,7 +123,7 @@
   }
   V.lancer = function (ids) {
     taire();
-    var l = (ids && ids.length ? ids : ['presentation']).map(function (id) { return id === 'nouveautes' ? {id: 'nouveautes', titre: 'Les nouveautés', etapes: C.etapesNouveautes(window.QUALITE_JOURNAL || [], version())} : C.chapitreVisite(id); }).filter(function (c) { return c && c.etapes.length; });
+    var l = (ids && ids.length ? ids : ['presentation']).map(function (id) { if (id === 'mot') { stock('mot-fetes', C.hiverFetes(O.auj()) || 'oui'); return C.chapitreMotFetes(U.donnees()); } return id === 'nouveautes' ? {id: 'nouveautes', titre: 'Les nouveautés', etapes: C.etapesNouveautes(window.QUALITE_JOURNAL || [], version())} : C.chapitreVisite(id); }).filter(function (c) { return c && c.etapes.length; });
     if (!l.length) return;
     if (window.CarnetV120 && CarnetV120.fermerBienvenue) CarnetV120.fermerBienvenue();
     E.chapitres = l; E.ch = 0; E.i = 0; E.lecture = true; E.mode = 'lecture';
@@ -123,9 +139,11 @@
     if (a === 'presentation') {
       var ex = document.querySelector('[data-v127="exemple"]');
       if (ex && ex.checked && !(U.donnees().adherents || []).length && U.actions['charger-exemple']) U.actions['charger-exemple']({dataset: {}});
-      return V.lancer(['presentation']);
+      return V.lancer(motActif() ? ['mot', 'presentation'] : ['presentation']);
     }
     if (a === 'menu') return V.ouvrir('menu');
+    if (a === 'mot') return V.lancer(['mot']);
+    if (a === 'essai-voix') { E.lecture = false; return dire('Bonjour ' + C.prenomVisite(U.donnees()) + ' ! Voici la voix de la visite. Elle peut parler plus lentement, ou plus vite.', function () {}); }
     if (a === 'tout') return V.lancer(C.VISITE_CHAPITRES.map(function (c) { return c.id; }));
     if (a === 'ch') return V.lancer([C.VISITE_CHAPITRES[+b.dataset.k].id]);
     if (a === 'pause') { E.lecture = !E.lecture; if (E.lecture) jouer(); else { taire(); dessiner(); } return; }
@@ -136,6 +154,7 @@
   function changement(e) {
     var t = e.target; if (!t.dataset) return;
     if (t.dataset.v127 === 'demarrage') { var v = t.checked; O.modifier(function (d) { C.regler(d, 'visite.auDemarrage', v); }, v ? 'La visite sera proposée à chaque démarrage' : 'La visite ne sera plus proposée au démarrage'); }
+    if (t.dataset.v127 === 'voix') { var nv = t.value; O.modifier(function (d) { C.regler(d, 'visite.voix', nv); }, 'Voix choisie'); dire('Bonjour ' + C.prenomVisite(U.donnees()) + ', je serai votre voix pour la visite.', function () {}); return; }
     if (t.dataset.v127 === 'vitesse') { var x = +t.value; O.modifier(function (d) { C.regler(d, 'visite.vitesse', x); }); if (E.lecture) jouer(); }
     if (t.dataset.v127 === 'chapitre' && t.value) { var k = C.VISITE_CHAPITRES.map(function (c) { return c.id; }).indexOf(t.value); V.lancer([t.value]); if (k < 0) return; }
   }
@@ -157,7 +176,8 @@
     ['accueil', 'visite.auDemarrage', 'Proposer la visite parlée à chaque démarrage', 'Elle est proposée au premier démarrage seulement ; cochez pour la retrouver à chaque ouverture.'],
     ['accueil', 'visite.nouveautes', 'Présenter les nouveautés après une mise à jour', 'Une courte visite parlée des nouveautés de la version.'],
     ['accueil', 'visite.vitesse', 'Vitesse de la voix de la visite', '1 = normale.'],
-    ['accueil', 'visite.son', 'Voix de la visite', 'Décoché : le texte s’affiche, sans le son.']);
+    ['accueil', 'visite.son', 'Voix de la visite', 'Décoché : le texte s’affiche, sans le son.'],
+    ['accueil', 'visite.motFetes', 'Le mot de Noël avant la visite', 'Du 1er décembre au 6 janvier, une fois par hiver.']);
 
   /* ---------- Au démarrage ---------- */
   function auDemarrage() {

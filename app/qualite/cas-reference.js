@@ -3906,6 +3906,33 @@
     t.egal([C.reglages({}).visite.auDemarrage, C.reglages({}).visite.son, C.reglages({}).visite.vitesse].join(), 'false,true,1', 'par défaut : seulement au premier démarrage, avec la voix, vitesse normale');
   }, {groupe: 'A. Valeurs de référence'});
 
+  Q.cas('1.28 : le mot de Noël (dates, texte, une fois par hiver)', function (t) {
+    if (!C.hiverFetes) return t.vrai(false, 'module 1.28 absent');
+    t.egal(['2026-11-30', '2026-12-01', '2026-12-25', '2026-12-31', '2027-01-01', '2027-01-06', '2027-01-07', '2027-06-01', 'x'].map(C.hiverFetes).join(','), ',2026,2026,2026,2026,2026,,,', 'du 1er décembre au 6 janvier inclus');
+    var d = C.migrer({version: 16, asso: {responsable: 'Sarah Paquet'}});
+    t.egal([C.motFetesActif(d, '2026-12-14', ''), C.motFetesActif(d, '2026-12-14', '2026'), C.motFetesActif(d, '2027-12-02', '2026'), C.motFetesActif(d, '2027-01-07', '')].join('|'), '2026||2027|', 'une fois par hiver, de nouveau l’hiver suivant, rien hors période');
+    d.reglages = {visite: {motFetes: false}}; t.egal(C.motFetesActif(d, '2026-12-14', ''), '', 'réglage décoché : pas de mot');
+    var e = C.migrer({version: 16, asso: {responsable: 'Sarah Paquet'}}), ch = C.chapitreMotFetes(e), tx = ch.etapes.map(function (x) { return x.texte; }).join(' ');
+    t.vrai(ch.etapes.length === 5 && /^Bonjour Sarah !/.test(tx) && /joyeux Noël/.test(tx) && /meilleurs vœux/.test(tx) && /nouvelle année/.test(tx) && !/\{prenom\}/.test(tx + ch.titre) && ch.titre === 'Un petit mot pour toi, Sarah', 'texte validé par Didier : Noël, vœux, prénom de Sarah');
+    e.reglages = {bienvenue: {prenom: 'Sarah P.'}}; t.egal(C.prenomVisite(e), 'Sarah P.', 'prénom de la bienvenue s’il est réglé');
+    t.egal(C.prenomVisite({}), 'Sarah', 'sans rien : Sarah');
+    t.vrai(C.dureeChapitreVisite(ch, 1) <= 45, 'le mot dure moins de 45 s (' + C.dureeChapitreVisite(ch, 1) + ' s)');
+  }, {groupe: 'A. Valeurs de référence'});
+  Q.cas('1.28 : voix plus naturelle (phrases, pauses, choix de la voix)', function (t) {
+    if (!C.phrasesVoix) return t.vrai(false, 'module 1.28 absent');
+    var p = C.phrasesVoix('Bonjour Sarah ! Prends une grande inspiration… et expire doucement. Un cadeau : un carnet');
+    t.egal(p.map(function (x) { return x.texte + '/' + x.pause; }).join(' | '), 'Bonjour Sarah !/450 | Prends une grande inspiration…/900 | et expire doucement./450 | Un cadeau,/350 | un carnet/200', 'découpe en phrases ; respiration plus longue après « … »');
+    t.egal(C.phrasesVoix('   '), [], 'texte vide : rien');
+    var W = [{name: 'Microsoft Hortense - French (France)', lang: 'fr-FR'}, {name: 'Microsoft Paul - French (France)', lang: 'fr-FR'}, {name: 'Microsoft Julie - French (France)', lang: 'fr-FR'}, {name: 'Microsoft Zira - English', lang: 'en-US'}];
+    t.egal(C.meilleureVoix(W).name, 'Microsoft Julie - French (France)', 'Windows 10 : Julie (la plus naturelle des voix installées)');
+    t.egal(C.meilleureVoix(W.concat([{name: 'Microsoft Denise Online (Natural) - French (France)', lang: 'fr-FR'}])).name, 'Microsoft Denise Online (Natural) - French (France)', 'une voix « naturelle » passe devant');
+    t.egal(C.meilleureVoix(W, 'Microsoft Paul - French (France)').name, 'Microsoft Paul - French (France)', 'la voix choisie par Sarah passe devant');
+    t.egal(C.meilleureVoix(W, 'Voix disparue').name, 'Microsoft Julie - French (France)', 'voix choisie absente : la meilleure');
+    t.egal(C.meilleureVoix([{name: 'Grandma (Français (France))', lang: 'fr-FR'}, {name: 'Thomas', lang: 'fr_FR'}, {name: 'Amélie', lang: 'fr-CA'}]).name, 'Thomas', 'Mac : Thomas, pas les voix fantaisie');
+    t.vrai(C.meilleureVoix([{name: 'Zira', lang: 'en-US'}]) === null && C.scoreVoix({name: 'Zira', lang: 'en-US'}) === -1, 'pas de voix française : aucune');
+    t.egal([C.scoreVoix({name: 'Google français', lang: 'fr-FR'}), C.scoreVoix({name: 'Amélie', lang: 'fr-CA'}), C.scoreVoix({name: 'Hortense', lang: 'fr-FR'})].join(), '50,49,40', 'scores : Google 40 + 10, Amélie 45 + 4, Hortense 30 + 10');
+  }, {groupe: 'A. Valeurs de référence'});
+
   /* ================================================================
      D. CAS RÉELS
      ================================================================ */
