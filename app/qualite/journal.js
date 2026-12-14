@@ -1,5 +1,12 @@
 /* Un chemin vers Soi — historique des versions (affiché dans 🛡 › Versions). Le plus récent en premier. */
 window.QUALITE_JOURNAL = [
+  {version: '1.27.0', date: '2026-12-14', lignes: [
+    'La visite parlée : une voix présente le logiciel en une minute, pendant que l’écran change de rubrique et que les boutons importants s’allument.',
+    'Neuf chapitres à choisir : l’accueil, les adhérents, le calendrier, l’argent, prévenir les gens, le yoga, les sauvegardes, les réglages et l’aide.',
+    'Pause, étape précédente ou suivante, vitesse de la voix, son coupé : le texte reste écrit à l’écran.',
+    'Proposée au premier démarrage seulement. La case « Proposer la visite à chaque démarrage » la fait revenir à chaque ouverture.',
+    'Après chaque mise à jour, les nouveautés sont présentées en trente secondes. La visite reste dans Aide › Visite parlée.'
+  ]},
   {version: '1.26.0', date: '2026-12-14', lignes: [
     'Sauvegardes : au premier lancement, l’accueil demande où les ranger (clé USB, disque externe, Google Drive, NAS…). Réglages › Sauvegarde et sécurité › « Dossier des sauvegardes » pour changer : les anciennes y sont déplacées. Dossier débranché : elles continuent dans le dossier d’origine, avec un avertissement.',
     'Adhérents › Intervenants et prestataires : un répertoire à part (professeurs remplaçants, intervenants, traiteur, gîte, salle, photographe, garage…) avec tarif, SIRET vérifié, fin de l’assurance rappelée 30 jours avant, factures reçues et stages. « Depuis le répertoire » dans l’organisation d’un stage.',

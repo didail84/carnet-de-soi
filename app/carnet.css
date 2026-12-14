@@ -1014,3 +1014,24 @@ input.erreur { border-color: var(--bad) !important; }
 .onglets.petits button { font-size: .9rem; padding: 6px 12px; }
 .v126-autre[hidden] { display: none; }
 .liste-simple li .unite input { width: 64px; }
+
+/* ---------- 1.27 : la visite parlée ---------- */
+#v127-lecteur { position: fixed; left: 50%; bottom: 46px; transform: translateX(-50%); width: min(620px, calc(100vw - 32px)); z-index: 9400; background: var(--carte, #fff); color: var(--texte, #222); border-radius: 16px; box-shadow: 0 18px 50px rgba(0,0,0,.28); padding: 16px 18px 12px; border: 1px solid rgba(0,0,0,.06); }
+#v127-lecteur h3 { margin: 0 28px 6px 0; }
+#v127-lecteur .v127-x { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 1.1rem; cursor: pointer; color: inherit; opacity: .6; }
+#v127-lecteur .v127-tete { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-right: 26px; }
+#v127-lecteur .v127-tete small { opacity: .65; }
+#v127-lecteur .v127-barre { height: 4px; border-radius: 2px; background: rgba(0,0,0,.08); margin: 8px 0 10px; overflow: hidden; }
+#v127-lecteur .v127-barre span { display: block; height: 100%; background: var(--accent, #1F7A52); transition: width .3s; }
+#v127-lecteur .v127-texte { font-size: 1.08rem; line-height: 1.5; margin: 0 0 12px; min-height: 3em; }
+#v127-lecteur.v127-grand .v127-texte { font-size: 1.3rem; }
+#v127-lecteur .v127-cmd { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#v127-lecteur .v127-cmd select { padding: 4px 6px; }
+#v127-lecteur .v127-coche { display: block; margin-top: 10px; font-size: .9rem; opacity: .85; }
+#v127-lecteur .v127-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 10px; max-height: 46vh; overflow: auto; }
+#v127-lecteur .v127-ch { text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(0,0,0,.1); background: transparent; color: inherit; cursor: pointer; }
+#v127-lecteur .v127-ch:hover { border-color: var(--accent, #1F7A52); }
+#v127-lecteur .v127-ch small { display: block; opacity: .65; }
+.v127-cible { outline: 3px solid #E2A33B !important; outline-offset: 3px; border-radius: 8px; animation: v127-pouls 1.4s ease-in-out infinite; position: relative; z-index: 2; }
+@keyframes v127-pouls { 0%, 100% { box-shadow: 0 0 0 0 rgba(226,163,59,.55); } 50% { box-shadow: 0 0 0 10px rgba(226,163,59,0); } }
+@media (prefers-reduced-motion: reduce) { .v127-cible { animation: none; } }

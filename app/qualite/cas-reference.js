@@ -865,7 +865,7 @@
     vues.forEach(function (v) { t.egal(C.rubriqueSimple(v), attendu[v], v + ' → ' + attendu[v]); });
     t.egal(C.rubriqueSimple('reglages'), 'reglages', 'réglages à part');
     var ids = {}, assistants = {adherent: 1, encaisser: 1, stage: 1, rentree: 1}, actes = {'v17-dispos': 1, 'v16-pointer-jour': 1, 'v15-imprimer': 1, 'v15-numeriser': 1, 'v15-ics': 1, 'v16-mode': 1, 'v16-entrainement': 1, 'v16-besoin-aide': 1}, okG = 0;
-    C.GUIDES.forEach(function (g) { var a = g.aller || {}; if (!ids[g.id] && g.etapes.length >= 2 && /\?$/.test(g.q) && (assistants[a.assistant] || actes[a.act] || vues.concat(['reglages', 'sauvegarde', 'calendrier', 'formations', 'gsheet', 'contacter', 'echeances', 'stats', 'lettres']).indexOf(a.vue) >= 0)) okG++; ids[g.id] = 1; });
+    C.GUIDES.forEach(function (g) { var a = g.aller || {}; if (!ids[g.id] && g.etapes.length >= 2 && /\?$/.test(g.q) && (assistants[a.assistant] || actes[a.act] || vues.concat(['reglages', 'sauvegarde', 'calendrier', 'formations', 'gsheet', 'contacter', 'echeances', 'stats', 'lettres', 'aide']).indexOf(a.vue) >= 0)) okG++; ids[g.id] = 1; });
     t.egal(okG, C.GUIDES.length, 'chaque guide : question, au moins 2 étapes, un « Y aller » qui existe');
     t.vrai(C.GUIDES.length >= 25, 'au moins 25 questions');
     [['encaisser un chèque', 'encaisser'], ['ENCAISSER UN CHEQUE', 'encaisser'], ['inscrire une nouvelle adhérente', 'inscrire'], ['déposer les chèques à la banque', 'cheques'], ['annuler le cours, je suis malade', 'annuler-cours'], ['agrandir le texte', 'texte'], ['carte de 10 séances', 'carte'], ['agenda du téléphone', 'agenda'], ['copie sur clé usb', 'copie'], ['j’ai effacé une fiche', 'retrouver'], ['préparer la rentrée', 'rentree'], ['flyer', 'flyer'], ['je suis bloquée', 'aide']].forEach(function (x) { var r = C.chercherGuides(x[0], 3); t.egal(r[0] && r[0].id, x[1], '« ' + x[0] + ' » → ' + x[1]); });
@@ -3883,6 +3883,27 @@
     var e = base126(); e.cours[0].debut = ''; e.seances = [{id: 'z1', coursId: 'c1', date: '2026-09-07', presents: [], essais: [], annulee: false}];
     var ev = C.evenements(e, '2026-09-07', '2026-09-07').filter(function (x) { return x.type === 'cours' && x.ref.seanceId === 'z1'; })[0];
     t.egal(ev && ev.debut, 1080, 'cours sans heure : 18 h par défaut');
+  }, {groupe: 'A. Valeurs de référence'});
+
+  Q.cas('1.27 : visite parlée (quand la proposer, durées, contenu)', function (t) {
+    if (!C.decisionVisite) return t.vrai(false, 'module 1.27 absent');
+    var dv = function (o) { return C.decisionVisite(o) || '-'; };
+    t.egal([dv({}), dv({dejaVue: true}), dv({dejaVue: true, auDemarrage: true}), dv({dejaVue: true, version: '1.28.0', versionVue: '1.27.0'}), dv({dejaVue: true, version: '1.28.0', versionVue: '1.27.0', nouveautes: false}), dv({dejaVue: true, version: '1.27.0', versionVue: '1.27.0'}), dv({dejaVue: true, version: '1.27.0', versionVue: ''})].join(), 'visite,-,visite,nouveautes,-,-,-', 'premier démarrage : visite ; ensuite seulement si cochée ; nouveautés après une mise à jour');
+    var x = new Array(101).join('a');
+    t.egal([C.dureeEtapeVisite(x, 1), C.dureeEtapeVisite(x, 2), C.dureeEtapeVisite(x, 0.5), C.dureeEtapeVisite(x, 'x'), C.dureeEtapeVisite('Bonjour', 1), C.dureeEtapeVisite(new Array(47).join('a'), 1), C.dureeEtapeVisite(new Array(48).join('a'), 1)].join(), '6500,4063,10833,6500,3000,3000,3055', '100 caractères : 6,5 s ; vitesse bornée 0,6 à 1,6 ; 3 s au moins');
+    t.egal(C.dureeChapitreVisite({etapes: [{texte: x}, {texte: 'ok'}]}, 1), 11, 'chapitre : 6,5 + 3 + 2 × 0,7 = 10,9 s → 11 s');
+    var p = C.chapitreVisite('presentation');
+    t.vrai(p && C.dureeChapitreVisite(p, 1) <= 80, 'la présentation dure environ une minute (' + (p && C.dureeChapitreVisite(p, 1)) + ' s)');
+    var VUES = ['tableau', 'adherents', 'calendrier', 'planning', 'stages', 'paiements', 'association', 'communication', 'contacter', 'yoga', 'bibliotheque', 'sauvegarde', 'reglages', 'aide'], pb = [];
+    C.VISITE_CHAPITRES.forEach(function (c) { if (!c.titre || !c.resume || c.etapes.length < 3) pb.push(c.id + ' incomplet'); c.etapes.forEach(function (e, k) { if (VUES.indexOf(e.vue) < 0) pb.push(c.id + ' ' + k + ' vue ' + e.vue); if (!e.texte || e.texte.length > 260) pb.push(c.id + ' ' + k + ' texte'); if (e.sous && e.sous[0] !== e.vue) pb.push(c.id + ' ' + k + ' onglet'); }); });
+    t.egal(pb, [], 'chaque étape : une rubrique qui existe, un texte court, l’onglet de la bonne rubrique');
+    t.egal(C.VISITE_CHAPITRES.map(function (c) { return c.id; }).join(), 'presentation,accueil,adherents,calendrier,argent,prevenir,yoga,sauvegarde,aide', '9 chapitres, la présentation d’abord');
+    var j = [{version: '2.0.0', lignes: ['Première nouveauté : détails. Suite du texte.', 'Deuxième ! Et encore.', 'c', 'd', 'e', 'f', 'g sans être lu']}];
+    var n = C.etapesNouveautes(j, '2.0.0');
+    t.egal([n.length, n[1].texte, n[2].texte, /2\.0\.0/.test(n[0].texte)].join('|'), '7|Première nouveauté : détails.|Deuxième !|true', 'nouveautés : la première phrase de 6 lignes au plus, après une phrase d’annonce');
+    t.egal(C.etapesNouveautes(j, '9.9.9'), [], 'version inconnue : rien');
+    t.egal(C.etapesNouveautes([{version: '1', lignes: [new Array(300).join('mot ')]}], '1')[1].texte.length <= 218, true, 'ligne trop longue coupée');
+    t.egal([C.reglages({}).visite.auDemarrage, C.reglages({}).visite.son, C.reglages({}).visite.vitesse].join(), 'false,true,1', 'par défaut : seulement au premier démarrage, avec la voix, vitesse normale');
   }, {groupe: 'A. Valeurs de référence'});
 
   /* ================================================================

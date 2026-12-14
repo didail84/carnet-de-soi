@@ -1,0 +1,185 @@
+/*
+ * Un chemin vers Soi — 1.27.0 : la visite parlée (interface)
+ *   Une voix (celle de l'ordinateur) présente le logiciel, l'écran change de rubrique et les boutons s'allument.
+ *   Proposée au premier démarrage ; case « à chaque démarrage » ; nouveautés après une mise à jour ; Aide › Visite parlée.
+ */
+(function () {
+  'use strict';
+  var U = window.CarnetUI, C = window.CDS, S = window.Socle;
+  if (!U || !C || !C.VISITE_CHAPITRES) return;
+  var O = U.outils, esc = O.esc, SY = window.speechSynthesis || null, F = window.carnetFenetre || null;
+  var V = window.CarnetV127 = {};
+  var E = {chapitres: [], ch: 0, i: 0, lecture: false, minuteur: null, garde: null, mode: ''};
+  function R() { return C.reglages(U.donnees()).visite; }
+  function stock(k, v) { if (!S || !S.stock) return v === undefined ? null : v; if (v === undefined) return S.stock.lire(k, null); S.stock.ecrire(k, v); return v; }
+  function version() { return (S && S.conf && S.conf.version) || ''; }
+  function testAutomatique() { return !!(navigator.webdriver || (F && F.banc) || window.__SERIE_BAVARD__ || window.__SERIE_MODE_COMPLET); }
+  function simple() { return window.CarnetV16 && CarnetV16.simple ? CarnetV16.simple() : false; }
+
+  /* ---------- Voix ---------- */
+  function voixFr() {
+    if (!SY) return null;
+    var l = SY.getVoices() || [], pref = (C.reglages(U.donnees()).enCours || {}).voix;
+    return l.filter(function (v) { return pref && v.name === pref; })[0] || l.filter(function (v) { return /^fr(-FR)?$/i.test(v.lang) || /^fr[-_]FR/i.test(v.lang); })[0] || l.filter(function (v) { return /^fr/i.test(v.lang); })[0] || null;
+  }
+  V.voixDisponible = function () { return !!(SY && voixFr()); };
+  function taire() { clearTimeout(E.minuteur); clearTimeout(E.garde); if (SY) try { SY.cancel(); } catch (e) { /* rien */ } }
+  function dire(texte, fin) {
+    taire();
+    var r = R(), duree = C.dureeEtapeVisite(texte, r.vitesse), fait = false;
+    var suite = function () { if (fait) return; fait = true; clearTimeout(E.garde); E.minuteur = setTimeout(fin, 700); };
+    var v = r.son !== false ? voixFr() : null;
+    if (v) {
+      var u = new SpeechSynthesisUtterance(texte); u.voice = v; u.lang = v.lang; u.rate = Math.max(0.6, Math.min(1.6, +r.vitesse || 1));
+      u.onend = suite; u.onerror = suite;
+      try { SY.speak(u); } catch (e) { E.minuteur = setTimeout(suite, duree); return; }
+      E.garde = setTimeout(suite, Math.max(duree * 2, 9000)); /* si la voix ne prévient pas de sa fin */
+    } else E.minuteur = setTimeout(suite, duree);
+  }
+
+  /* ---------- Écran : aller à la rubrique, entourer ---------- */
+  function cibleNav(vue) {
+    if (simple() && C.rubriqueSimple) return document.querySelector('#nav-simple [data-rub="' + C.rubriqueSimple(vue) + '"]');
+    return document.querySelector('#nav [data-vue="' + vue + '"]');
+  }
+  function eteindre() { document.querySelectorAll('.v127-cible').forEach(function (x) { x.classList.remove('v127-cible'); }); }
+  function visible(el) { if (!el) return false; var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; }
+  function montrer(et) {
+    eteindre();
+    if (et.vue) {
+      if (et.sous) U.etat.sous[et.sous[0]] = et.sous[1];
+      if (U.etat.vue !== et.vue || et.sous) { O.fermerDetail(true); U.aller(et.vue); }
+    }
+    if (et.ouvrir === 'adherent') { var a = (U.donnees().adherents || []).filter(function (x) { return x.statut !== 'ancien'; })[0]; if (a && U.ouvrirAdherent) U.ouvrirAdherent(a.id); }
+    setTimeout(function () {
+      var el = et.cible === 'nav' ? cibleNav(et.vue) : et.cible ? document.querySelector(et.cible) : null;
+      if (visible(el)) { el.classList.add('v127-cible'); try { el.scrollIntoView({block: 'nearest'}); } catch (e) { /* rien */ } }
+    }, 250);
+  }
+
+  /* ---------- Le lecteur ---------- */
+  function panneau() {
+    var p = document.getElementById('v127-lecteur');
+    if (!p) { p = document.createElement('div'); p.id = 'v127-lecteur'; p.setAttribute('role', 'region'); p.setAttribute('aria-label', 'Visite parlée'); document.body.appendChild(p); p.addEventListener('click', clic); p.addEventListener('change', changement); }
+    p.classList.toggle('v127-grand', simple());
+    return p;
+  }
+  function caseDemarrage() { return '<label class="v127-coche"><input type="checkbox" data-v127="demarrage"' + (R().auDemarrage ? ' checked' : '') + '> Proposer la visite à chaque démarrage</label>'; }
+  function commandes(lecture) {
+    var r = R();
+    return '<div class="v127-cmd"><button class="btn petit" data-v127="prec" aria-label="Étape précédente">⏮</button><button class="btn petit prim" data-v127="pause" aria-label="' + (lecture ? 'Pause' : 'Lecture') + '">' + (lecture ? '⏸ Pause' : '▶ Lire') + '</button><button class="btn petit" data-v127="suiv" aria-label="Étape suivante">⏭</button>' +
+      '<button class="btn petit" data-v127="son" aria-label="Son">' + (r.son !== false ? '🔊' : '🔇') + '</button>' +
+      '<select data-v127="vitesse" aria-label="Vitesse de la voix">' + [[0.8, 'Lente'], [1, 'Normale'], [1.2, 'Rapide']].map(function (x) { return '<option value="' + x[0] + '"' + (Math.abs((+r.vitesse || 1) - x[0]) < 0.05 ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' +
+      '<select data-v127="chapitre" aria-label="Chapitre"><option value="">Chapitres…</option>' + C.VISITE_CHAPITRES.map(function (c) { return '<option value="' + c.id + '">' + esc(c.titre) + '</option>'; }).join('') + '</select></div>';
+  }
+  function dessiner() {
+    var p = panneau(), ch = E.chapitres[E.ch];
+    if (E.mode === 'invitation') {
+      var vide = !(U.donnees().adherents || []).length;
+      p.innerHTML = '<button class="v127-x" data-v127="fermer" aria-label="Fermer">✕</button><h3>🔊 Découvrir le logiciel</h3><p>Une voix présente <b>Un chemin vers Soi</b> en une minute, puis chaque partie si vous le voulez. L’écran change tout seul pendant qu’elle parle.</p>' +
+        (vide ? '<label class="v127-coche"><input type="checkbox" data-v127="exemple" checked> Montrer avec l’exemple fictif (il s’efface ensuite en un clic)</label>' : '') +
+        (SY ? (V.voixDisponible() ? '' : '<p class="compte">Pas de voix française sur cet ordinateur : le texte s’affichera, sans le son.</p>') : '<p class="compte">Pas de voix ici : le texte s’affichera, sans le son.</p>') +
+        '<div class="btns"><button class="btn prim" data-v127="presentation">▶ Écouter la présentation (1 min)</button><button class="btn" data-v127="menu">Choisir un chapitre</button><button class="btn" data-v127="fermer">Plus tard</button></div>' + caseDemarrage() + '<p class="compte">La visite reste dans Aide › Visite parlée.</p>';
+      return;
+    }
+    if (E.mode === 'menu' || !ch) {
+      p.innerHTML = '<button class="v127-x" data-v127="fermer" aria-label="Fermer">✕</button><h3>🔊 La visite parlée</h3><div class="v127-menu">' + C.VISITE_CHAPITRES.map(function (c, k) { return '<button class="v127-ch" data-v127="ch" data-k="' + k + '"><b>' + esc(c.titre) + '</b><small>' + esc(c.resume) + ' · ' + Math.max(1, Math.round(C.dureeChapitreVisite(c, R().vitesse) / 60)) + ' min</small></button>'; }).join('') + '</div><div class="btns"><button class="btn prim" data-v127="tout">▶ Tout voir à la suite</button></div>' + caseDemarrage();
+      return;
+    }
+    var et = ch.etapes[E.i];
+    p.innerHTML = '<button class="v127-x" data-v127="fermer" aria-label="Fermer">✕</button><div class="v127-tete"><b>' + esc(ch.titre) + '</b><small>' + (E.i + 1) + ' / ' + ch.etapes.length + (E.chapitres.length > 1 ? ' · chapitre ' + (E.ch + 1) + ' / ' + E.chapitres.length : '') + '</small></div>' +
+      '<div class="v127-barre"><span style="width:' + Math.round((E.i + 1) / ch.etapes.length * 100) + '%"></span></div>' +
+      '<p class="v127-texte" aria-live="polite">' + esc(et.texte) + '</p>' + commandes(E.lecture) + caseDemarrage();
+  }
+  function jouer() {
+    var ch = E.chapitres[E.ch]; if (!ch) return finir();
+    var et = ch.etapes[E.i]; if (!et) { E.ch++; E.i = 0; return E.chapitres[E.ch] ? jouer() : finir(); }
+    montrer(et); dessiner();
+    if (E.lecture) dire(et.texte, function () { E.i++; jouer(); });
+  }
+  function finir() {
+    taire(); eteindre(); E.lecture = false;
+    var fini = E.chapitres.map(function (c) { return c.id; });
+    stock('visite-parlee-vue', 'oui'); stock('visite-parlee-version', version());
+    E.chapitres = []; E.mode = fini.length === 1 && fini[0] === 'nouveautes' ? '' : 'menu';
+    if (!E.mode) return V.fermer();
+    dessiner();
+  }
+  V.lancer = function (ids) {
+    taire();
+    var l = (ids && ids.length ? ids : ['presentation']).map(function (id) { return id === 'nouveautes' ? {id: 'nouveautes', titre: 'Les nouveautés', etapes: C.etapesNouveautes(window.QUALITE_JOURNAL || [], version())} : C.chapitreVisite(id); }).filter(function (c) { return c && c.etapes.length; });
+    if (!l.length) return;
+    if (window.CarnetV120 && CarnetV120.fermerBienvenue) CarnetV120.fermerBienvenue();
+    E.chapitres = l; E.ch = 0; E.i = 0; E.lecture = true; E.mode = 'lecture';
+    jouer();
+  };
+  V.ouvrir = function (mode) { taire(); E.mode = mode || 'menu'; E.lecture = false; dessiner(); };
+  V.fermer = function () { taire(); eteindre(); E.lecture = false; E.chapitres = []; stock('visite-parlee-vue', 'oui'); if (!stock('visite-parlee-version')) stock('visite-parlee-version', version()); var p = document.getElementById('v127-lecteur'); if (p) p.remove(); };
+  V.etat = E; V._montrer = function (et) { montrer(et); }; V._decision = function () { var r = R(), dv = !!stock('visite-parlee-vue'); return C.decisionVisite({dejaVue: dv, auDemarrage: r.auDemarrage, nouveautes: r.nouveautes, version: version(), versionVue: stock('visite-parlee-version') || ''}); };
+  function clic(e) {
+    var b = e.target.closest('[data-v127]'); if (!b || b.tagName === 'SELECT' || b.tagName === 'INPUT') return;
+    var a = b.dataset.v127, ch = E.chapitres[E.ch];
+    if (a === 'fermer') return V.fermer();
+    if (a === 'presentation') {
+      var ex = document.querySelector('[data-v127="exemple"]');
+      if (ex && ex.checked && !(U.donnees().adherents || []).length && U.actions['charger-exemple']) U.actions['charger-exemple']({dataset: {}});
+      return V.lancer(['presentation']);
+    }
+    if (a === 'menu') return V.ouvrir('menu');
+    if (a === 'tout') return V.lancer(C.VISITE_CHAPITRES.map(function (c) { return c.id; }));
+    if (a === 'ch') return V.lancer([C.VISITE_CHAPITRES[+b.dataset.k].id]);
+    if (a === 'pause') { E.lecture = !E.lecture; if (E.lecture) jouer(); else { taire(); dessiner(); } return; }
+    if (a === 'suiv' && ch) { taire(); E.i++; if (E.i >= ch.etapes.length) { E.ch++; E.i = 0; } if (!E.chapitres[E.ch]) return finir(); return jouer(); }
+    if (a === 'prec' && ch) { taire(); if (E.i > 0) E.i--; else if (E.ch > 0) { E.ch--; E.i = E.chapitres[E.ch].etapes.length - 1; } return jouer(); }
+    if (a === 'son') { var s = R().son === false; O.modifier(function (d) { C.regler(d, 'visite.son', s); }); if (!s) taire(); if (E.lecture) jouer(); else dessiner(); }
+  }
+  function changement(e) {
+    var t = e.target; if (!t.dataset) return;
+    if (t.dataset.v127 === 'demarrage') { var v = t.checked; O.modifier(function (d) { C.regler(d, 'visite.auDemarrage', v); }, v ? 'La visite sera proposée à chaque démarrage' : 'La visite ne sera plus proposée au démarrage'); }
+    if (t.dataset.v127 === 'vitesse') { var x = +t.value; O.modifier(function (d) { C.regler(d, 'visite.vitesse', x); }); if (E.lecture) jouer(); }
+    if (t.dataset.v127 === 'chapitre' && t.value) { var k = C.VISITE_CHAPITRES.map(function (c) { return c.id; }).indexOf(t.value); V.lancer([t.value]); if (k < 0) return; }
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.getElementById('v127-lecteur') && E.lecture) { E.lecture = false; taire(); dessiner(); } });
+
+  /* ---------- Aide › Visite parlée ---------- */
+  V.carteAide = function () {
+    return '<div class="carte" id="v127-carte-aide"><h3>🔊 Visite parlée</h3><p>Une voix présente le logiciel et montre l’écran. La présentation dure une minute ; chaque partie a son chapitre.</p><div class="btns"><button class="btn prim" data-act="v127-presentation">▶ La présentation (1 min)</button><button class="btn" data-act="v127-menu">Choisir un chapitre</button></div>' +
+      '<label class="coche"><input type="checkbox" data-v127-aide="demarrage"' + (R().auDemarrage ? ' checked' : '') + '> Proposer la visite à chaque démarrage</label></div>';
+  };
+  document.addEventListener('change', function (e) { var t = e.target; if (t && t.dataset && t.dataset.v127Aide === 'demarrage') { var v = t.checked; O.modifier(function (d) { C.regler(d, 'visite.auDemarrage', v); }, v ? 'La visite sera proposée à chaque démarrage' : 'La visite ne sera plus proposée au démarrage'); } }, true);
+  U.ajouterActions({'v127-presentation': function () { V.lancer(['presentation']); }, 'v127-menu': function () { V.ouvrir('menu'); }});
+  /* L'ancienne visite en bulles du socle est remplacée par celle-ci */
+  function marquerAncienne() { try { var m = String(version() || '1').split('.')[0] || '1'; [m, '1'].forEach(function (k) { S.stock.ecrire('visite-faite-' + k, true); }); } catch (e) { /* rien */ } }
+  if (S && S.aide) { S.aide.lancerVisite = function () { V.ouvrir('menu'); }; marquerAncienne(); setTimeout(marquerAncienne, 0); }
+
+  /* Réglages › Accueil */
+  if (window.CarnetV15 && CarnetV15.SPEC) CarnetV15.SPEC.push(
+    ['accueil', 'visite.auDemarrage', 'Proposer la visite parlée à chaque démarrage', 'Elle est proposée au premier démarrage seulement ; cochez pour la retrouver à chaque ouverture.'],
+    ['accueil', 'visite.nouveautes', 'Présenter les nouveautés après une mise à jour', 'Une courte visite parlée des nouveautés de la version.'],
+    ['accueil', 'visite.vitesse', 'Vitesse de la voix de la visite', '1 = normale.'],
+    ['accueil', 'visite.son', 'Voix de la visite', 'Décoché : le texte s’affiche, sans le son.']);
+
+  /* ---------- Au démarrage ---------- */
+  function auDemarrage() {
+    if (testAutomatique() && !window.__VISITE_ESSAI__) return;
+    var r = R(), dejaVue = !!stock('visite-parlee-vue'), d = C.decisionVisite({dejaVue: dejaVue, auDemarrage: r.auDemarrage, nouveautes: r.nouveautes, version: version(), versionVue: stock('visite-parlee-version') || (dejaVue ? '' : null)});
+    if (!dejaVue && !stock('visite-parlee-version')) { /* rien de plus : la première visite enregistrera la version */ }
+    var essais = 0;
+    (function attendre() {
+      /* on attend que la fenêtre de bienvenue soit fermée */
+      if (document.getElementById('v120-bienvenue') && essais++ < 240) return setTimeout(attendre, 500);
+      if (d === 'visite') V.ouvrir('invitation');
+      else if (d === 'nouveautes') { stock('visite-parlee-version', version()); V.ouvrir('nouveautes-invitation'); }
+    })();
+  }
+  /* Invitation aux nouveautés : petite carte, un clic pour écouter */
+  var dessinerBase = dessiner;
+  dessiner = function () {
+    if (E.mode !== 'nouveautes-invitation') return dessinerBase();
+    var p = panneau();
+    p.innerHTML = '<button class="v127-x" data-v127="fermer" aria-label="Fermer">✕</button><h3>✨ Nouvelle version ' + esc(version()) + '</h3><p>Écouter les nouveautés en 30 secondes ?</p><div class="btns"><button class="btn prim" data-v127="nouveautes">▶ Écouter</button><button class="btn" data-v127="fermer">Non merci</button></div>';
+  };
+  var clicBase = clic;
+  clic = function (e) { var b = e.target.closest('[data-v127]'); if (b && b.dataset.v127 === 'nouveautes') return V.lancer(['nouveautes']); return clicBase(e); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(auDemarrage, 2500); }); else setTimeout(auDemarrage, 2500);
+})();

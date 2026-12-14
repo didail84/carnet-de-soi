@@ -59,6 +59,18 @@ Un seul calendrier. 1 calendrier jour / semaine / mois (cours, stages, accompagn
 
 Didier a choisi les trois usages : Sarah le contacte (« Besoin d’aide ? » par WhatsApp), Sarah écrit à ses adhérents (bouton sur chaque fiche, et WhatsApp dans tous les messages prêts : déplacement, annulation, place libérée, rappels, communication, disponibilités), et « Contacter le créateur » dans le socle commun (socle 3.2.0) pour toute la gamme.
 
+## Version 1.27.0 (14 décembre 2026 : la visite parlée, façon A validée)
+
+Demande : qu'une voix explique rapidement à quoi sert le logiciel une fois installé, puis le fonctionnement des grands titres avec des captures. Liste en 5 points validée avec la façon **A** (visite dans le logiciel lui-même, l'écran change vraiment). Précision de Didier : case à cocher pour les démarrages suivants, **lancement automatique seulement au premier démarrage**.
+
+1. Présentation d'une minute (8 étapes), puis 8 chapitres : accueil, adhérents, calendrier, argent, prévenir les gens, yoga, sauvegardes, réglages et aide.
+2. Chaque étape ouvre la rubrique (et l'onglet), entoure le bouton concerné (contour orange qui pulse), et la voix de l'ordinateur lit le texte (speechSynthesis, voix française de Windows/macOS ; sans voix : texte seul, durée calculée).
+3. Lecteur flottant non bloquant : pause, précédent, suivant, son, vitesse (lente/normale/rapide), chapitres, « Tout voir à la suite » ; Échap met en pause.
+4. Au démarrage : invitation au premier démarrage (une fois), ou à chaque démarrage si la case est cochée (`visite.auDemarrage`, faux par défaut) ; après une mise à jour, invitation aux nouveautés (lues depuis `journal.js`, 30 s) si `visite.nouveautes`. Aide › carte « Visite parlée ». Remplace l'ancienne visite en bulles du socle.
+5. Mode simple : texte plus grand ; le texte reste lisible sans le son. Premier démarrage sans données : « Montrer avec l'exemple fictif ».
+
+Choix : le lancement demande un clic (« Écouter la présentation ») car le navigateur intégré peut refuser une voix sans geste de l'utilisateur ; l'invitation, elle, s'affiche toute seule. Pas d'invitation pendant les essais automatiques (navigator.webdriver, banc). Contenu et règles dans `app/metier127.js` (Node), lecteur dans `app/v127.js`.
+
 ## Version 1.26.0 (14 décembre 2026 : sauvegardes, prestataires, factures, voiture ; liste validée « C'est tout »)
 
 Demande de Didier : choisir le dossier des sauvegardes à l'installation ou après ; un répertoire à part des adhérents pour les « ouvriers et sous-traitants » (pour l'association de Sarah : intervenants et prestataires) ; la compta et la facturation ; le suivi de la voiture (déplacements, entretien). Liste en 5 points validée sans ajout. Pas de cas réels fournis : essais sur des exemples réalistes.
@@ -311,6 +323,7 @@ Recentrage d’après la page « Sarah Paquet, professeur de Hatha Yoga » du si
 
 ## Historique
 
+- **1.27.0** (2026-12-14) — visite parlée : présentation d'une minute et 8 chapitres, proposée au premier démarrage (case pour chaque démarrage), nouveautés après mise à jour.
 - **1.26.0** (2026-12-14) — dossier des sauvegardes au choix ; intervenants et prestataires ; factures et devis ; dépenses à payer et compta par prestataire / voiture ; voiture (trajets, indemnités kilométriques, entretien, pleins).
 - **1.25.0** (2026-12-14) — grand contrôle (saison, sauvegardes, installateur Windows, 10 ans, sécurité) ; subventions, lettre du mois, parrainage, ANCV et Pass'Sport, plein air, musique.
 - **1.24.0** (2026-12-14) — visios : lien Google Meet automatique ou lien libre, envoi, rappels, « Rejoindre » sur l'accueil.
