@@ -2,7 +2,7 @@ UN CHEMIN VERS SOI - mode d'emploi rapide
 ========================================
 
 INSTALLER (Windows)
-1. Le plus simple : telecharger UnCheminVersSoi-1.23.0-win-x64.exe sur
+1. Le plus simple : telecharger UnCheminVersSoi-1.24.0-win-x64.exe sur
    https://github.com/didail84/carnet-de-soi/releases et double-cliquer dessus.
    Si Windows affiche "Windows a protege votre ordinateur" : cliquer sur
    "Informations complementaires" puis "Executer quand meme" (logiciel non signe).
@@ -53,6 +53,14 @@ BIBLIOTHEQUE (version 1.3)
   (les couvertures s'affichent quand l'ordinateur est connecte a Internet).
 - Onglet Ressources gratuites : fiches d'autres organismes a ouvrir ; pour les
   distribuer aux adherents, demander l'accord de l'organisme.
+
+NOUVEAUTES 1.24 (visios)
+- Accompagnement, seance ou stage en visio : partie "Visio" de la fiche.
+  Avec Google Agenda relie : "Creer le lien Google Meet". Sinon : coller
+  un lien Zoom, Jitsi, Teams... Rien a installer pour personne.
+- "Envoyer le lien" (WhatsApp, SMS, mail) ; rappels sur l'accueil.
+- "Rejoindre la visio" sur l'accueil 10 minutes avant.
+- Google Meet gratuit : 60 minutes maximum a partir de 3 personnes.
 
 NOUVEAUTES 1.23 (photos et videos)
 - Photo d'identite des adherents (fichier ou webcam), avec leur accord.

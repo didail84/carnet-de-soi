@@ -350,7 +350,43 @@ function creer(deps) {
     });
   }
 
-  return {identifiants, statut, connecter, annulerConnexion, deconnecter, preparer, appliquer, lister, occupes, _etat: () => etat};
+  /* ---------- 1.24 : visio Google Meet attachée au rendez-vous du calendrier dédié ----------
+     o = {cle, id?, corps} : si le rendez-vous existe (id), on lui ajoute un lien Meet ; sinon on le crée avec. */
+  function lienMeet(ev) {
+    const ok = (u) => typeof u === 'string' && /^https:\/\/meet\.google\.com\/[a-z0-9-]{3,60}(\?[^\s]*)?$/i.test(u);
+    if (ev && ok(ev.hangoutLink)) return ev.hangoutLink;
+    const ep = ((ev && ev.conferenceData && ev.conferenceData.entryPoints) || []).find((e) => e && e.entryPointType === 'video' && ok(e.uri));
+    return ep ? ep.uri : '';
+  }
+  const enAttente = (ev) => !!(ev && ev.conferenceData && ev.conferenceData.createRequest && ev.conferenceData.createRequest.status && ev.conferenceData.createRequest.status.statusCode === 'pending');
+  async function visio(o) {
+    return sur(async () => {
+      await charger();
+      const f = etat.fournisseur, C = conf(f);
+      if (!C) return {ok: false, erreur: 'Agenda non connecté : reliez Google Agenda (Réglages › Calendrier et agenda), ou collez un lien de visio.'};
+      if (f !== 'google') return {ok: false, erreur: 'Le lien Google Meet se crée tout seul seulement avec Google Agenda. Avec Outlook : créez le lien (Teams, Zoom, Meet…) et collez-le.'};
+      const cal = etat.calendrierId; if (!cal) return {ok: false, erreur: 'Calendrier dédié pas encore créé : lancez une synchronisation de l’agenda.'};
+      if (!o || typeof o.cle !== 'string' || !o.cle || o.cle.length > 120) return {ok: false, erreur: 'Rendez-vous inconnu'};
+      if (!o.corps || typeof o.corps !== 'object' || !o.corps.start || !o.corps.end) return {ok: false, erreur: 'Rendez-vous vide'};
+      const base = C.api + '/calendars/' + encodeURIComponent(cal) + '/events';
+      const demande = {createRequest: {requestId: crypto.randomUUID(), conferenceSolutionKey: {type: 'hangoutsMeet'}}};
+      let r = null;
+      if (typeof o.id === 'string' && o.id) r = await appel('PATCH', base + '/' + encodeURIComponent(o.id) + '?conferenceDataVersion=1', {conferenceData: demande});
+      if (!r || r.statut === 404 || r.statut === 410) r = await appel('POST', base + '?conferenceDataVersion=1', Object.assign({}, o.corps, {conferenceData: demande}));
+      if (!r.ok || !r.json || !r.json.id) return {ok: false, erreur: 'Création de la visio impossible : ' + erreurLisible(r.statut, r.json)};
+      let ev = r.json;
+      for (let i = 0; i < 6 && enAttente(ev) && !lienMeet(ev); i++) {
+        await attendre(deps.pause != null ? deps.pause : 1000);
+        const g = await appel('GET', base + '/' + encodeURIComponent(ev.id));
+        if (g.ok && g.json) ev = g.json;
+      }
+      const lien = lienMeet(ev);
+      if (!lien) return {ok: false, id: ev.id, erreur: (ev.conferenceData && ev.conferenceData.createRequest && ev.conferenceData.createRequest.status && ev.conferenceData.createRequest.status.statusCode === 'failure') ? 'Google a refusé de créer la visio pour ce calendrier : créez le lien sur meet.google.com et collez-le.' : 'Google n’a pas encore donné le lien : réessayez dans une minute.'};
+      return {ok: true, id: ev.id, lien, confId: (ev.conferenceData && typeof ev.conferenceData.conferenceId === 'string') ? ev.conferenceData.conferenceId.slice(0, 80) : ''};
+    });
+  }
+
+  return {identifiants, statut, connecter, annulerConnexion, deconnecter, preparer, appliquer, lister, occupes, visio, _etat: () => etat};
 }
 
 /* Branchement dans l'application Electron */
@@ -386,6 +422,7 @@ function installer({app, ipcMain, shell, safeStorage, net}) {
   ipcMain.handle('carnet:agendaAppliquer', sur((o) => A.appliquer(o)));
   ipcMain.handle('carnet:agendaLister', sur((o) => A.lister(o)));
   ipcMain.handle('carnet:agendaOccupes', sur((o) => A.occupes(o)));
+  ipcMain.handle('carnet:agendaVisio', sur((o) => A.visio(o)));
   return A;
 }
 

@@ -986,3 +986,12 @@ input.erreur { border-color: var(--bad) !important; }
 .v123-chip { border: 1px solid var(--ligne); border-radius: 999px; padding: 3px 10px; font-size: 13px; cursor: pointer; }
 .v123-dest { max-height: 300px; }
 .v123-diff li { align-items: center; }
+
+/* ===== 1.24 : visios ===== */
+.v124-visio .v124-lien { word-break: break-all; }
+.v124-bandeau { border-left: 4px solid var(--accent); margin-bottom: 14px; }
+.v124-bandeau li { align-items: center; gap: 10px; }
+.v124-test video { width: 100%; border-radius: 10px; background: #111; transform: scaleX(-1); display: block; }
+.v124-micro { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; }
+.v124-jauge { flex: 1; height: 10px; border-radius: 5px; background: var(--ligne); overflow: hidden; }
+.v124-jauge i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .08s; }

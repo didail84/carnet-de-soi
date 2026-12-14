@@ -85,6 +85,26 @@ async function parcours(fournisseur) {
   r = await ag.occupes({du: '2026-12-20', au: '2026-12-14'});
   verif(!r.ok, fournisseur + ' : période à l’envers refusée');
   /* Accès retiré dans le compte : message clair et déconnexion */
+  /* 1.24 : visio */
+  const corpsV = C.versGoogle('ind:v1', {titre: 'Accompagnement', date: '2026-12-20', debut: '10:00', fin: '11:00', finDate: '2026-12-20', journee: false, lieu: 'En visio', description: 'x'});
+  r = await ag.visio({cle: 'ind:v1', corps: corpsV});
+  if (fournisseur === 'google') {
+    verif(r.ok && /^https:\/\/meet\.google\.com\//.test(r.lien) && r.id && faux.etat.evenements[r.id].extendedProperties.private.carnetCle === 'ind:v1', 'google : visio créée avec le rendez-vous (' + (r.erreur || r.lien) + ')');
+    const id1 = r.id, l1 = r.lien;
+    r = await ag.visio({cle: 'ind:v1', id: id1, corps: corpsV});
+    verif(r.ok && r.id === id1 && r.lien === l1, 'google : rendez-vous existant : le lien est ajouté sans doublon');
+    faux.etat.meetLent = true;
+    r = await ag.visio({cle: 'ind:v2', corps: corpsV});
+    verif(r.ok && /meet\.google\.com/.test(r.lien), 'google : lien en attente puis donné');
+    faux.etat.meetLent = false; faux.etat.meetRefus = true;
+    r = await ag.visio({cle: 'ind:v3', corps: corpsV});
+    verif(!r.ok && /refusé/.test(r.erreur), 'google : refus de Google : message clair');
+    faux.etat.meetRefus = false;
+    r = await ag.visio({cle: 'ind:v4', id: 'nexistepas', corps: corpsV});
+    verif(r.ok && r.id !== 'nexistepas', 'google : rendez-vous effacé à la main : recréé avec sa visio');
+    r = await ag.visio({cle: '', corps: corpsV}); verif(!r.ok, 'google : rendez-vous sans repère refusé');
+    r = await ag.visio({cle: 'ind:x', corps: {}}); verif(!r.ok, 'google : rendez-vous vide refusé');
+  } else verif(!r.ok && /Outlook/.test(r.erreur), 'outlook : visio automatique refusée avec explication');
   faux.etat.rafraichir.clear(); ag._etat().jetons.expire = 0;
   r = await ag.occupes({du: '2026-12-14', au: '2026-12-20'});
   verif(!r.ok && r.deconnecte && /expiré/.test(r.erreur), fournisseur + ' : liaison expirée détectée');

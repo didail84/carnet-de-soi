@@ -72,10 +72,24 @@ function creer(opts) {
       x = /^\/calendars\/([^/]+)\/events(?:\/([^/]+))?$/.exec(p);
       if (x) {
         if (!E.calendriers[x[1]]) return rep(404, {error: {message: 'Not Found'}});
+        /* 1.24 : visio Meet (conferenceDataVersion=1 obligatoire, lien donné au 2e coup d'œil si E.meetLent) */
+        const visio = (id) => {
+          const ev = E.evenements[id], cd = ev.conferenceData;
+          if (!cd || !cd.createRequest) return {id};
+          if (!cd.createRequest.requestId || !cd.createRequest.conferenceSolutionKey || cd.createRequest.conferenceSolutionKey.type !== 'hangoutsMeet') return {id, conferenceData: {createRequest: {status: {statusCode: 'failure'}}}};
+          if (E.meetRefus) return {id, conferenceData: {createRequest: {status: {statusCode: 'failure'}}}};
+          ev.vu = (ev.vu || 0) + 1;
+          if (E.meetLent && ev.vu < 2) return {id, conferenceData: {createRequest: {status: {statusCode: 'pending'}}}};
+          ev.meet = ev.meet || ('https://meet.google.com/abc-' + id.slice(-4).toLowerCase().replace(/[^a-z0-9]/g, 'x') + '-xyz');
+          return {id, hangoutLink: ev.meet, conferenceData: {conferenceId: 'abc-xyz', entryPoints: [{entryPointType: 'video', uri: ev.meet}], createRequest: {status: {statusCode: 'success'}}}};
+        };
+        if (corps && corps.conferenceData && u.searchParams.get('conferenceDataVersion') !== '1') return rep(400, {error: {message: 'conferenceDataVersion manquant'}});
         if (m === 'POST' && !x[2]) {
           if (!corps.summary || !corps.start || !corps.end || !(corps.start.date || (corps.start.dateTime && corps.start.timeZone))) return rep(400, {error: {message: 'format'}});
-          const id = nouvelId('ev'); E.evenements[id] = Object.assign({cal: x[1]}, corps); return rep(200, {id});
+          const id = nouvelId('ev'); E.evenements[id] = Object.assign({cal: x[1]}, corps); return rep(200, visio(id));
         }
+        if (m === 'PATCH' && x[2]) { if (!E.evenements[x[2]]) return rep(404, {}); Object.assign(E.evenements[x[2]], corps); return rep(200, visio(x[2])); }
+        if (m === 'GET' && x[2]) { if (!E.evenements[x[2]]) return rep(404, {}); return rep(200, visio(x[2])); }
         if (m === 'GET' && !x[2]) { if (!u.searchParams.get('timeMin') || !u.searchParams.get('timeMax')) return rep(400, {}); return rep(200, {items: Object.keys(E.evenements).filter((k) => E.evenements[k].cal === x[1]).map((k) => ({id: k, extendedProperties: E.evenements[k].extendedProperties}))}); }
         if (m === 'PUT' && x[2]) { if (!E.evenements[x[2]]) return rep(404, {}); E.evenements[x[2]] = Object.assign({cal: x[1]}, corps); return rep(200, {id: x[2]}); }
         if (m === 'DELETE' && x[2]) { if (!E.evenements[x[2]]) return rep(410, {}); delete E.evenements[x[2]]; return rep(204); }

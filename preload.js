@@ -63,7 +63,8 @@ contextBridge.exposeInMainWorld('carnetAgenda', {
   preparer: (o) => ipcRenderer.invoke('carnet:agendaPreparer', o),
   appliquer: (o) => ipcRenderer.invoke('carnet:agendaAppliquer', o),
   lister: (o) => ipcRenderer.invoke('carnet:agendaLister', o),
-  occupes: (o) => ipcRenderer.invoke('carnet:agendaOccupes', o)
+  occupes: (o) => ipcRenderer.invoke('carnet:agendaOccupes', o),
+  visio: (o) => ipcRenderer.invoke('carnet:agendaVisio', o)
 });
 
 /* Socle 3.0 : sauvegardes sur le disque, base commune, liens entre logiciels */

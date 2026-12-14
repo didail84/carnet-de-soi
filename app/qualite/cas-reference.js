@@ -2260,6 +2260,9 @@
     t.egal(r.saturation.moyenneParMois, Math.round((6 * 4 + 12) / 5 * 10) / 10, 'messages par personne et par mois');
     t.vrai(r.conseils.some(function (c) { return /^Les messages par SMS obtiennent 60 % de réponses ou de venues, contre 20 % par Mail/.test(c.texte); }), 'conseil : privilégier le SMS');
     t.vrai(r.conseils.some(function (c) { return /^2 personnes n’ont répondu à aucun/.test(c.texte); }) && r.conseils.some(function (c) { return /plus de 8 messages en un mois/.test(c.texte); }), 'conseils : changer de moyen, espacer');
+    /* 1.24 : bornes de la période comprises (premier et dernier envoi) */
+    t.egal(C.statsMessages(d, {du: '2026-11-02', au: '2026-11-17', auj: auj}).campagnes, 6, 'envois du premier et du dernier jour de la période comptés');
+    t.egal(C.statsMessages(d, {du: '2026-11-04', au: '2026-11-16', auj: auj}).campagnes, 3, 'envois hors période écartés');
     t.vrai(r.conseils.some(function (c) { return /Meilleur jour d’envoi : le lundi \(60 %/.test(c.texte); }), 'conseil : meilleur jour');
     var vide = C.statsMessages(C.vide(), {periode: 'tout', auj: auj});
     t.egal([vide.envois, vide.global.tauxReponse, vide.conseils.length].join(), '0,,0', 'sans envoi : rien de cassé');
@@ -2876,6 +2879,7 @@
     d.reglages = d.reglages || {}; C.reglages(d); if (window.CarnetV15 === undefined) { var r = C.reglages(d); } 
     var e = C.echeances(d, '2027-02-04').filter(function (x) { return x.type === 'demande'; });
     t.egal(e.length + ' ' + (e[0] && e[0].alerte) + ' ' + (e[0] && e[0].titre) + ' ' + C.familleEcheance('demande'), '1 true Mairie de Séderon lieux', 'relance dans les échéances');
+    t.egal(e[0].niveau + ' ' + C.echeances(d, '2027-02-05').filter(function (x) { return x.type === 'demande'; })[0].niveau + ' ' + C.echeances(d, '2027-02-03').filter(function (x) { return x.type === 'demande'; })[0].niveau, 'warn bad ok', 'relance : le jour même = à faire, le lendemain = en retard');
     C.majDemande(d, a.id, {statut: 'oui', reponse: '2027-01-25', proposition: {nom: 'Salle des fêtes', capacite: '20', prix: '15', unite: 'seance'}});
     t.egal(C.dateRelance(d, a) + '|' + C.relancesAFaire(d, '2027-03-01').length, '|0', 'réponse reçue : plus de relance');
     var b = C.bilanDemandes(d); t.egal(b.total + ' ' + b.tauxOui + ' ' + b.delaiMoyen + ' ' + b.communes, '1 100 21 1', 'bilan (21 jours de délai)');
@@ -3233,6 +3237,7 @@
     ['x.mp4', 'v-abc.mp4', 'v-abcdefg.exe', '../v-abcdefg.mp4', 'v-ABCDEFG.mp4'].forEach(function (f) { t.vrai(/incorrect/.test(e(function () { C.ajouterVideo(d, {fichier: f, titre: 'T'}); })), 'fichier refusé : ' + f); });
     t.vrai(/titre/.test(e(function () { C.ajouterVideo(d, {fichier: 'v-abcdefg.mp4', titre: '   '}); })), 'titre obligatoire');
     [-1, Infinity, 40000, 'abc'].forEach(function (x) { t.vrai(/Durée/.test(e(function () { C.ajouterVideo(d, {fichier: 'v-abcdefg.mp4', titre: 'T', duree: x}); })), 'durée refusée : ' + x); });
+    t.egal(C.ajouterVideo(base123(), {fichier: 'v-limite10h.mp4', titre: 'Dix heures', duree: 36000}).duree, 36000, 'durée de 10 h pile acceptée');
     var v = C.ajouterVideo(d, {fichier: 'v-abcdefg.mp4', titre: 'Le chat', duree: 65.44, taille: 1e6, poses: ['chat', 'inconnue', 'chat', 'enfant'], personnes: ['a1', 'a2', 'a1'], niveau: 'zz', source: 'webcam', mots: 'dos, souplesse'}, '2026-12-10');
     t.egal([v.duree, v.poses.join(), v.personnes.join(), v.niveau, v.source, v.cat, v.mots.length, v.cree].join(' | '), '65.4 | chat,enfant | a1,a2 | tous | webcam | yoga | 2 | 2026-12-10', 'vidéo nettoyée');
     t.vrai(/déjà/.test(e(function () { C.ajouterVideo(d, {fichier: 'v-abcdefg.mp4', titre: 'Bis'}); })), 'même fichier deux fois refusé');
@@ -3275,6 +3280,152 @@
     var dx = base123(); C.ajouterVideo(dx, {fichier: 'v-abcdefg.mp4', titre: 'Chat', duree: 75, taille: 2097152, poses: ['chat']}, '2026-12-01');
     var x = C.tableauExcel(dx, 'videos'); t.egal(x.feuilles[0].lignes[1].slice(0, 7).join(' | '), 'Chat | Hatha yoga : postures et séances | Tous niveaux | 1:15 | 2 Mo | 2026-12-01 | Importée', 'Excel de la vidéothèque');
   }, {groupe: 'C. Cohérence', etat: true});
+
+  /* ---------------- 1.24 : visios ---------------- */
+  function base124() {
+    return C.migrer({version: 16, adherents: [{id: 'a1', prenom: 'Anne', nom: 'Un', statut: 'actif'}, {id: 'a2', prenom: 'Bea', nom: 'Deux', statut: 'actif'}, {id: 'a3', prenom: 'Cle', nom: 'Trois', statut: 'actif'}],
+      cours: [{id: 'c1', nom: 'Hatha doux', jour: 1, debut: '18:30', duree: 75, actif: true}],
+      individuels: [{id: 'i1', adherentId: 'a1', date: '2026-12-20', heure: '10:00', duree: 60, lieu: 'visio'}],
+      stages: [{id: 's1', titre: 'Stage d’hiver', debut: '2027-01-09', fin: '2027-01-10', heureDebut: '09:30', heureFin: '12:30', inscrits: [{id: 'x', adherentId: 'a1'}, {id: 'y', adherentId: 'a2'}]}],
+      asso: {nom: 'Un chemin vers Soi', responsable: 'Sarah Paquet'}});
+  }
+  var MEET = 'https://meet.google.com/abc-defg-hij';
+  Q.cas('1.24 : liens de visio acceptés ou refusés', function (t) {
+    if (!C.lienVisioValide) return t.vrai(false, 'module 1.24 absent');
+    var f = function (u) { var r = C.lienVisioValide(u); return r.ok ? r.fournisseur : 'non'; };
+    t.egal([MEET, 'https://us02web.zoom.us/j/123456?pwd=abc', 'https://meet.jit.si/YogaSarah', 'https://teams.microsoft.com/l/meetup-join/x', 'https://teams.live.com/meet/123', 'https://whereby.com/sarah', 'https://visio.exemple.fr/salle'].map(f).join(),
+      'meet,zoom,jitsi,teams,teams,whereby,autre', 'services reconnus');
+    t.egal(['http://meet.google.com/abc-defg-hij', 'javascript:alert(1)', 'https://localhost/x', 'https://192.168.1.2/x', 'https://meet google.com', '', 'https://meet.google.com/', 'https://meet.google.com/a', 'https://' + new Array(500).join('a') + '.fr', 'https://sansPoint/x'].map(f).join(),
+      'non,non,non,non,non,non,non,non,non,non', 'liens refusés (non sécurisé, piégé, local, incomplet, trop long)');
+    t.egal(C.lienVisioValide('  ' + MEET + '  ').lien, MEET, 'espaces autour retirés');
+  }, {groupe: 'A. Valeurs de référence'});
+  Q.cas('1.24 : visio d’un accompagnement, d’un cours, d’un stage (heures à la main)', function (t) {
+    if (!C.infoVisio) return t.vrai(false, 'module 1.24 absent');
+    var d = base124(), i = C.infoVisio(d, 'ind:i1');
+    /* 10:00 = 600 min, + 60 min = 660 */
+    t.egal([i.type, i.date, i.debut, i.fin, i.duree, i.personnes.join(), i.groupe].join(' '), 'individuel 2026-12-20 600 660 60 a1 false', 'accompagnement');
+    var s2 = C.infoVisio(d, 'stage:s1', '2027-01-10'), s1 = C.infoVisio(d, 'stage:s1', '2027-02-01');
+    /* 9 h 30 = 570, 12 h 30 = 750 → 180 min */
+    t.egal([s2.date, s2.debut, s2.fin, s2.duree, s2.agendaCle, s2.personnes.join(), s1.date].join(' '), '2027-01-10 570 750 180 stage:s1:2027-01-09 a1,a2 2027-01-09', 'stage, 2e jour (jour hors stage → 1er jour)');
+    /* 21/12/2026 est un lundi : 18 h 30 = 1110, + 75 = 1185 */
+    var c = C.infoVisio(d, 'cours:c1:2026-12-21');
+    t.egal([c.type, c.date, c.debut, c.fin, c.duree].join(' '), 'cours 2026-12-21 1110 1185 75', 'séance de cours');
+    t.egal(C.cleVisio('cours', 'c1', '2026-12-21') + ' ' + C.cleVisio('individuel', 'i1') + ' ' + C.cleVisio('stage', 's1') + ' ' + C.cleVisio('x', 'y'), 'cours:c1:2026-12-21 ind:i1 stage:s1 ', 'repères');
+    t.egal(['ind:zz', 'stage:s1:2027-01-09', 'cours:c1', 'xx:1', 'cours:c1:2026-12-22', '', null].map(function (k) { return C.infoVisio(d, k) === null; }).join(), 'true,true,true,true,true,true,true', 'repères impossibles');
+    t.egal([75, 180, 45, 60, 0].map(C.formatDureeMin).join(' | '), '1 h 15 | 3 h | 45 min | 1 h | 0 min', 'durées lisibles');
+    var p = C.partiesVisio(180); t.egal(p.join() + ' = ' + p.reduce(function (a, b) { return a + b; }, 0), '55,55,55,15 = 180', 'parties de 55 min (double contrôle : somme = durée)');
+    t.egal(C.partiesVisio(60).join() + ' ' + C.partiesVisio(-5).join(), '60 0', 'une seule partie jusqu’à 60 min');
+  }, {groupe: 'A. Valeurs de référence'});
+  Q.cas('1.24 : limite des 60 minutes de Google Meet gratuit', function (t) {
+    if (!C.alerteDureeVisio) return t.vrai(false, 'module 1.24 absent');
+    var d = base124();
+    C.definirVisio(d, 'ind:i1', {lien: MEET}); C.definirVisio(d, 'stage:s1', {lien: MEET}); C.definirVisio(d, 'cours:c1:2026-12-21', {lien: MEET});
+    t.egal(C.alerteDureeVisio(d, 'ind:i1'), '', 'accompagnement à deux : pas de limite');
+    t.vrai(/3 h/.test(C.alerteDureeVisio(d, 'stage:s1')), 'stage de 3 h à 3 personnes (2 inscrits + Sarah) : alerte');
+    t.vrai(/1 h 15/.test(C.alerteDureeVisio(d, 'cours:c1:2026-12-21')), 'cours de 1 h 15 sans liste : compté comme un groupe');
+    d.stages[0].inscrits.pop(); t.egal(C.alerteDureeVisio(d, 'stage:s1'), '', 'un seul inscrit + Sarah = 2 : pas de limite');
+    C.definirVisio(d, 'cours:c1:2026-12-21', {lien: 'https://meet.jit.si/YogaSarah'}); t.egal(C.alerteDureeVisio(d, 'cours:c1:2026-12-21'), '', 'Jitsi : pas de limite');
+    d.cours[0].duree = 60; C.definirVisio(d, 'cours:c1:2026-12-21', {lien: MEET}); t.egal(C.alerteDureeVisio(d, 'cours:c1:2026-12-21'), '', 'cours de 60 min pile : pas d’alerte');
+    t.egal(C.alerteDureeVisio(d, 'cours:c1:2026-12-28'), '', 'sans visio : rien');
+  }, {groupe: 'A. Valeurs de référence'});
+  Q.cas('1.24 : rappels et « Rejoindre » (heures à la main)', function (t) {
+    if (!C.rappelsVisio) return t.vrai(false, 'module 1.24 absent');
+    var d = base124(); C.definirVisio(d, 'ind:i1', {lien: MEET});
+    var r = function (h, m) { return C.rappelsVisio(d, h, m).map(function (x) { return x.mode; }).join() || '-'; };
+    /* Accompagnement le 20/12 à 10 h : la veille dès le 19 à 9 h jusqu'à minuit ; une heure avant : de 9 h à 10 h */
+    t.egal(['2026-12-19T08:59', '2026-12-19T09:00', '2026-12-19T23:59', '2026-12-20T00:00'].map(function (h) { return r(h, 'veille'); }).join(' '), '- veille veille -', 'la veille');
+    t.egal(['2026-12-20T08:59', '2026-12-20T09:00', '2026-12-20T09:59', '2026-12-20T10:00'].map(function (h) { return r(h, 'heure'); }).join(' '), '- heure heure -', 'une heure avant');
+    t.egal(r('2026-12-19T20:00', 'les2') + ' ' + r('2026-12-20T09:30', 'les2') + ' ' + r('2026-12-20T09:30', 'aucun'), 'veille heure -', 'les deux / aucun');
+    C.noterEnvoiVisio(d, 'ind:i1', ['a1'], 'whatsapp', '2026-12-19', 'veille');
+    t.egal(r('2026-12-19T20:00', 'veille') + ' ' + d.visios['ind:i1'].rappels.veille, '- 2026-12-19', 'rappel envoyé : il ne revient plus');
+    var e = base124(); C.definirVisio(e, 'ind:i1', {lien: MEET}); C.noterEnvoiVisio(e, 'ind:i1', ['a1'], 'mail', '2026-12-19');
+    t.egal(C.rappelsVisio(e, '2026-12-19T20:00', 'les2').length + ' ' + C.rappelsVisio(e, '2026-12-20T09:15', 'les2').map(function (x) { return x.mode; }).join(), '0 heure', 'invitation envoyée la veille : pas de rappel « veille », mais celui d’une heure avant');
+    var j = function (h, av) { var l = C.visiosDuJour(d, h, av); return l.length ? l[0].rejoindre + ':' + l[0].dans : 'aucune'; };
+    t.egal([j('2026-12-20T09:49', 10), j('2026-12-20T09:50', 10), j('2026-12-20T11:00', 10), j('2026-12-20T11:01', 10), j('2026-12-21T10:00', 10), j('2026-12-20T09:59', 0)].join(' '), 'false:11 true:10 true:0 aucune aucune false:1', 'bouton « Rejoindre » de 9 h 50 à 11 h');
+    C.definirVisio(d, 'stage:s1', {lien: MEET});
+    var l = C.visiosDuJour(d, '2027-01-10T09:25', 10); t.egal(l.length + ' ' + l[0].info.date + ' ' + l[0].rejoindre, '1 2027-01-10 true', 'stage : même lien le 2e jour');
+    var ok = false; try { C.rappelsVisio(d, 'demain'); } catch (x) { ok = true; } t.vrai(ok, 'heure impossible refusée');
+  }, {groupe: 'A. Valeurs de référence'});
+  Q.cas('1.24 : messages, envois, changements de lien', function (t) {
+    if (!C.messageVisio) return t.vrai(false, 'module 1.24 absent');
+    var d = base124(), e = function (fn) { try { fn(); return ''; } catch (x) { return x.message; } };
+    t.vrai(/introuvable/.test(e(function () { C.definirVisio(d, 'ind:zz', {lien: MEET}); })), 'accompagnement inconnu refusé');
+    t.vrai(/https/.test(e(function () { C.definirVisio(d, 'ind:i1', {lien: 'http://x.fr'}); })), 'lien non sécurisé refusé');
+    C.definirVisio(d, 'ind:i1', {lien: MEET}, '2026-12-14');
+    var m = C.messageVisio(d, 'ind:i1');
+    t.vrai(/le 20\/12\/2026 à 10 h 00/.test(m.texte) && m.texte.indexOf(MEET) > 0 && /Demander à participer/.test(m.texte) && /\{prénom\}/.test(m.texte) && /Sarah$/.test(m.texte), 'invitation complète');
+    t.vrai(/demain, le 20\/12\/2026/.test(C.messageVisio(d, 'ind:i1', 'veille').texte) && /^Rappel : /.test(C.messageVisio(d, 'ind:i1', 'veille').sujet), 'rappel la veille');
+    var h = C.messageVisio(d, 'ind:i1', 'heure').texte; t.vrai(/dans une heure \(10 h 00\)/.test(h) && !/Pour bien pratiquer/.test(h), 'rappel une heure avant, court');
+    C.definirVisio(d, 'stage:s1', {lien: 'https://meet.jit.si/YogaSarah'});
+    var st = C.messageVisio(d, 'stage:s1').texte; t.vrai(/jusqu’au 10\/01\/2027, même lien chaque jour/.test(st) && !/Demander à participer/.test(st), 'stage sur deux jours (Jitsi)');
+    t.vrai(/personne concernée/.test(e(function () { C.noterEnvoiVisio(d, 'ind:i1', ['a1', 'a2'], 'mail', '2026-12-14'); })), 'accompagnement : envoi à une autre personne refusé');
+    t.vrai(/destinataire/.test(e(function () { C.noterEnvoiVisio(d, 'ind:i1', ['zz'], 'mail', '2026-12-14'); })), 'aucun destinataire');
+    C.noterEnvoiVisio(d, 'stage:s1', ['a1', 'a2', 'a1', 'zz'], 'pigeon', '2026-12-14');
+    t.egal(JSON.stringify(d.visios['stage:s1'].envois), '[{"date":"2026-12-14","ids":["a1","a2"],"moyen":"mail","mode":"invitation"}]', 'envoi noté');
+    C.noterEnvoiVisio(d, 'stage:s1', ['a2'], 'sms', '2027-01-08', 'veille');
+    C.definirVisio(d, 'stage:s1', {lien: 'https://meet.jit.si/YogaSarah'});
+    t.egal(d.visios['stage:s1'].envois.length + ' ' + d.visios['stage:s1'].rappels.veille, '2 2027-01-08', 'même lien : historique et rappels gardés');
+    C.definirVisio(d, 'stage:s1', {lien: MEET});
+    t.egal(d.visios['stage:s1'].envois.length + ' ' + JSON.stringify(d.visios['stage:s1'].rappels) + ' ' + d.visios['stage:s1'].fournisseur, '2 {} meet', 'nouveau lien : rappels à refaire');
+    t.egal(C.retirerDesVisios(d, 'a2') + ' ' + d.visios['stage:s1'].envois.length, '2 1', 'adhérent supprimé : retiré des envois');
+    t.egal(C.retirerVisio(d, 'stage:s1') + ' ' + C.retirerVisio(d, 'stage:s1') + ' ' + (C.visio(d, 'stage:s1') === null), 'true false true', 'visio retirée');
+    t.vrai(/introuvable/.test(e(function () { C.messageVisio(d, 'stage:s1'); })), 'message sans visio');
+  }, {groupe: 'C. Cohérence'});
+  Q.cas('1.24 : le lien dans l’agenda, anciennes données', function (t) {
+    if (!C.retirerDesVisios) return t.vrai(false, 'module 1.24 absent');
+    var d = base124(), R = {elements: ['cours'], noms: false};
+    var avant = Object.keys(C.evenementsAgenda(d, '2026-12-14', '2027-01-31', R)).sort().join();
+    C.definirVisio(d, 'ind:i1', {lien: MEET}); C.definirVisio(d, 'stage:s1', {lien: 'https://meet.jit.si/YogaSarah'});
+    var o = C.evenementsAgenda(d, '2026-12-14', '2027-01-31', R);
+    t.vrai(o['ind:i1'] && /Visio \(Google Meet\) : https:\/\/meet\.google\.com\/abc-defg-hij/.test(o['ind:i1'].description) && o['ind:i1'].lieu === 'En visio', 'accompagnement non synchronisé d’habitude : ajouté avec son lien');
+    t.vrai(o['stage:s1:2027-01-09'] && o['stage:s1:2027-01-10'] && /Jitsi/.test(o['stage:s1:2027-01-10'].description), 'stage : le lien sur chaque jour');
+    t.egal(Object.keys(o).filter(function (k) { return !/^(ind:i1|stage:s1:)/.test(k); }).sort().join(), avant, 'les autres rendez-vous ne changent pas');
+    t.vrai(/meet\.google\.com/.test(C.versGoogle('ind:i1', o['ind:i1']).description), 'format Google : lien dans la description');
+    C.retirerVisio(d, 'ind:i1'); t.vrai(!C.evenementsAgenda(d, '2026-12-14', '2027-01-31', R)['ind:i1'], 'visio retirée : l’accompagnement ressort de l’agenda');
+    var m = C.migrer({version: 16, visios: {'ind:a': {lien: MEET, envois: [{date: '2026-01-01', ids: ['x']}, {date: 'hier', ids: []}]}, 'ind:b': {lien: 'http://x'}, 'zz:c': {lien: MEET}, 'cours:d:2026-01-05': null}});
+    t.egal(Object.keys(m.visios).join() + ' ' + m.visios['ind:a'].envois.length + ' ' + m.visios['ind:a'].fournisseur + ' ' + typeof m.visios['ind:a'].rappels, 'ind:a 1 meet object', 'visios abîmées retirées');
+    t.egal(JSON.stringify(C.migrer({version: 16}).visios) + JSON.stringify(C.migrer({version: 16, visios: []}).visios), '{}{}', 'anciennes données : aucune visio');
+  }, {groupe: 'C. Cohérence', etat: true});
+
+  Q.cas('1.24 bornes complémentaires (égalités et limites d’anciennes fonctions)', function (t) {
+    /* Conseil sur le meilleur moyen quand le mail marche mieux que le SMS (ordre des moyens indifférent) */
+    var dm = C.vide(); ['A', 'B', 'K', 'F', 'G'].forEach(function (id) { dm.adherents.push({id: id, prenom: id, nom: 'N' + id, statut: 'actif'}); });
+    var cm = [];
+    [['mail', new Date(2026, 10, 2, 19, 0)], ['mail', new Date(2026, 10, 9, 19, 0)], ['mail', new Date(2026, 10, 16, 19, 0)], ['sms', new Date(2026, 10, 3, 9, 0)], ['sms', new Date(2026, 10, 10, 9, 0)], ['sms', new Date(2026, 10, 17, 9, 0)]].forEach(function (x) { cm.push(C.nouvelleCampagne(dm, {moyen: x[0], ids: ['A', 'B', 'K', 'F', 'G'], modele: 'rappel'}, x[1].toISOString())); });
+    cm.slice(0, 3).forEach(function (c) { ['A', 'B', 'K'].forEach(function (id) { C.repondreCampagne(dm, c.id, id, 'favorable', new Date(Date.parse(c.date) + 3600000).toISOString()); }); });
+    cm.slice(3).forEach(function (c) { C.repondreCampagne(dm, c.id, 'A', 'neutre', new Date(Date.parse(c.date) + 3600000).toISOString()); });
+    var rm = C.statsMessages(dm, {du: '2026-11-01', au: '2026-11-30', auj: '2026-12-11'});
+    t.vrai(rm.conseils.some(function (c) { return /^Les messages par Mail obtiennent 60 % de réponses ou de venues, contre 20 % par SMS/.test(c.texte); }), 'conseil : le mail en premier quand il marche mieux');
+    t.egal(C.prochaineFin({fin: '2026-11-14', rythme: 'mois', tacite: true}, '2026-12-14') + ' ' + C.prochaineFin({fin: '2026-11-13', rythme: 'mois', tacite: true}, '2026-12-14'), '2026-12-14 2027-01-13', 'reconduction : l’échéance du jour même reste aujourd’hui');
+    if (!C.infoVisio) return t.vrai(false, 'module 1.24 absent');
+    var d = C.migrer(C.exemple('2026-12-14')), st = d.stages[0], r = C.prixStage(d, st);
+    st.prix = r.repasParPersonne; t.vrai(C.budgetStage(d, st).seuil === null, 'prix = repas : marge nulle, pas de seuil (pas de division par zéro)');
+    var tl = C.tachesStage(st, '2027-01-01'), ordre = st.orga.taches.map(function (x, i) { return {t: x, i: i}; }).sort(function (a, b) { return (+b.t.avant || 0) - (+a.t.avant || 0) || a.i - b.i; }).map(function (x) { return x.t.id; });
+    t.egal(tl.map(function (x) { return x.id; }).join(), ordre.join(), 'tâches à la même échéance : ordre d’origine gardé (double calcul)');
+    var pg = C.ajouterOrga(d, st.id, 'programme', {jour: 1, debut: '09:00', fin: '10:00', titre: 'x'}), ok = false;
+    try { C.majOrga(d, st.id, 'programme', pg.id, 'fin', '09:00'); } catch (e) { ok = /après le début/.test(e.message); }
+    t.vrai(ok, 'programme : fin = début refusée');
+    var L = [{cle: 'a', debut: 600, fin: 660}, {cle: 'b', debut: 630, fin: 720}, {cle: 'c', debut: 660, fin: 690}]; C.disposerJour(L);
+    t.egal(L.map(function (e) { return e.cle + e.col + '/' + e.nbCol; }).join(), 'a0/2,b1/2,c0/2', 'calendrier : un rendez-vous qui commence quand l’autre finit reprend sa colonne');
+    var d2 = C.migrer({version: 16, stages: [{id: 'z', titre: 'Long', debut: '2027-01-01', fin: '2027-03-02'}]});
+    t.egal(C.evenements(d2, '2027-01-01', '2027-01-02').length, 2, 'stage de 61 jours (écart de 60) encore affiché');
+    t.egal(C.chercherGuides('photo adhérent')[0].id, 'photo-identite', 'Comment faire ? : la meilleure réponse en premier');
+    t.egal(C.chercherGuides('visio cours')[0].id, 'visio', 'Comment faire ? : la visio');
+    t.egal(C.chercherGuides('inscrire nouvelle personne').map(function (g) { return g.id; }).join() + ' / ' + C.chercherGuides('encaisser paiement chèque').map(function (g) { return g.id; }).join(), 'inscrire,inscrire-stage,gsheet-whatsapp,gsheet,essai,stage / encaisser,recu,cheques', 'Comment faire ? : ordre complet (égalités dans l’ordre de la liste)');
+    /* Statistiques : bornes de période comprises, moyenne de présence */
+    var ds = C.exemple('2026-12-11'), du = ds.individuels[0].date, au = ds.individuels[1].date;
+    ds.sondages = [{id: 'so', cree: du, envoyes: ['a-01'], reponses: {'a-01': {}}}];
+    ds.seances.forEach(function (x) { if (x.date >= du && x.date <= au) { x.presents = ['a-01', 'a-02']; x.annulee = false; } });
+    var rs = C.analyseStrategie(ds, {du: du, au: au, auj: au});
+    t.egal(rs.argent.accompagnements.nombre + ' ' + rs.communication.sondages, '2 1', 'accompagnements du premier et du dernier jour, sondage du premier jour');
+    t.vrai(rs.frequentation.parCours.length && rs.frequentation.parCours.every(function (x) { return x.moyenne === Math.round(x.presences / x.seances * 10) / 10 && x.moyenne <= 2; }), 'présence moyenne par cours = présences ÷ séances (double calcul)');
+    var a1 = C.analyserFeuille([['Séance choisie', 'Nom et prénom'], ['Lundi 14/12 18h30', 'Claire Fictive']], C.REGLAGES_DEFAUT.gsheet, '2026-12-10');
+    t.egal(a1.inscriptions.map(function (i) { return i.nomComplet + ' ' + i.date; }).join(), 'Claire Fictive 2026-12-14', 'feuille : séance en 1re colonne sert de date');
+    var a2 = C.analyserFeuille([['Nom', 'Date'], ['Claire Fictive', '14/12']], C.REGLAGES_DEFAUT.gsheet, '2026-12-10');
+    t.egal(a2.inscriptions.map(function (i) { return i.nomComplet + '|' + i.nom; }).join(), 'Claire Fictive|', 'feuille : nom seul en 1re colonne = nom complet');
+    var T = {suivis: []}, su = C.nouveauSuivi ? C.nouveauSuivi(T, {adherentId: 'a1', motif: 'dos'}) : null;
+    if (su) { var s1 = C.ajouterSeanceTherapie(T, su.id, {date: '2026-10-01'}), s2 = C.ajouterSeanceTherapie(T, su.id, {date: '2026-10-01'}); var l = (T.suivis.filter(function (x) { return x.id === su.id; })[0] || su).seances; t.egal(l.map(function (x) { return x.id; }).join(), [s1.id, s2.id].join(), 'deux séances le même jour : dans l’ordre de saisie'); }
+  }, {groupe: 'C. Cohérence'});
 
   /* ================================================================
      D. CAS RÉELS

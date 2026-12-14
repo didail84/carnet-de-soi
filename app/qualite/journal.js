@@ -1,5 +1,12 @@
 /* Un chemin vers Soi — historique des versions (affiché dans 🛡 › Versions). Le plus récent en premier. */
 window.QUALITE_JOURNAL = [
+  {version: '1.24.0', date: '2026-12-14', lignes: [
+    'Visios : dans un accompagnement, une séance de cours ou un stage, partie « Visio ». Avec Google Agenda relié, « Créer le lien Google Meet » crée le lien et l’ajoute au rendez-vous de l’agenda. Sinon, on colle un lien Zoom, Jitsi, Teams ou autre.',
+    'Rien à installer : les participants ouvrent le lien dans leur navigateur ou l’appli du téléphone.',
+    '« Envoyer le lien » prépare le message WhatsApp, SMS ou mail dans Contacter. Le lien d’un accompagnement ne part qu’à la personne concernée.',
+    'Accueil : « Rejoindre la visio » apparaît 10 minutes avant (réglable), et les rappels à envoyer la veille et/ou une heure avant (Réglages › Rappels).',
+    'Alerte quand une visio Google Meet gratuite de 3 personnes ou plus dépasse 60 minutes. Bouton « Tester caméra et micro ».'
+  ]},
   {version: '1.23.0', date: '2026-12-14', lignes: [
     'Photo d’identité des adhérents (fichier ou webcam du PC, recadrage carré), avec l’accord de la personne : elle remplace les initiales dans la fiche, la liste, le pointage et les inscrits des stages. Effacée avec la fiche.',
     'Photothèque dans la fiche de chaque adhérent : photos rangées par date avec une légende (posture, progrès, stage, document), comparaison de deux photos côte à côte, envoi à la personne elle-même par mail.',

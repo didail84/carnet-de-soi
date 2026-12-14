@@ -27,6 +27,7 @@
     "app/metier120.js",
     "app/metier121.js",
     "app/metier123.js",
+    "app/metier124.js",
     "app/qualite/journal.js",
     "app/qualite/qualite.js",
     "app/qualite/cas-reels.js",
@@ -59,7 +60,8 @@
       "app/metier119.js",
       "app/metier120.js",
       "app/metier121.js",
-      "app/metier123.js"
+      "app/metier123.js",
+      "app/metier124.js"
     ],
     "commande": "node tests/banc-noeud.js",
     "mutants": 240,
@@ -133,6 +135,10 @@
       "app/metier123.js": {
         "debut": "/* ================== 1. Photo d",
         "fin": "/* ================== Bloc « Vidéo »"
+      },
+      "app/metier124.js": {
+        "debut": "/* ================== Liens acceptés",
+        "fin": "/* ================== Guides, migration"
       }
     }
   },

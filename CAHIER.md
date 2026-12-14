@@ -59,6 +59,26 @@ Un seul calendrier. 1 calendrier jour / semaine / mois (cours, stages, accompagn
 
 Didier a choisi les trois usages : Sarah le contacte (« Besoin d’aide ? » par WhatsApp), Sarah écrit à ses adhérents (bouton sur chaque fiche, et WhatsApp dans tous les messages prêts : déplacement, annulation, place libérée, rappels, communication, disponibilités), et « Contacter le créateur » dans le socle commun (socle 3.2.0) pour toute la gamme.
 
+## Version 1.24.0 (14 décembre 2026 : « faire des visios à partir du logiciel, sans logiciel tiers »)
+
+Liste validée (« Je valide tout ») :
+1. Visio d'un accompagnement : « Créer la visio » crée le lien Meet et l'ajoute au rendez-vous de l'agenda Google.
+2. Cours ou atelier en ligne : visio sur une séance de cours ou un stage (même lien pour tous les jours du stage).
+3. Envoi du lien par WhatsApp, SMS ou mail (Contacter), rappel la veille ou une heure avant (réglable).
+4. « Rejoindre la visio » sur l'accueil 10 minutes avant.
+5. Alerte 60 minutes (Google Meet gratuit, 3 personnes ou plus) avec conseil de reconnexion.
+6. Lien libre (Zoom, Jitsi, Teams, Whereby…).
+7. Tester caméra et micro.
+8. Confidentialité : aucun enregistrement ; le lien d'un accompagnement ne part qu'à la personne concernée.
+9. Page Claude : lien visible, rien ne se crée.
+
+Choix techniques :
+- `agenda-main.js` : `visio({cle, id?, corps})` ajoute une conférence Meet (`conferenceData.createRequest`, `conferenceDataVersion=1`) au rendez-vous du calendrier dédié (PATCH s'il existe, sinon POST avec son repère `carnetCle`), attend le lien si Google répond « pending ». Outlook : pas de création automatique (lien à coller).
+- La synchronisation garde le rendez-vous (lien enregistré dans `agendaSync.liens`) ; les PUT suivants ne touchent pas à la conférence (pas de `conferenceDataVersion`), et le lien est aussi écrit dans la description.
+- Un rendez-vous avec visio est envoyé à l'agenda même si son type n'est pas synchronisé d'habitude.
+- `app/metier124.js` (Node) : liens acceptés, infos d'une visio, alerte 60 min, messages, envois, rappels, « rejoindre », agenda, migration. `d.visios[cle]` avec `cle` = `ind:<id>`, `cours:<coursId>:<date d'origine>`, `stage:<id>`.
+- `app/v124.js` : partie « Visio » des fiches, bandeau de l'accueil (rafraîchi toutes les 30 s), test caméra/micro.
+
 ## Version 1.23.0 (14 décembre 2026 : « vidéothèque et photothèque dans les profils, photo d'identité, vidéos pour expliquer les exercices et les diffuser »)
 
 Liste validée (« Je valide tout ») :
@@ -261,6 +281,7 @@ Recentrage d’après la page « Sarah Paquet, professeur de Hatha Yoga » du si
 
 ## Historique
 
+- **1.24.0** (2026-12-14) — visios : lien Google Meet automatique ou lien libre, envoi, rappels, « Rejoindre » sur l'accueil.
 - **1.23.0** (2026-12-14) — photo d'identité, photothèque, vidéothèque (import, webcam, vidéo de fiche, retouche, diffusion avec droit à l'image).
 - **1.22.0** (2026-12-14) — nouveau nom : « Un chemin vers Soi » (données, sauvegardes et mises à jour gardées).
 - **1.21.0** (2026-12-14) — créateur de fiches d’exercice en blocs, récupération de pages et PDF sur Internet, images libres, favorites, recherche plein texte.
