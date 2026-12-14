@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — cœur métier (sans interface)
+ * Un chemin vers Soi — cœur métier (sans interface)
  * ------------------------------------------------------------------
  * Toutes les règles de gestion de l'association : saisons, adhésions,
  * cartes de séances, présences, accompagnements, stages, comptabilité,

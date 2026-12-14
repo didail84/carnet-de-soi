@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — interface
+ * Un chemin vers Soi — interface
  * ------------------------------------------------------------------
  * Une seule base de code pour l'application Windows/Mac et la page Claude
  * (mode réduit). Données dans localStorage, clé « carnetdesoi.donnees »,
@@ -162,7 +162,7 @@
     document.getElementById('titre').textContent = v[0];
     document.getElementById('sous-titre').textContent = ['tableau', 'adherents', 'paiements', 'association', 'stats'].indexOf(etat.vue) >= 0 ? 'Saison ' + etat.saison.replace('-', '–') : '';
     document.querySelectorAll('#nav button, .side .bas button').forEach(function (b) { b.classList.toggle('actif', b.dataset.vue === etat.vue); });
-    document.getElementById('nom-asso').textContent = D.asso.nom || 'Association';
+    document.getElementById('nom-asso').textContent = D.asso.nom && D.asso.nom !== 'Un chemin vers Soi' ? D.asso.nom : (D.asso.sousTitre || 'Hatha yoga');
     document.getElementById('bandeau-exemple').hidden = !D.exemple;
     var z = document.getElementById('vue');
     var focus = document.activeElement && z.contains(document.activeElement) && document.activeElement.id ? {id: document.activeElement.id, pos: document.activeElement.selectionStart} : null;
@@ -184,7 +184,7 @@
   /* ================== 1. Tableau de bord ================== */
   function vueTableau() {
     if (!D.adherents.length && !D.cours.length) {
-      return '<div class="carte"><div class="vide"><div class="gros">🪷</div><h2>Bienvenue dans le Carnet de Soi</h2>' +
+      return '<div class="carte"><div class="vide"><div class="gros">🪷</div><h2>Bienvenue dans Un chemin vers Soi</h2>' +
         '<p>Pour commencer : renseignez les lieux et les cours de la semaine, puis ajoutez les adhérents. Vous pouvez aussi charger un exemple fictif pour découvrir le logiciel.</p>' +
         '<div class="btns" style="justify-content:center"><button class="btn prim" data-act="aller" data-v="planning" data-s="lieux">1. Ajouter les lieux et les cours</button><button class="btn" data-act="nouvel-adherent">2. Ajouter un adhérent</button><button class="btn" data-act="charger-exemple">Charger l’exemple fictif</button></div></div></div>';
     }
@@ -662,7 +662,7 @@
     return (window.CarnetV16 ? CarnetV16.carteAide() : '') + '<div class="grille g2"><div class="carte"><h3>Bien démarrer</h3><ol><li><b>Réglages</b> : vérifiez les coordonnées et les tarifs.</li><li><b>Planning › Lieux</b> puis <b>Cours de la semaine</b> : jour, heure, nombre de places.</li><li><b>Adhérents</b> : ajoutez chaque personne, enregistrez l’adhésion et la carte.</li><li>À chaque cours : <b>Planning</b>, cliquez sur la séance et cochez les présents. Les cartes se décomptent seules.</li><li>Une fois par mois : <b>Cartes et paiements › Chèques à déposer</b> pour le bordereau de banque.</li></ol><div class="btns"><button class="btn" data-act="visite">Visite guidée</button><button class="btn" data-act="socle-aide">Toute l’aide (F1)</button></div></div>' +
       '<div class="carte"><h3>Raccourcis clavier</h3><ul class="liste-simple"><li><span>Rechercher partout</span><kbd>Ctrl K</kbd></li><li><span>Nouvel adhérent</span><kbd>Ctrl N</kbd></li><li><span>Sauvegarder maintenant</span><kbd>Ctrl S</kbd></li><li><span>Annuler / rétablir</span><kbd>Ctrl Z / Ctrl Maj Z</kbd></li><li><span>Assistant IA</span><kbd>Ctrl I</kbd></li><li><span>Mode sombre</span><kbd>Ctrl Maj D</kbd></li><li><span>Verrouiller</span><kbd>Ctrl Maj L</kbd></li><li><span>Contrôle qualité</span><kbd>Ctrl Maj Q</kbd></li><li><span>Fermer le panneau</span><kbd>Échap</kbd></li></ul></div>' +
       '<div class="carte"><h3>Un problème ?</h3><p>Le bouton 🛡 en bas à gauche ouvre le contrôle qualité : « Signaler une erreur » prépare un rapport à envoyer à Didier.</p><button class="btn" data-act="qualite">Ouvrir le contrôle qualité</button></div>' +
-      '<div class="carte"><h3>À propos</h3><p>Le Carnet de Soi ' + esc(window.CDS_VERSION) + ' — logiciel de gestion de l’association « ' + esc(D.asso.nom) + ' ». Fabriqué par Didier Beltran. Fonctionne sans Internet ; données gardées sur cet ordinateur.</p></div></div>';
+      '<div class="carte"><h3>À propos</h3><p>Un chemin vers Soi ' + esc(window.CDS_VERSION) + ' — logiciel de gestion de l’association « ' + esc(D.asso.nom) + ' ». Fabriqué par Didier Beltran. Fonctionne sans Internet ; données gardées sur cet ordinateur.</p></div></div>';
   }
 
   /* ================== Exports et PDF ================== */
@@ -694,15 +694,15 @@
   /* La sauvegarde exportée n'emporte jamais les notes privées en clair : elles restent chiffrées */
   function exporterJSON() {
     if (CADRE) {
-      var t = JSON.stringify({logiciel: 'Le Carnet de Soi', version: window.CDS_VERSION, exporte: new Date().toISOString(), donnees: D});
+      var t = JSON.stringify({logiciel: 'Un chemin vers Soi', version: window.CDS_VERSION, exporte: new Date().toISOString(), donnees: D});
       ouvrirDetail('Faire une copie de sécurité', '<p>Dans la page Claude, le fichier ne peut pas être téléchargé. Copiez ce texte et collez-le dans un fichier « sauvegarde.json » (Bloc-notes), puis importez-le dans l’application.</p><textarea id="txt-export" style="width:100%;min-height:220px;font:12px monospace" readonly></textarea><div class="btns"><button class="btn prim" id="b-copier-export">Copier</button></div>', function (z) { z.querySelector('#txt-export').value = t; z.querySelector('#b-copier-export').onclick = function () { copier(t, 'Sauvegarde copiée'); }; });
       return;
     }
-    S.exports.exporterJSON('carnet-de-soi-' + auj(), {logiciel: 'Le Carnet de Soi', version: window.CDS_VERSION, exporte: new Date().toISOString(), donnees: D}); }
+    S.exports.exporterJSON('un-chemin-vers-soi-' + auj(), {logiciel: 'Un chemin vers Soi', version: window.CDS_VERSION, exporte: new Date().toISOString(), donnees: D}); }
   function importerJSON(texte) {
     var o = JSON.parse(texte);
     var d = o && o.donnees ? o.donnees : o;
-    if (!d || !Array.isArray(d.adherents)) throw new Error('Ce fichier n’est pas une sauvegarde du Carnet de Soi');
+    if (!d || !Array.isArray(d.adherents)) throw new Error('Ce fichier n’est pas une sauvegarde du logiciel Un chemin vers Soi');
     var avant = S && S.sauvegarde ? S.sauvegarde.sauvegarder('avant import') : Promise.resolve();
     return Promise.resolve(avant).then(function () { D = CDS.migrer(d); enregistrer(); rendre(); toast('Sauvegarde importée : ' + D.adherents.length + ' adhérent(s)', 'ok'); });
   }

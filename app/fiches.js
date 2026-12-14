@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — fiches de la bibliothèque (textes originaux)
+ * Un chemin vers Soi — fiches de la bibliothèque (textes originaux)
  * ------------------------------------------------------------------
  * Rédigées pour l'association en décembre 2026, à relire et adapter par l'enseignante
  * avant de les distribuer. Pratiques douces et générales : jamais un avis médical.

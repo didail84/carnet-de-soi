@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — générateur de séances (sans interface, testé sous Node)
+ * Un chemin vers Soi — générateur de séances (sans interface, testé sous Node)
  * ------------------------------------------------------------------
  * Une séance suit toujours le même fil : arrivée et souffle → échauffement → postures debout → équilibre
  * → postures au sol → étirements et torsions → relaxation. Le générateur remplit chaque temps selon la durée,

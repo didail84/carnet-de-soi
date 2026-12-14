@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — 1.15.0 : suivi des envois et de leurs effets (sans interface, testé sous Node)
+ * Un chemin vers Soi — 1.15.0 : suivi des envois et de leurs effets (sans interface, testé sous Node)
  *  1. chaque envoi devient une campagne (date, moyen, modèle, objet, destinataires) ;
  *  2. réponses pointées : favorable, défavorable, neutre (ou collées, ou repérées dans Gmail) ;
  *  3. effets mesurés tout seuls dans les N jours : venue au cours, réservation, inscription au stage, paiement, refus ;

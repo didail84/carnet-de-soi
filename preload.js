@@ -3,14 +3,14 @@
    Avec sandbox: true, preload.js ne peut pas charger d'autre fichier : le bloc du socle est copié ici. */
 const {contextBridge, ipcRenderer} = require('electron');
 
-/* Le Carnet de Soi 1.2 : publication (requêtes limitées au site WordPress et à Meta) et comptes chiffrés */
+/* Un chemin vers Soi 1.2 : publication (requêtes limitées au site WordPress et à Meta) et comptes chiffrés */
 contextBridge.exposeInMainWorld('carnetWeb', {requete: (q) => ipcRenderer.invoke('carnet:web', q)});
 contextBridge.exposeInMainWorld('carnetSecret', {lire: () => ipcRenderer.invoke('carnet:secretLire'), ecrire: (t) => ipcRenderer.invoke('carnet:secretEcrire', t)});
 
-/* Le Carnet de Soi 1.5 : imprimer, scanner (Windows), copier sur une clé USB */
+/* Un chemin vers Soi 1.5 : imprimer, scanner (Windows), copier sur une clé USB */
 contextBridge.exposeInMainWorld('carnetMateriel', {imprimantes: () => ipcRenderer.invoke('carnet:imprimantes'), imprimer: (html, o) => ipcRenderer.invoke('carnet:imprimer', html, o), pdf: (html, o) => ipcRenderer.invoke('carnet:pdf', html, o), scanner: (o) => ipcRenderer.invoke('carnet:scanner', o), copieCle: (f) => ipcRenderer.invoke('carnet:copieCle', f), capture: () => ipcRenderer.invoke('carnet:capture')});
 
-/* Le Carnet de Soi 1.7 : liaison avec Google Agenda ou Outlook (les jetons restent dans la partie principale, chiffrés) */
+/* Un chemin vers Soi 1.7 : liaison avec Google Agenda ou Outlook (les jetons restent dans la partie principale, chiffrés) */
 contextBridge.exposeInMainWorld('carnetHelloAsso', {
   statut: () => ipcRenderer.invoke('carnet:haStatut'), identifiants: (o) => ipcRenderer.invoke('carnet:haIdentifiants', o), effacer: () => ipcRenderer.invoke('carnet:haEffacer'),
   tester: () => ipcRenderer.invoke('carnet:haTester'), commandes: (o) => ipcRenderer.invoke('carnet:haCommandes', o), paiement: (c) => ipcRenderer.invoke('carnet:haPaiement', c),

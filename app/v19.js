@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — 1.9.0 : rubrique « Le yoga »
+ * Un chemin vers Soi — 1.9.0 : rubrique « Le yoga »
  * ------------------------------------------------------------------
  * Onglets : les styles de yoga (lexique, filtres, comparaison, PDF), le Hatha yoga,
  * le pranayama, les postures, les mots du yoga. Contenu dans yoga.js (CDS_YOGA).

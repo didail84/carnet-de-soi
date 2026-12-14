@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — pictogrammes de postures (dessins originaux, faits en code)
+ * Un chemin vers Soi — pictogrammes de postures (dessins originaux, faits en code)
  * ------------------------------------------------------------------
  * Chaque dessin tient dans un carré 100 × 100 : une tête (cercle plein), des traits (membres, buste),
  * des cercles vides (objets) et une ligne de sol. Le même dessin sert à l'écran (SVG) et au PDF (traits jsPDF, nets).

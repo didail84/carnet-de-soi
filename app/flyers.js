@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — flyers : galerie, exports, distribution et efficacité
+ * Un chemin vers Soi — flyers : galerie, exports, distribution et efficacité
  * L'édition se fait dans l'éditeur commun (editeur/editeur.js) et le dessin dans editeur/rendu.js.
  */
 (function () {

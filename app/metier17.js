@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — règles de la version 1.7 : calendrier unique (sans interface, testées sous Node)
+ * Un chemin vers Soi — règles de la version 1.7 : calendrier unique (sans interface, testées sous Node)
  * ------------------------------------------------------------------
  * Tous les rendez-vous réunis (cours, accompagnements, stages, formations), chevauchements avec temps
  * de trajet, déplacement d'un rendez-vous et message prêt, créneaux libres (disponibilités),
@@ -516,8 +516,8 @@
   };
 
   /* ================== Liaison avec Google Agenda / Outlook ================== */
-  C.NOM_AGENDA = 'Yoga — Carnet de Soi';
-  var NOTE = 'Ajouté par Le Carnet de Soi. Modifiez ce rendez-vous dans le logiciel : un changement fait ici serait remplacé.';
+  C.NOM_AGENDA = 'Yoga — Un chemin vers Soi';
+  var NOTE = 'Ajouté par Un chemin vers Soi. Modifiez ce rendez-vous dans le logiciel : un changement fait ici serait remplacé.';
   function ajoutMin(date, m) { var j = Math.floor(m / 1440); return {date: C.ajouterJours(date, j), h: C.mh(m - j * 1440)}; }
   /* Ce qui sera envoyé : {cle: {titre, date, debut, fin, journee, finDate, lieu, description}} */
   C.evenementsAgenda = function (d, du, au, R) {
@@ -575,7 +575,7 @@
   /* Format Outlook (Microsoft Graph) */
   C.versOutlook = function (cle, o) {
     var tz = 'Romance Standard Time';
-    var m = {subject: o.titre, body: {contentType: 'text', content: o.description}, showAs: 'busy', isReminderOn: true, categories: ['Carnet de Soi'],
+    var m = {subject: o.titre, body: {contentType: 'text', content: o.description}, showAs: 'busy', isReminderOn: true, categories: ['Un chemin vers Soi'],
       singleValueExtendedProperties: [{id: 'String {66f5a359-4659-4830-9070-00047ec6ac6e} Name carnetCle', value: cle}]};
     if (o.lieu) m.location = {displayName: o.lieu};
     if (o.journee) { m.isAllDay = true; m.start = {dateTime: o.date + 'T00:00:00', timeZone: tz}; m.end = {dateTime: o.finDate + 'T00:00:00', timeZone: tz}; }
@@ -602,7 +602,7 @@
     } else if (fournisseur === 'outlook') {
       ((rep && rep.value) || []).forEach(function (e) {
         if (!e || e.showAs === 'free' || e.isCancelled) return;
-        if (e.categories && e.categories.indexOf('Carnet de Soi') >= 0) return;
+        if (e.categories && (e.categories.indexOf('Un chemin vers Soi') >= 0 || e.categories.indexOf('Carnet de Soi') >= 0)) return; /* 1.22 : l’ancien nom reste reconnu */
         var a = e.start && C.heureParis(e.start.dateTime, e.start.timeZone), z = e.end && C.heureParis(e.end.dateTime, e.end.timeZone);
         if (a && z && z > a) out.push({debut: a, fin: z});
       });

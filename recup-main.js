@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — 1.21.0 : récupérer une page, un PDF ou une image sur Internet (partie « main »)
+ * Un chemin vers Soi — 1.21.0 : récupérer une page, un PDF ou une image sur Internet (partie « main »)
  *  - adresses publiques http(s) seulement : pas d'adresse locale ni de réseau privé, pas de mot de passe dans l'adresse ;
  *  - redirections suivies une à une (5 au plus), chacune contrôlée ; 15 Mo au plus ; 25 secondes au plus ;
  *  - rien n'est envoyé au site à part l'adresse demandée (pas de cookie, pas de compte).
@@ -45,7 +45,7 @@ function creer(dep) {
     const t = ctrl ? setTimeout(() => ctrl.abort(), 25000) : null;
     try {
       for (let i = 0; i <= 5; i++) {
-        const r = await fetcher(url, {method: 'GET', redirect: 'manual', credentials: 'omit', headers: {Accept: o.accepte === 'json' ? 'application/json' : 'text/html,application/pdf,image/*;q=0.9,*/*;q=0.5', 'Accept-Language': 'fr-FR,fr;q=0.9', 'User-Agent': 'LeCarnetDeSoi/1.21 (logiciel associatif)'}, signal: ctrl ? ctrl.signal : undefined});
+        const r = await fetcher(url, {method: 'GET', redirect: 'manual', credentials: 'omit', headers: {Accept: o.accepte === 'json' ? 'application/json' : 'text/html,application/pdf,image/*;q=0.9,*/*;q=0.5', 'Accept-Language': 'fr-FR,fr;q=0.9', 'User-Agent': 'UnCheminVersSoi/1.22 (logiciel associatif)'}, signal: ctrl ? ctrl.signal : undefined});
         const loc = r.headers && r.headers.get ? r.headers.get('location') : null;
         if (r.status >= 300 && r.status < 400 && loc) {
           if (i === 5) return {ok: false, erreur: 'Trop de redirections'};

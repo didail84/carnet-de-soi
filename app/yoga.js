@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — « Le yoga » (1.9.0)
+ * Un chemin vers Soi — « Le yoga » (1.9.0)
  * ------------------------------------------------------------------
  * Contenu de référence, rédigé pour l'association « Un chemin vers Soi » :
  *   - STYLES : lexique des différents yogas (origine, différences, bienfaits, pour qui, précautions) ;

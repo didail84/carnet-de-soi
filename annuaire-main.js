@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — 1.19.0 : annuaires publics (partie « main »)
+ * Un chemin vers Soi — 1.19.0 : annuaires publics (partie « main »)
  *  - communes d'un département (geo.api.gouv.fr) : nom, code INSEE, codes postaux, centre ;
  *  - fiche d'une mairie (annuaire de l'administration, service-public.gouv.fr) : adresse, téléphone, e-mail, site, horaires.
  * Seules ces deux adresses, avec des paramètres vérifiés ici, peuvent être demandées. Aucune donnée personnelle n'est envoyée.

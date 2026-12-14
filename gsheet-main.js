@@ -1,6 +1,6 @@
 'use strict';
 /*
- * Le Carnet de Soi 1.13 — liaison avec la feuille Google Sheet des inscriptions (côté « main » seulement).
+ * Un chemin vers Soi 1.13 — liaison avec la feuille Google Sheet des inscriptions (côté « main » seulement).
  * - Connexion OAuth 2.0 « application de bureau » (navigateur habituel, adresse locale 127.0.0.1, PKCE, state).
  * - Lecture seule par défaut (spreadsheets.readonly) ; écriture seulement si Sarah coche l'écriture des places,
  *   et seulement dans un onglet à part que le logiciel crée et remplit (jamais dans ses colonnes).
@@ -74,7 +74,7 @@ const ongletValide = (o) => typeof o === 'string' && o.length <= 90 && !/[\[\]*?
 const plage = (onglet, zone) => (onglet ? "'" + onglet.replace(/'/g, "''") + "'" + (zone ? '!' + zone : '') : (zone || 'A1:BH5000'));
 
 function pageReponse(ok, texte) {
-  return '<!doctype html><html lang="fr"><meta charset="utf-8"><title>Le Carnet de Soi</title><body style="font-family:system-ui,sans-serif;background:#F6F4EF;color:#24302D;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">' +
+  return '<!doctype html><html lang="fr"><meta charset="utf-8"><title>Un chemin vers Soi</title><body style="font-family:system-ui,sans-serif;background:#F6F4EF;color:#24302D;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">' +
     '<div style="background:#fff;padding:32px 40px;border-radius:14px;box-shadow:0 4px 24px rgba(0,0,0,.08);max-width:460px;text-align:center"><div style="font-size:42px">' + (ok ? '✓' : '⚠') + '</div><h1 style="font-size:20px">' +
     (ok ? 'C’est fait !' : 'La connexion n’a pas abouti') + '</h1><p>' + texte + '</p></div></body></html>';
 }
@@ -155,10 +155,10 @@ function creer(deps) {
     const gerer = (req, res) => {
       const u = new URL(req.url, 'http://127.0.0.1');
       if (u.pathname !== '/' || (!u.searchParams.get('code') && !u.searchParams.get('error'))) { res.writeHead(404); res.end(); return; }
-      if (u.searchParams.get('state') !== stateAttendu) { res.writeHead(400, {'Content-Type': 'text/html; charset=utf-8'}); res.end(pageReponse(false, 'Réponse inattendue. Recommencez depuis Le Carnet de Soi.')); return; }
+      if (u.searchParams.get('state') !== stateAttendu) { res.writeHead(400, {'Content-Type': 'text/html; charset=utf-8'}); res.end(pageReponse(false, 'Réponse inattendue. Recommencez depuis Un chemin vers Soi.')); return; }
       const erreur = u.searchParams.get('error');
       res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8', Connection: 'close'});
-      res.end(pageReponse(!erreur, erreur ? (erreur === 'access_denied' ? 'Vous avez refusé l’accès. Rien n’a été changé.' : 'Erreur : ' + erreur) : 'Vous pouvez fermer cette page et revenir au Carnet de Soi.'));
+      res.end(pageReponse(!erreur, erreur ? (erreur === 'access_denied' ? 'Vous avez refusé l’accès. Rien n’a été changé.' : 'Erreur : ' + erreur) : 'Vous pouvez fermer cette page et revenir au logiciel Un chemin vers Soi.'));
       terminer(erreur ? new Error(erreur === 'access_denied' ? 'Accès refusé dans le navigateur.' : 'Erreur de connexion : ' + erreur) : null, u.searchParams.get('code'));
     };
     const s4 = http.createServer(gerer);

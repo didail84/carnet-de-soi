@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — éditeur commun des flyers et des documents du Studio PDF
+ * Un chemin vers Soi — éditeur commun des flyers et des documents du Studio PDF
  * ------------------------------------------------------------------
  * Sélection multiple (Maj+clic), glisser, agrandir, rotation, aligner / répartir, grouper, verrouiller,
  * grille et repères magnétiques, zoom, copier le style, annuler / rétablir (Ctrl+Z, Ctrl+Maj+Z),

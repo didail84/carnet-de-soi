@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — version 1.6 : simple pour les débutants
+ * Un chemin vers Soi — version 1.6 : simple pour les débutants
  * ------------------------------------------------------------------
  * Mode simple (6 rubriques), accueil « Que voulez-vous faire ? », assistants pas à pas (adhérent, encaisser,
  * stage, rentrée), mise en route au premier lancement, visite guidée, bulles d'aide, « Comment faire ? »,
@@ -263,7 +263,7 @@
   var JOURS = {1: 'Lundi', 2: 'Mardi', 3: 'Mercredi', 4: 'Jeudi', 5: 'Vendredi', 6: 'Samedi', 7: 'Dimanche'};
   V.miseEnRoute = function () {
     var d = D(), t = d.asso.tarifs;
-    var f = V.assistant({titre: 'Bienvenue dans le Carnet de Soi', bouton: 'C’est parti !', depart: {texte: String(R().apparence.texte), nom: d.asso.nom, responsable: d.asso.responsable, tel: d.asso.tel, mail: d.asso.mail, adhesion: t.adhesion, unite: t.unite, carte5: t.carte5, carte10: t.carte10, jour0: '1', debut0: '18:30', duree0: '75', places0: '12'},
+    var f = V.assistant({titre: 'Bienvenue dans Un chemin vers Soi', bouton: 'C’est parti !', depart: {texte: String(R().apparence.texte), nom: d.asso.nom, responsable: d.asso.responsable, tel: d.asso.tel, mail: d.asso.mail, adhesion: t.adhesion, unite: t.unite, carte5: t.carte5, carte10: t.carte10, jour0: '1', debut0: '18:30', duree0: '75', places0: '12'},
       etapes: [
         {titre: 'Bienvenue !', aide: 'Quelques questions simples, et le logiciel sera prêt. Tout se modifie ensuite.', html: function (v) { return '<p class="compte">D’abord, la taille du texte : choisissez celle qui se lit le mieux.</p>' + tuiles('texte', {100: ['Normal', 'Texte comme ceci'], 115: ['Grand', 'Texte un peu plus grand'], 130: ['Très grand', 'Texte bien plus grand']}, v.texte) + '<p style="margin-top:18px"><button class="btn" data-exemple>Je préfère d’abord essayer avec un exemple fictif</button></p>'; },
           apres: function (z) { var b = z.querySelector('[data-exemple]'); b.onclick = function () { fermer(); stock('mise-en-route', 'exemple'); U.actions['charger-exemple']({dataset: {}}); U.aller('accueil'); relancerVisite(); }; },
@@ -444,7 +444,7 @@
       '<div class="btns"><button class="btn prim" id="ba-mail">Préparer l’e-mail</button>' + (window.CarnetV18 ? '<button class="btn btn-wa" id="ba-wa">Envoyer par WhatsApp</button>' : '') + '<button class="btn" id="ba-copier">Copier le message</button></div><p class="compte" id="ba-info"></p></div>', 'moyenne');
     function rapport() {
       var p = S && S.plantages ? S.plantages.liste().slice(0, 5) : [];
-      return 'Bonjour,\n\n' + (f.querySelector('#ba-texte').value.trim() || '(pas de description)') + '\n\n— Informations pour vous aider —\nLogiciel : Le Carnet de Soi ' + window.CDS_VERSION + (M ? ' (application)' : ' (page Claude)') + '\nÉcran : ' + document.getElementById('titre').textContent + '\nMode : ' + (V.simple() ? 'simple' : 'complet') + '\nDate : ' + new Date().toLocaleString('fr-FR') + (p.length ? '\nDerniers problèmes notés :\n' + p.map(function (x) { return '- ' + (x.quand || '') + ' ' + (x.message || x.msg || '') + (x.ou ? ' (' + x.ou + ')' : ''); }).join('\n') : '') + '\n\nMerci !\n' + (D().asso.responsable || '');
+      return 'Bonjour,\n\n' + (f.querySelector('#ba-texte').value.trim() || '(pas de description)') + '\n\n— Informations pour vous aider —\nLogiciel : Un chemin vers Soi ' + window.CDS_VERSION + (M ? ' (application)' : ' (page Claude)') + '\nÉcran : ' + document.getElementById('titre').textContent + '\nMode : ' + (V.simple() ? 'simple' : 'complet') + '\nDate : ' + new Date().toLocaleString('fr-FR') + (p.length ? '\nDerniers problèmes notés :\n' + p.map(function (x) { return '- ' + (x.quand || '') + ' ' + (x.message || x.msg || '') + (x.ou ? ' (' + x.ou + ')' : ''); }).join('\n') : '') + '\n\nMerci !\n' + (D().asso.responsable || '');
     }
     var bw = f.querySelector('#ba-wa');
     if (bw) bw.onclick = function () { window.CarnetV18.besoinAide(f, rapport()); };
@@ -455,13 +455,13 @@
       if (c && c !== contact) try { CDS.regler(D(), 'aide.contact', c); O.enregistrer(); } catch (e) { /* rien */ }
       var texte = rapport(), img = f.querySelector('#ba-image');
       function ouvrirMail(joint) {
-        var url = 'mailto:' + encodeURIComponent(c) + '?subject=' + encodeURIComponent('Le Carnet de Soi : besoin d’aide') + '&body=' + encodeURIComponent(texte + (joint ? '\n\n(Image de l’écran : le fichier « ' + joint + ' » vient d’être enregistré dans Téléchargements, joignez-le à cet e-mail.)' : ''));
+        var url = 'mailto:' + encodeURIComponent(c) + '?subject=' + encodeURIComponent('Un chemin vers Soi : besoin d’aide') + '&body=' + encodeURIComponent(texte + (joint ? '\n\n(Image de l’écran : le fichier « ' + joint + ' » vient d’être enregistré dans Téléchargements, joignez-le à cet e-mail.)' : ''));
         if (window.socleDisque && socleDisque.ouvrirExterne) socleDisque.ouvrirExterne(url); else window.location.href = url;
         info.textContent = joint ? 'L’e-mail s’ouvre. Pensez à joindre l’image « ' + joint + ' » (dossier Téléchargements).' : 'L’e-mail s’ouvre dans votre messagerie.';
       }
       if (img && img.checked && M && M.capture) {
         f.style.visibility = 'hidden';
-        setTimeout(function () { M.capture().then(function (r) { f.style.visibility = ''; if (!r.ok) return ouvrirMail(''); var nom = 'ecran-carnet-de-soi-' + O.auj() + '.png'; var s = atob(r.base64), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); Socle.exports.telecharger(nom, new Blob([u], {type: 'image/png'})); ouvrirMail(nom); }); }, 120);
+        setTimeout(function () { M.capture().then(function (r) { f.style.visibility = ''; if (!r.ok) return ouvrirMail(''); var nom = 'ecran-un-chemin-vers-soi-' + O.auj() + '.png'; var s = atob(r.base64), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); Socle.exports.telecharger(nom, new Blob([u], {type: 'image/png'})); ouvrirMail(nom); }); }, 120);
       } else ouvrirMail('');
     };
   };
@@ -470,7 +470,7 @@
   V.ficheEssai = function () {
     if (!O.horsCadre() || !window.jspdf) return;
     var doc = new window.jspdf.jsPDF({unit: 'mm', format: 'a4'}), c = V15.couleurPDF(), y = 46;
-    doc.setFillColor.apply(doc, c); doc.rect(0, 0, 210, 30, 'F'); doc.setTextColor(255); doc.setFont('times', 'bold'); doc.setFontSize(22); doc.text('Le Carnet de Soi : 10 missions d’essai', 105, 18, {align: 'center'});
+    doc.setFillColor.apply(doc, c); doc.rect(0, 0, 210, 30, 'F'); doc.setTextColor(255); doc.setFont('times', 'bold'); doc.setFontSize(22); doc.text('Un chemin vers Soi : 10 missions d’essai', 105, 18, {align: 'center'});
     doc.setTextColor(40); doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5);
     doc.text(doc.splitTextToSize('Faites chaque mission seule, sans aide. Cochez quand c’est réussi, et notez ce qui vous a bloquée : c’est précieux pour améliorer le logiciel. Pour ne rien abîmer, commencez par Aide › « M’entraîner sans risque ».', 180), 15, 38);
     CDS.MISSIONS.forEach(function (m, i) {
@@ -481,7 +481,7 @@
     });
     doc.setFontSize(9); doc.setTextColor(120); doc.text('Temps total : ………… minutes      Date : ……/……/………', 15, 285);
     if (V15.piedPDF) V15.piedPDF(doc);
-    Socle.exports.telecharger('missions-d-essai-carnet-de-soi.pdf', doc.output('blob')); O.toast('Fiche d’essai prête', 'ok');
+    Socle.exports.telecharger('missions-d-essai-un-chemin-vers-soi.pdf', doc.output('blob')); O.toast('Fiche d’essai prête', 'ok');
   };
   V.lexique = function () { fenetre('Petit lexique', '<dl class="lexique">' + CDS.LEXIQUE.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>', 'moyenne'); };
   V.carteAide = function () {

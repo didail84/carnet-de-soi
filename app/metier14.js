@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — règles de la version 1.4 (sans interface, testées sous Node)
+ * Un chemin vers Soi — règles de la version 1.4 (sans interface, testées sous Node)
  * ------------------------------------------------------------------
  * Liste d'attente et désistements des cours, rappels à envoyer, import HelloAsso (CSV),
  * relevé personnel, rapprochement avec le relevé bancaire, défis de 21 jours, questionnaire de satisfaction.

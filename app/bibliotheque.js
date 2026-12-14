@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — Bibliothèque : fiches à imprimer (PDF) et documents PDF de l'association
+ * Un chemin vers Soi — Bibliothèque : fiches à imprimer (PDF) et documents PDF de l'association
  * ------------------------------------------------------------------
  * Fiches : celles de départ (fiches.js) + celles écrites ou modifiées par Sarah (D.fiches).
  * Une fiche modifiée garde « remplace » = identifiant de la fiche de départ, qui est alors masquée.
@@ -159,7 +159,7 @@
       doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor.apply(doc, TXT);
       doc.text('·  ' + f.titre, 30, y); doc.text(String(pages[i]), 185, y, {align: 'right'}); y += 5.4;
     });
-    doc.setFontSize(8.5); doc.setTextColor(120); doc.text('Livret composé le ' + CDS.dateFR(O.auj()) + ' avec Le Carnet de Soi.', 25, 284);
+    doc.setFontSize(8.5); doc.setTextColor(120); doc.text('Livret composé le ' + CDS.dateFR(O.auj()) + ' avec Un chemin vers Soi.', 25, 284);
     liste.forEach(function (f) { doc.addPage(); ecrireFiche(doc, f); });
     piedsDePage(doc);
     telecharger('livret-' + nomSur(titre) + '.pdf', doc);
@@ -324,7 +324,7 @@
     'bib-media-exporter': function () {
       if (O.cadre()) return O.toast('Dans la page Claude, les fichiers ne peuvent pas être téléchargés : faites-le depuis l’application.', 'warn');
       O.toast('Préparation de la sauvegarde…', 'info');
-      MEDIA.exporter().then(function (t) { Socle.exports.telecharger('carnet-de-soi-documents-photos-' + O.auj() + '.json', t, 'application/json'); });
+      MEDIA.exporter().then(function (t) { Socle.exports.telecharger('un-chemin-vers-soi-documents-photos-' + O.auj() + '.json', t, 'application/json'); });
     }
   });
   document.addEventListener('DOMContentLoaded', function () {

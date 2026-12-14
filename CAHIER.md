@@ -1,4 +1,4 @@
-# Le Carnet de Soi — fiche projet
+# Un chemin vers Soi (ex-Le Carnet de Soi) — fiche projet
 
 Logiciel de gestion de l’association de yoga **« Un chemin vers Soi »** (Sarah Paquet, vallée du Jabron — site yoga-therapie-04.fr).
 Dépôt : `didail84/carnet-de-soi`. Utilisatrice unique : **Sarah**, sur un PC **Windows**.
@@ -58,6 +58,15 @@ Un seul calendrier. 1 calendrier jour / semaine / mois (cours, stages, accompagn
 ## Version 1.8.0 (demandée le 10 décembre 2026 : bouton WhatsApp)
 
 Didier a choisi les trois usages : Sarah le contacte (« Besoin d’aide ? » par WhatsApp), Sarah écrit à ses adhérents (bouton sur chaque fiche, et WhatsApp dans tous les messages prêts : déplacement, annulation, place libérée, rappels, communication, disponibilités), et « Contacter le créateur » dans le socle commun (socle 3.2.0) pour toute la gamme.
+
+## Version 1.22.0 (14 décembre 2026 : « renommer le logiciel en "Un chemin vers Soi" au lieu de "Carnet de Soi", partout et sur les PDF »)
+
+- Nom affiché partout : « Un chemin vers Soi » (fenêtre, `productName`, raccourci, installateur `UnCheminVersSoi-x.y.z-win-x64.exe`, kit `UnCheminVersSoi-installation`, en-têtes et pieds des PDF, exports `un-chemin-vers-soi-…json`, bienvenue « sur ton application « Un chemin vers Soi » », manuels).
+- Barre de gauche : sous le nom du logiciel, le sous-titre de l’association (le nom d’association identique n’est pas répété).
+- **Gardé exprès** pour ne rien perdre : identifiant d’installation `io.github.didail84.carnetdesoi` (la mise à jour remplace l’ancienne installation), nom technique `carnet-de-soi`, dossier de données (`app.setPath('userData', …/Le Carnet de Soi)`), dossier des copies automatiques (`conf.dossier = 'Le Carnet de Soi'`), clés `carnetdesoi.*`, base `carnetdesoi-media`, dépôt GitHub `didail84/carnet-de-soi` (recherche des mises à jour), identifiants iCal `@carnet-de-soi`.
+- Socle : `conf.dossier` (dossier des copies) et `conf.anciensNoms` (sauvegardes de l’ancien nom acceptées, entrée du registre des logiciels renommée) — à reporter dans `didail84/socle`.
+- Agenda Outlook : la catégorie « Carnet de Soi » des anciens rendez-vous reste reconnue comme la nôtre.
+- RELEASE-v1.0.0 à v1.21.0 : historique laissé tel quel.
 
 ## Version 1.21.0 (14 décembre 2026 : « un créateur de fiche d’exercice et un récupérateur de fiche sur Internet » — liste 1 à 7 validée « valide tout »)
 
@@ -232,6 +241,7 @@ Recentrage d’après la page « Sarah Paquet, professeur de Hatha Yoga » du si
 
 ## Historique
 
+- **1.22.0** (2026-12-14) — nouveau nom : « Un chemin vers Soi » (données, sauvegardes et mises à jour gardées).
 - **1.21.0** (2026-12-14) — créateur de fiches d’exercice en blocs, récupération de pages et PDF sur Internet, images libres, favorites, recherche plein texte.
 - **1.20.0** (2026-12-14) — ouverture agrandie (réglage : agrandie, plein écran total, réduite), F11, fenêtre de bienvenue.
 - **1.19.0** (2026-12-12) — lettres aux mairies : communes à 30 km de Châteauneuf-Miravail, Montfroc et Séderon, coordonnées depuis l’annuaire officiel, 8 lettres types, PDF/mail, suivi et relances, création du lieu.

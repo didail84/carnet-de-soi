@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — 1.14.0 : contacter, sonder, partager, analyser
+ * Un chemin vers Soi — 1.14.0 : contacter, sonder, partager, analyser
  *   Fiche adhérent : genre, moyens de contact (cases), préféré, refus ; boutons appeler / SMS / WhatsApp / mail ; journal
  *   Rubrique « Contacter » : envoi groupé, sondages, listes d'appels, fichiers Excel, carnet d'adresses, compte Google
  *   Statistiques › Analyse et stratégie : profil, fréquentation, croisements, fidélité, argent, stages, communication, conseils
@@ -287,7 +287,7 @@
       h += '<label class="coche"><input type="checkbox" id="v114-g-mail"' + (s.mail || !s.connecte ? ' checked' : '') + '> Envoyer des mails depuis Gmail (avec pièces jointes)</label><label class="coche"><input type="checkbox" id="v114-g-drive"' + (s.drive ? ' checked' : '') + '> Partager des fichiers (Google Drive : un lien à mettre dans WhatsApp ou un SMS)</label>' +
         '<label class="coche"><input type="checkbox" id="v114-g-rep"' + (s.reponses ? ' checked' : '') + '> Repérer les réponses à mes mails (expéditeur et date seulement, jamais le contenu)</label>' +
         '<label class="coche"><input type="checkbox" id="v114-g-ecr"' + (s.ecriture ? ' checked' : '') + '> Écrire les places dans la feuille d’inscriptions</label>' +
-        '<div class="btns"><button class="btn prim" data-act="v114-g-relier">' + (s.connecte ? 'Relier de nouveau avec ces droits' : 'Relier mon compte Google') + '</button></div><p class="compte">Le navigateur s’ouvre : acceptez les droits demandés. Gmail ne sert qu’à envoyer (jamais à lire vos mails) ; Drive ne voit que les fichiers déposés par Le Carnet de Soi. Dans la console Google, activez aussi les API Gmail et Google Drive.</p>';
+        '<div class="btns"><button class="btn prim" data-act="v114-g-relier">' + (s.connecte ? 'Relier de nouveau avec ces droits' : 'Relier mon compte Google') + '</button></div><p class="compte">Le navigateur s’ouvre : acceptez les droits demandés. Gmail ne sert qu’à envoyer (jamais à lire vos mails) ; Drive ne voit que les fichiers déposés par Un chemin vers Soi. Dans la console Google, activez aussi les API Gmail et Google Drive.</p>';
     }
     return h + '</div>';
   }

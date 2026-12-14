@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — 1.12.0 : options à cocher (Réglages › Options)
+ * Un chemin vers Soi — 1.12.0 : options à cocher (Réglages › Options)
  *   A. Paiement en ligne HelloAsso — rubrique « Paiement en ligne »
  *   B. Suivi en yoga thérapie      — rubrique « Suivi yoga thérapie » (données chiffrées, code à part)
  *   C. Mon assistant                — rubrique « Mon assistant »

@@ -1,5 +1,5 @@
 /*
- * RETOUCHE — modifier un PDF existant (module réutilisable : Le Carnet de Soi, puis RetouchePDF)
+ * RETOUCHE — modifier un PDF existant (module réutilisable : Un chemin vers Soi, puis RetouchePDF)
  * ------------------------------------------------------------------
  * Sans interface. S'appuie sur pdf-lib (MIT) et fontkit pour les polices.
  * Le PDF d'origine est conservé (texte et dessins vectoriels restent nets) ; on ajoute par-dessus.

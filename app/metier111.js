@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — 1.11.0 : organiser un stage ou un séminaire
+ * Un chemin vers Soi — 1.11.0 : organiser un stage ou un séminaire
  * ------------------------------------------------------------------
  * Chaque stage peut recevoir une organisation (st.orga) : lieux (prêt ou location),
  * repas, couchage, programme, intervenants, tâches. Tout ce qui se paie entre dans le

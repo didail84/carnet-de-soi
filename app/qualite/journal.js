@@ -1,5 +1,10 @@
-/* Le Carnet de Soi — historique des versions (affiché dans 🛡 › Versions). Le plus récent en premier. */
+/* Un chemin vers Soi — historique des versions (affiché dans 🛡 › Versions). Le plus récent en premier. */
 window.QUALITE_JOURNAL = [
+  {version: '1.22.0', date: '2026-12-14', lignes: [
+    'Le logiciel s’appelle maintenant « Un chemin vers Soi » (ancien nom : Le Carnet de Soi) : fenêtre, barre de gauche, menus, aide, bienvenue, PDF, exports, installateur et manuels.',
+    'Rien ne bouge pour les données : elles restent dans le même dossier de l’ordinateur, et les sauvegardes faites sous l’ancien nom s’ouvrent toujours.',
+    'L’agenda relié reconnaît encore les rendez-vous créés sous l’ancien nom.'
+  ]},
   {version: '1.21.0', date: '2026-12-14', lignes: [
     'Fiches et séances › Créer une fiche : un créateur de fiches d’exercice en blocs (objectif, matériel, étapes numérotées, postures dessinées, respiration, durée ou répétitions, précautions, variantes, « À retenir », photo, texte), aperçu en direct, PDF A4 ou A5.',
     'Six modèles de départ : fiche d’exercice, enchaînement de postures, respiration, routine à faire chez soi, dos, sommeil. Les fiches de départ se transforment aussi en fiche en blocs.',
@@ -9,7 +14,7 @@ window.QUALITE_JOURNAL = [
     'Rangement : fiches et documents favoris (★), mots-clés, recherche dans tout le texte des fiches et des documents récupérés, avec un extrait.'
   ]},
   {version: '1.20.0', date: '2026-12-14', lignes: [
-    'Fenêtre de bienvenue à chaque ouverture : « Bienvenue Sarah dans ton Carnet de Soi », la date, la journée en bref (séances, choses à faire, échéances) et la phrase du jour ; Entrée ou « Commencer » pour la fermer.',
+    'Fenêtre de bienvenue à chaque ouverture : « Bienvenue Sarah sur ton application « Un chemin vers Soi » », la date, la journée en bref (séances, choses à faire, échéances) et la phrase du jour ; Entrée ou « Commencer » pour la fermer.',
     'Réglages › Accueil : afficher ou non la bienvenue, prénom, fermeture automatique (0 à 60 s) ; « Revoir la bienvenue » (aussi dans le menu Affichage).',
     'Le logiciel s’ouvre agrandi par défaut, sur l’écran où se trouve la souris. Réglages › Apparence › Taille de la fenêtre au lancement : agrandie, plein écran total, ou fenêtre réduite à sa dernière place.',
     'F11 (ou menu Affichage › Plein écran) passe en plein écran et en sort ; en plein écran, un bouton « Quitter le plein écran » apparaît en haut quand on y approche la souris.',
@@ -132,7 +137,7 @@ window.QUALITE_JOURNAL = [
     'Nouvelle rubrique « Formations » : celles que je donne (dates, programme, participants, présences, paiements, feuille d’émargement et attestations de fin de formation en PDF) et celles que je suis (dates, coût, heures) ; bilan de la formation continue par saison.',
     '« Mes disponibilités » : créneaux habituels pour les cours particuliers, liste de ce qui est vraiment libre prête à envoyer, et texte pour le site.',
     'Impression de la semaine ou du mois (paysage), en PDF depuis l’aperçu.',
-    'Liaison directe avec Google Agenda ou Outlook (application installée) : calendrier dédié « Yoga — Carnet de Soi » tenu à jour tout seul, moments occupés de l’agenda personnel pris en compte, noms envoyés seulement si on le demande. FamilyWall : par le compte Google ou Outlook.',
+    'Liaison directe avec Google Agenda ou Outlook (application installée) : calendrier dédié « Yoga — Un chemin vers Soi » tenu à jour tout seul, moments occupés de l’agenda personnel pris en compte, noms envoyés seulement si on le demande. FamilyWall : par le compte Google ou Outlook.',
     'Contrôle qualité : 7 nouveaux cas (heures et trajets calculés à la main, créneaux libres refaits minute par minute, déplacements, formations, ce qui part vers l’agenda, migration v7) et un banc de la liaison avec de faux Google et Outlook.'
   ]},
   {version: '1.6.0', date: '2026-12-10', lignes: [

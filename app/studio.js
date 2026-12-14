@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — Studio PDF
+ * Un chemin vers Soi — Studio PDF
  * ------------------------------------------------------------------
  * 1. Mes documents : documents de plusieurs pages créés dans l'éditeur commun (programme, bulletin, règlement…),
  *    exportés en PDF net (texte sélectionnable, champs à remplir).

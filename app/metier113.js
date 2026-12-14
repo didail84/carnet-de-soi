@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — 1.13.0 : inscriptions aux séances par Google Sheet (sans interface, testé sous Node)
+ * Un chemin vers Soi — 1.13.0 : inscriptions aux séances par Google Sheet (sans interface, testé sous Node)
  *  1. lecture de la feuille (liaison Google dans l'application de bureau, ou fichier / copier-coller partout) ;
  *  2. rapprochement des personnes (mail, téléphone, nom, choix mémorisés) ;
  *  3. rapprochement des séances (date, heure, nom du cours ou du lieu) ;
@@ -22,7 +22,7 @@
     lien: '', onglet: '', lienEnvoi: '', format: 'auto',
     colNom: '', colPrenom: '', colMail: '', colTel: '', colDate: '', colHeure: '', colCours: '', colAnnule: '',
     auto: true, minutes: 15, annulerEfface: true,
-    ecrire: false, ongletPlaces: 'Places – Carnet de Soi',
+    ecrire: false, ongletPlaces: 'Places – Un chemin vers Soi',
     semaines: 1, message: '', rappelJour: 'aucun'
   };
   C.BORNES_REGLAGES['gsheet.minutes'] = [5, 240, 5];
@@ -403,7 +403,7 @@
     var t = [['Date', 'Jour', 'Heure', 'Cours', 'Lieu', 'Places restantes', 'État']];
     l.forEach(function (x) { t.push([x.date.split('-').reverse().join('/'), C.jourCourt(x.date).split(' ')[0], C.heureCourte(x.heure), x.cours, x.lieu, x.annulee ? '' : x.restantes === null ? '' : String(x.restantes), x.etat]); });
     t.push(['', '', '', '', '', '', '']);
-    t.push(['Mis à jour par Le Carnet de Soi le ' + auj.split('-').reverse().join('/') + ' à ' + hh, '', '', '', '', '', '']);
+    t.push(['Mis à jour par Un chemin vers Soi le ' + auj.split('-').reverse().join('/') + ' à ' + hh, '', '', '', '', '', '']);
     return t;
   };
 

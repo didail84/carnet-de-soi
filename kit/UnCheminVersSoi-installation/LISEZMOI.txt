@@ -1,8 +1,8 @@
-LE CARNET DE SOI - mode d'emploi rapide
+UN CHEMIN VERS SOI - mode d'emploi rapide
 ========================================
 
 INSTALLER (Windows)
-1. Le plus simple : telecharger CarnetDeSoi-1.21.0-win-x64.exe sur
+1. Le plus simple : telecharger UnCheminVersSoi-1.22.0-win-x64.exe sur
    https://github.com/didail84/carnet-de-soi/releases et double-cliquer dessus.
    Si Windows affiche "Windows a protege votre ordinateur" : cliquer sur
    "Informations complementaires" puis "Executer quand meme" (logiciel non signe).
@@ -40,7 +40,7 @@ EDITEUR, STUDIO PDF ET PUBLIER (version 1.2)
   tampon, caviarder...), puis "Enregistrer le PDF" (l'original n'est pas modifie).
 - Publier > Comptes, a faire une seule fois :
   * Site : dans WordPress, Comptes > Profil > Mots de passe d'application,
-    nom "Carnet de Soi", copier le mot de passe dans le logiciel.
+    nom "Un chemin vers Soi", copier le mot de passe dans le logiciel.
   * Facebook / Instagram : il faut une Page Facebook et un compte Instagram
     professionnel relie a cette Page, puis une application sur
     developers.facebook.com (les etapes sont ecrites dans le logiciel).
@@ -53,6 +53,13 @@ BIBLIOTHEQUE (version 1.3)
   (les couvertures s'affichent quand l'ordinateur est connecte a Internet).
 - Onglet Ressources gratuites : fiches d'autres organismes a ouvrir ; pour les
   distribuer aux adherents, demander l'accord de l'organisme.
+
+NOUVEAUTES 1.22 (nouveau nom)
+- Le logiciel s'appelle maintenant "Un chemin vers Soi" (ancien nom :
+  Le Carnet de Soi). Vos donnees, sauvegardes et reglages sont gardes.
+- Installer la version 1.22 remplace l'ancienne : rien a desinstaller.
+  Si l'ancien raccourci "Le Carnet de Soi" reste sur le Bureau,
+  supprimez-le.
 
 NOUVEAUTES 1.21 (fiches d'exercice et Internet)
 - Fiches et seances > Creer une fiche : fiche en blocs (etapes, postures
@@ -190,7 +197,7 @@ NOUVEAUTES 1.7 (un seul calendrier)
   dans un SMS ou un e-mail, et un texte pour le site.
 - Google Agenda ou Outlook : Reglages > Calendrier et agenda. La personne qui aide
   cree UNE FOIS l'identifiant de l'application (marche a suivre dans l'ecran), puis
-  "Relier mon agenda". Un calendrier "Yoga - Carnet de Soi" est cree et tenu a jour.
+  "Relier mon agenda". Un calendrier "Yoga - Un chemin vers Soi" est cree et tenu a jour.
   FamilyWall : y ajouter ce meme compte Google ou Outlook (FamilyWall Premium).
 
 NOUVEAUTES 1.6 (pour bien demarrer)

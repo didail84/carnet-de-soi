@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — 1.14.0 : contacter, sonder, partager, analyser (sans interface, testé sous Node)
+ * Un chemin vers Soi — 1.14.0 : contacter, sonder, partager, analyser (sans interface, testé sous Node)
  *  1. moyens de contact par personne (SMS, appel, WhatsApp, mail, préféré, refus) ;
  *  2. liens d'appel, de SMS, de WhatsApp et de mail, avec le message déjà écrit ;
  *  3. envois groupés par moyen (mail en copie cachée, SMS groupé, liste d'appels) ;

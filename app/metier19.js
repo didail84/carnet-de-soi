@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — 1.10.0 : matériel de yoga de l'association
+ * Un chemin vers Soi — 1.10.0 : matériel de yoga de l'association
  * ------------------------------------------------------------------
  * Inventaire (d.materiel), besoins pour équiper un cours collectif, valeur, dépense.
  * Le catalogue et les prix relevés sont dans yoga.js (CDS_YOGA.MATERIEL).

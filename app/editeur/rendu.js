@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — moteur de rendu des flyers et documents
+ * Un chemin vers Soi — moteur de rendu des flyers et documents
  * ------------------------------------------------------------------
  * Un seul dessin pour l'aperçu, les images, les PDF de flyers et les documents du Studio PDF.
  * Page = face : couleur de fond, fond (dégradé, motif, texture), photo, voile, puis blocs.
@@ -413,7 +413,7 @@
       /* jsPDF : la compression abîme le formulaire (AcroForm) ; on ne compresse que sans champs */
       var avecChamps = !opts.sansFormulaire && facesDe(o).some(function (fc) { return (fc.blocs || []).some(function (b) { return b.type === 'champ' && !b.cache; }); });
       var L = F.l + 2 * f, Hm = F.h + 2 * f, doc = new J({orientation: L > Hm ? 'landscape' : 'portrait', unit: 'mm', format: [L, Hm], compress: !avecChamps});
-      doc.setProperties({title: o.titre || 'Document', creator: 'Le Carnet de Soi', author: (D && D.asso.nom) || ''});
+      doc.setProperties({title: o.titre || 'Document', creator: 'Un chemin vers Soi', author: (D && D.asso.nom) || ''});
       var vus = {}, champs = {nom: function (b) { var n = String(b.nom || 'champ').replace(/[^\w]/g, '_'), k2 = n, j = 2; while (vus[k2]) k2 = n + '_' + j++; vus[k2] = 1; return k2; }};
       var faces = facesDe(o), ch = Promise.resolve();
       faces.forEach(function (face, i) { ch = ch.then(function () { if (i) doc.addPage([L, Hm], L > Hm ? 'landscape' : 'portrait'); return ecrirePageNette(doc, face, {l: F.l, h: F.h}, f, imgs, D, opts.dpi || 300, opts.sansFormulaire ? null : champs); }); });

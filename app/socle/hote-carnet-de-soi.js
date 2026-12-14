@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — branchement du socle (didail84/socle 3.1)
+ * Un chemin vers Soi — branchement du socle (didail84/socle 3.1)
  * ------------------------------------------------------------------
  * Données suivies (sauvegarde, historique, Ctrl+Z, mode démo) : clés « carnetdesoi.* ».
  * Recherche Ctrl+K : adhérents, cours, stages, écrans, commandes.
@@ -14,7 +14,7 @@
   var D = function () { return U.donnees(); };
 
   S.init({
-    logiciel: 'Le Carnet de Soi', version: window.CDS_VERSION, suite: 'famille', couleur: '#4A7C6F',
+    logiciel: 'Un chemin vers Soi', dossier: 'Le Carnet de Soi', anciensNoms: ['Le Carnet de Soi'], version: window.CDS_VERSION, suite: 'famille', couleur: '#4A7C6F',
     prefixe: 'carnetdesoi.', depot: 'didail84/carnet-de-soi',
     entete: (D().asso.nom || 'Un chemin vers Soi') + (D().asso.sousTitre ? ' — ' + D().asso.sousTitre : ''),
     recharger: function () { try { U.recharger(); } catch (e) { location.reload(); } },
@@ -73,7 +73,7 @@
   function majContexte() {
     try {
       var d = D(), sa = CDS.saison(), c = CDS.compta(d, sa);
-      S.ia.contexte({type: 'association de yoga « Le Carnet de Soi »', nom: d.asso.nom, donnees: {saison: sa, adherents_a_jour: d.adherents.filter(function (a) { return CDS.adhesionAJour(d, a.id, sa); }).length, cours_par_semaine: d.cours.filter(function (x) { return x.actif !== false; }).length, recettes: c.totalRecettes, depenses: c.totalDepenses, tarifs: d.asso.tarifs}});
+      S.ia.contexte({type: 'association de yoga « Un chemin vers Soi »', nom: d.asso.nom, donnees: {saison: sa, adherents_a_jour: d.adherents.filter(function (a) { return CDS.adhesionAJour(d, a.id, sa); }).length, cours_par_semaine: d.cours.filter(function (x) { return x.actif !== false; }).length, recettes: c.totalRecettes, depenses: c.totalDepenses, tarifs: d.asso.tarifs}});
     } catch (e) { /* rien */ }
   }
   majContexte(); setInterval(majContexte, 10000);

@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — écrans de la version 1.4
+ * Un chemin vers Soi — écrans de la version 1.4
  * ------------------------------------------------------------------
  * Réservations et liste d'attente (fiche séance), relevé et fiche d'entrée (fiche adhérent), rappels (Communication),
  * import HelloAsso et relevé bancaire (Cartes et paiements), Créer une séance et défis (Bibliothèque),

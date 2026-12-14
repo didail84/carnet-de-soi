@@ -1,4 +1,4 @@
-# Le Carnet de Soi
+# Un chemin vers Soi
 
 Logiciel de gestion pour l’association de yoga **« Un chemin vers Soi »** (vallée du Jabron) : adhérents, planning et présences, cartes de séances, paiements, accompagnements personnalisés, stages et ateliers, comptabilité, communication, flyers à imprimer (éditeur avec polices, accessoires et pastilles), Studio PDF (documents à remplir, modification et assemblage de PDF), publication sur le site, Facebook et Instagram, bibliothèque de 40 fiches illustrées (dont alimentation et hydratation), de livres et de ressources gratuites, et de documents PDF.
 

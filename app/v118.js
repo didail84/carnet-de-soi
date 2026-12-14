@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — 1.18.0 : Statistiques › Site internet
+ * Un chemin vers Soi — 1.18.0 : Statistiques › Site internet
  *   Liaison : Koko Analytics par le compte WordPress de « Publier » (application installée), ou Google Analytics (compte Google relié)
  *   Chiffres : visiteurs, pages vues, en ce moment, courbe, jours de la semaine, pages, origine, pays/villes/appareils (Google)
  *   Croisements : publications, envois, stages, essais et adhésions ; conseils ; Excel, PDF, assistant (chiffres seulement)

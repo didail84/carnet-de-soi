@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — accessoires dessinés pour les flyers et documents (sans image, sans Internet)
+ * Un chemin vers Soi — accessoires dessinés pour les flyers et documents (sans image, sans Internet)
  * ------------------------------------------------------------------
  * Chaque accessoire se dessine dans une boîte W × H avec la couleur déjà choisie (fillStyle et strokeStyle).
  * etire = true : l'accessoire épouse la boîte (cadres, bannières, séparateurs) ; sinon il garde ses proportions.

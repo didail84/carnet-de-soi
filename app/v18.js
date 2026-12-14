@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — version 1.8 : WhatsApp
+ * Un chemin vers Soi — version 1.8 : WhatsApp
  * ------------------------------------------------------------------
  * « Besoin d'aide ? » par WhatsApp, bouton WhatsApp sur la fiche de chaque adhérent, et tous les
  * messages prêts (déplacement, annulation, place libérée, rappels, communication, disponibilités)
@@ -52,7 +52,7 @@
         M.capture().then(function (r) {
           f.style.visibility = '';
           if (!r.ok) return envoyer('');
-          var nom = 'ecran-carnet-de-soi-' + O.auj() + '.png', s = atob(r.base64), u = new Uint8Array(s.length);
+          var nom = 'ecran-un-chemin-vers-soi-' + O.auj() + '.png', s = atob(r.base64), u = new Uint8Array(s.length);
           for (var k = 0; k < s.length; k++) u[k] = s.charCodeAt(k);
           S.exports.telecharger(nom, new Blob([u], {type: 'image/png'})); envoyer(nom);
         }, function () { f.style.visibility = ''; envoyer(''); });

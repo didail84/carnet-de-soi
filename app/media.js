@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — médiathèque (photos des flyers, documents PDF)
+ * Un chemin vers Soi — médiathèque (photos des flyers, documents PDF)
  * ------------------------------------------------------------------
  * Les fichiers lourds ne tiennent pas dans localStorage : ils vont dans IndexedDB
  * (base « carnetdesoi-media », un enregistrement par fichier : {id, nom, type, taille, ajoute, blob}).
@@ -75,7 +75,7 @@
         return Promise.all(l.map(function (r) {
           return new Promise(function (ok) { var fr = new FileReader(); fr.onload = function () { ok({id: r.id, nom: r.nom, type: r.type, ajoute: r.ajoute, donnees: fr.result}); }; fr.readAsDataURL(r.blob); });
         }));
-      }).then(function (l) { return JSON.stringify({logiciel: 'Le Carnet de Soi', contenu: 'médiathèque', exporte: new Date().toISOString(), fichiers: l}); });
+      }).then(function (l) { return JSON.stringify({logiciel: 'Un chemin vers Soi', contenu: 'médiathèque', exporte: new Date().toISOString(), fichiers: l}); });
     },
     importer: function (texte) {
       var o = JSON.parse(texte);

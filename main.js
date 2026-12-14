@@ -20,6 +20,8 @@ const START_URL = `${SCHEME}://${HOST}/index.html`;
 /* Banc d'essai (npm test) : fenêtre cachée, données dans un dossier temporaire vide */
 const BANC = process.argv.includes('--banc-essai');
 if (BANC) app.setPath('userData', path.join(require('node:os').tmpdir(), `${PKG.name}-banc-essai-${process.pid}`));
+/* 1.22 : le logiciel s'appelle « Un chemin vers Soi », mais ses données restent dans le dossier d'avant (« Le Carnet de Soi ») */
+else if (!app.commandLine.hasSwitch('user-data-dir')) app.setPath('userData', path.join(app.getPath('appData'), 'Le Carnet de Soi'));
 
 protocol.registerSchemesAsPrivileged([{
   scheme: SCHEME,
@@ -299,7 +301,7 @@ function installerMateriel() {
     if (!Array.isArray(fichiers) || !fichiers.length || fichiers.length > 5) return {ok: false, erreur: 'Rien à copier'};
     const c = await dialog.showOpenDialog(win, {title: 'Choisir la clé USB (ou un dossier)', buttonLabel: 'Copier ici', properties: ['openDirectory', 'createDirectory']});
     if (c.canceled || !c.filePaths[0]) return {ok: false, annule: true};
-    const dossier = path.join(c.filePaths[0], 'Carnet de Soi - sauvegardes');
+    const dossier = path.join(c.filePaths[0], 'Un chemin vers Soi - sauvegardes');
     try {
       await fs.mkdir(dossier, {recursive: true});
       const res = [];

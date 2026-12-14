@@ -1,7 +1,7 @@
 /*
- * Le Carnet de Soi — 1.20.0 : ouverture du logiciel (sans interface, testé sous Node)
+ * Un chemin vers Soi — 1.20.0 : ouverture du logiciel (sans interface, testé sous Node)
  *  - taille de la fenêtre au lancement : agrandie (par défaut), plein écran total, ou réduite à sa dernière place ;
- *  - fenêtre de bienvenue à chaque ouverture : « Bienvenue Sarah dans ton Carnet de Soi », la journée en bref, la phrase du jour.
+ *  - fenêtre de bienvenue à chaque ouverture : « Bienvenue Sarah sur ton application « Un chemin vers Soi » », la journée en bref, la phrase du jour.
  */
 (function (racine) {
   'use strict';
@@ -46,7 +46,7 @@
     if (ech) lignes.push(ech + ' échéance' + (ech > 1 ? 's' : '') + ' à regarder');
     return {
       titre: 'Bienvenue' + (prenom ? ' ' + prenom : ''),
-      sousTitre: 'dans ton Carnet de Soi',
+      sousTitre: 'sur ton application « Un chemin vers Soi »',
       salut: C.salutation(heure) + (prenom ? ' ' + prenom : '') + ', nous sommes ' + C.dateBienvenue(auj) + '.',
       lignes: lignes,
       phrase: C.phraseDuJour ? C.phraseDuJour(d, auj) : '',

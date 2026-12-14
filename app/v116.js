@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — 1.16.0 : sauvegarde automatique à la fermeture
+ * Un chemin vers Soi — 1.16.0 : sauvegarde automatique à la fermeture
  *   - application : la fenêtre attend la sauvegarde avant de se fermer (fermer la fenêtre ou quitter le logiciel) ;
  *   - page Claude : sauvegarde quand l'onglet est fermé ou caché ;
  *   - dans le logiciel : sauvegarde en refermant une fiche (panneau de détail) ou en réduisant la fenêtre, s'il y a eu des changements.

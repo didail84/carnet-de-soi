@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — 1.12.0 : options à cocher
+ * Un chemin vers Soi — 1.12.0 : options à cocher
  *  - Paiement en ligne HelloAsso (liens, synchronisation des commandes, paiement immédiat) ;
  *  - Suivi en yoga thérapie (fiche, séances, programme maison, bilan) — données chiffrées par un code à part ;
  *  - Mon assistant (aide à rédiger, préparer, répondre) — ne reçoit jamais de données de santé ni de noms d'adhérents.

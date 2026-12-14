@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — 1.17.0 : alertes d'échéances (sans interface, testé sous Node)
+ * Un chemin vers Soi — 1.17.0 : alertes d'échéances (sans interface, testé sous Node)
  *  1. date de péremption du matériel (trousse de secours, huiles essentielles…) + fin de vie déjà calculée ;
  *  2. abonnements et contrats de l'association : fin, reconduction, préavis, renouvellement ;
  *  3. fin de l'adhésion annuelle (31 août) : qui ne s'est pas réinscrit ;
@@ -240,7 +240,7 @@
       C.echeances(d, du, {horizon: Math.max(0, C.ecartJours(du, au))}).forEach(function (e) {
         if (e.date < du || e.date > au) return;
         var t = {peremption: '⚠ Périme : ', materiel: '🔧 À changer : ', abonnement: '🔁 ', resiliation: '✂ Dernier jour pour résilier : ', adhesion: '🪪 ', echeance: '📌 '}[e.type] || '';
-        out['ech-' + e.cle] = {titre: t + e.titre, date: e.date, journee: true, debut: '', fin: '', finDate: C.ajouterJours(e.date, 1), lieu: '', description: e.detail + '\nAjouté par Le Carnet de Soi.'};
+        out['ech-' + e.cle] = {titre: t + e.titre, date: e.date, journee: true, debut: '', fin: '', finDate: C.ajouterJours(e.date, 1), lieu: '', description: e.detail + '\nAjouté par Un chemin vers Soi.'};
       });
       return out;
     };

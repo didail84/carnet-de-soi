@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — 1.19.0 : rubrique « Lettres aux mairies »
+ * Un chemin vers Soi — 1.19.0 : rubrique « Lettres aux mairies »
  *   Mairies : communes autour de Châteauneuf-Miravail, Montfroc et Séderon (30 km), triées par distance, coordonnées des mairies
  *   Écrire : lettre type remplie pour chaque destinataire coché, PDF (une page par lettre, adresse pour enveloppe à fenêtre), mail, copie
  *   Suivi : demandes envoyées, réponses, relances, création du lieu (planning ou stage)

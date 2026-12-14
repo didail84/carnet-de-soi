@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — 1.13.0 : rubrique « Inscriptions Google Sheet » (option à cocher)
+ * Un chemin vers Soi — 1.13.0 : rubrique « Inscriptions Google Sheet » (option à cocher)
  *   Inscriptions : relire la feuille, réservations reconnues, lignes à vérifier, lignes effacées
  *   Envoyer par WhatsApp : lien de la feuille + places de la semaine, au groupe, à une ou plusieurs personnes
  *   Places dans la feuille : tableau des places restantes, écrit dans un onglet à part (option)

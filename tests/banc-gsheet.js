@@ -43,21 +43,21 @@ async function main() {
   verif(res.reservees === 3 && res.crees === 1, '3 réservations, 1 fiche créée');
   /* Écriture : refusée en lecture seule */
   const places = C.tableauPlaces(d, auj, 1, Date.parse('2026-12-11T17:05:00'));
-  r = await gs.ecrirePlaces({id: F.ID, onglet: 'Places – Carnet de Soi', valeurs: places}); verif(!r.ok && /lecture/.test(r.erreur), 'écriture refusée en lecture seule');
+  r = await gs.ecrirePlaces({id: F.ID, onglet: 'Places – Un chemin vers Soi', valeurs: places}); verif(!r.ok && /lecture/.test(r.erreur), 'écriture refusée en lecture seule');
   /* Connexion avec écriture, mais Google ne donne que la lecture */
   faux.E.limiterLecture = true;
   r = await gs.connecter({ecriture: true}); verif(r.ok && r.ecriture === false, 'écriture demandée mais refusée par le compte : signalé');
   faux.E.limiterLecture = false;
   r = await gs.connecter({ecriture: true}); verif(r.ok && r.ecriture === true, 'connexion avec écriture des places');
   r = await gs.ecrirePlaces({id: F.ID, onglet: 'Réponses au formulaire 1', ongletSource: 'Réponses au formulaire 1', valeurs: places}); verif(!r.ok && /différent/.test(r.erreur), 'jamais dans l’onglet des inscriptions');
-  r = await gs.ecrirePlaces({id: F.ID, onglet: 'Places – Carnet de Soi', valeurs: [['x'.repeat(5)]].concat(new Array(500).fill(['a']))}); verif(!r.ok, 'tableau trop grand refusé');
-  r = await gs.ecrirePlaces({id: F.ID, onglet: 'Places – Carnet de Soi', ongletSource: 'Réponses au formulaire 1', valeurs: places});
+  r = await gs.ecrirePlaces({id: F.ID, onglet: 'Places – Un chemin vers Soi', valeurs: [['x'.repeat(5)]].concat(new Array(500).fill(['a']))}); verif(!r.ok, 'tableau trop grand refusé');
+  r = await gs.ecrirePlaces({id: F.ID, onglet: 'Places – Un chemin vers Soi', ongletSource: 'Réponses au formulaire 1', valeurs: places});
   verif(r.ok && r.cree, 'onglet des places créé et rempli ' + (r.erreur || ''));
-  const ecrit = faux.E.feuilles[F.ID].onglets['Places – Carnet de Soi'];
+  const ecrit = faux.E.feuilles[F.ID].onglets['Places – Un chemin vers Soi'];
   verif(ecrit && ecrit.length === places.length && ecrit[1][6] === places[1][6] && ecrit[1][6] === '13 places', 'places écrites (13 places lundi : 14 moins la réservation de Claire)');
   verif(faux.E.feuilles[F.ID].onglets['Réponses au formulaire 1'].length === 4, 'les réponses de Sarah ne sont pas touchées');
-  r = await gs.ecrirePlaces({id: F.ID, onglet: 'Places – Carnet de Soi', ongletSource: 'Réponses au formulaire 1', valeurs: [['=HYPERLINK("http://x")']]});
-  verif(r.ok && faux.E.feuilles[F.ID].onglets['Places – Carnet de Soi'][0][0] === '=HYPERLINK("http://x")' && faux.E.appels.some((a) => /PUT/.test(a)), 'écriture brute (RAW) : jamais de formule exécutée');
+  r = await gs.ecrirePlaces({id: F.ID, onglet: 'Places – Un chemin vers Soi', ongletSource: 'Réponses au formulaire 1', valeurs: [['=HYPERLINK("http://x")']]});
+  verif(r.ok && faux.E.feuilles[F.ID].onglets['Places – Un chemin vers Soi'][0][0] === '=HYPERLINK("http://x")' && faux.E.appels.some((a) => /PUT/.test(a)), 'écriture brute (RAW) : jamais de formule exécutée');
   /* 1.14 : Gmail et Google Drive */
   const xlsx = Buffer.from('PK fichier excel de test').toString('base64');
   r = await gs.envoyerMail({destinataires: ['a@exemple.fr'], sujet: 'x', texte: 'y'}); verif(!r.ok && /Gmail n’est pas relié/.test(r.erreur), 'mail refusé sans droit d’envoi');

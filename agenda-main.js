@@ -1,6 +1,6 @@
 'use strict';
 /*
- * Le Carnet de Soi 1.7 — liaison directe avec Google Agenda ou Outlook (côté « main » seulement).
+ * Un chemin vers Soi 1.7 — liaison directe avec Google Agenda ou Outlook (côté « main » seulement).
  * - Connexion OAuth 2.0 « application de bureau » : le navigateur habituel s'ouvre, Sarah accepte,
  *   la réponse revient sur une petite adresse locale (127.0.0.1) avec PKCE et un code « state ».
  * - Les jetons et les identifiants d'application sont chiffrés par le système (safeStorage, DPAPI sous Windows)
@@ -30,7 +30,7 @@ const MAX_OPS = 500;
 const b64url = (buf) => Buffer.from(buf).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 function pageReponse(ok, texte) {
-  return '<!doctype html><html lang="fr"><meta charset="utf-8"><title>Le Carnet de Soi</title><body style="font-family:system-ui,sans-serif;background:#F6F4EF;color:#24302D;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">' +
+  return '<!doctype html><html lang="fr"><meta charset="utf-8"><title>Un chemin vers Soi</title><body style="font-family:system-ui,sans-serif;background:#F6F4EF;color:#24302D;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">' +
     '<div style="background:#fff;padding:32px 40px;border-radius:14px;box-shadow:0 4px 24px rgba(0,0,0,.08);max-width:460px;text-align:center"><div style="font-size:42px">' + (ok ? '✓' : '⚠') + '</div><h1 style="font-size:20px">' +
     (ok ? 'C’est fait !' : 'La connexion n’a pas abouti') + '</h1><p>' + texte + '</p></div></body></html>';
 }
@@ -125,10 +125,10 @@ function creer(deps) {
     const gerer = (req, res) => {
       const u = new URL(req.url, 'http://127.0.0.1');
       if (u.pathname !== '/' || (!u.searchParams.get('code') && !u.searchParams.get('error'))) { res.writeHead(404); res.end(); return; }
-      if (u.searchParams.get('state') !== stateAttendu) { res.writeHead(400, {'Content-Type': 'text/html; charset=utf-8'}); res.end(pageReponse(false, 'Réponse inattendue. Recommencez depuis Le Carnet de Soi.')); return; }
+      if (u.searchParams.get('state') !== stateAttendu) { res.writeHead(400, {'Content-Type': 'text/html; charset=utf-8'}); res.end(pageReponse(false, 'Réponse inattendue. Recommencez depuis Un chemin vers Soi.')); return; }
       const erreur = u.searchParams.get('error');
       res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8', Connection: 'close'});
-      res.end(pageReponse(!erreur, erreur ? (erreur === 'access_denied' ? 'Vous avez refusé l’accès. Rien n’a été changé.' : 'Erreur : ' + erreur) : 'Vous pouvez fermer cette page et revenir au Carnet de Soi.'));
+      res.end(pageReponse(!erreur, erreur ? (erreur === 'access_denied' ? 'Vous avez refusé l’accès. Rien n’a été changé.' : 'Erreur : ' + erreur) : 'Vous pouvez fermer cette page et revenir au logiciel Un chemin vers Soi.'));
       terminer(erreur ? new Error(erreur === 'access_denied' ? 'Accès refusé dans le navigateur.' : 'Erreur de connexion : ' + erreur) : null, u.searchParams.get('code'));
     };
     const s4 = http.createServer(gerer);
@@ -240,19 +240,19 @@ function creer(deps) {
     try { return await fn(); } catch (e) { return {ok: false, erreur: e.message, deconnecte: e.code === 'deconnecte'}; }
   }
 
-  /* ---------- Calendrier dédié « Yoga — Carnet de Soi » ---------- */
+  /* ---------- Calendrier dédié « Yoga — Un chemin vers Soi » ---------- */
   async function preparer(o) {
     return sur(async () => {
       await charger();
       const f = etat.fournisseur, C = conf(f); if (!C) return {ok: false, erreur: 'Agenda non connecté.'};
-      const nom = String((o && o.nom) || 'Yoga — Carnet de Soi').slice(0, 100);
+      const nom = String((o && o.nom) || 'Yoga — Un chemin vers Soi').slice(0, 100);
       const voulu = (o && o.calendrierId) || etat.calendrierId;
       if (voulu) {
         const v = await appel('GET', f === 'google' ? C.api + '/calendars/' + encodeURIComponent(voulu) : C.api + '/me/calendars/' + encodeURIComponent(voulu));
         if (v.ok) { etat.calendrierId = voulu; await sauver(); return {ok: true, calendrierId: voulu, cree: false}; }
         if (v.statut !== 404 && v.statut !== 410) return {ok: false, erreur: erreurLisible(v.statut, v.json)};
       }
-      const r = f === 'google' ? await appel('POST', C.api + '/calendars', {summary: nom, timeZone: 'Europe/Paris', description: 'Rendez-vous de yoga envoyés par Le Carnet de Soi.'})
+      const r = f === 'google' ? await appel('POST', C.api + '/calendars', {summary: nom, timeZone: 'Europe/Paris', description: 'Rendez-vous de yoga envoyés par Un chemin vers Soi.'})
         : await appel('POST', C.api + '/me/calendars', {name: nom});
       if (!r.ok || !r.json.id) return {ok: false, erreur: 'Création du calendrier impossible : ' + erreurLisible(r.statut, r.json)};
       etat.calendrierId = r.json.id; await sauver();
@@ -293,7 +293,7 @@ function creer(deps) {
     });
   }
 
-  /* ---------- Ce que contient le calendrier dédié : [{id, cle}] (cle = repère du Carnet de Soi, '' si ajouté à la main) ---------- */
+  /* ---------- Ce que contient le calendrier dédié : [{id, cle}] (cle = repère du logiciel Un chemin vers Soi, '' si ajouté à la main) ---------- */
   const CLE_OUTLOOK = 'String {66f5a359-4659-4830-9070-00047ec6ac6e} Name carnetCle';
   async function lister(o) {
     return sur(async () => {

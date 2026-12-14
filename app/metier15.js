@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — règles de la version 1.5 (sans interface, testées sous Node)
+ * Un chemin vers Soi — règles de la version 1.5 (sans interface, testées sous Node)
  * ------------------------------------------------------------------
  * Réglages (valeurs par défaut, bornes, choix possibles, export/import), page d'accueil,
  * phrase du jour, export du planning vers un agenda (.ics), anniversaires,
@@ -134,10 +134,10 @@
     if (section) delete d.reglages[section]; else d.reglages = {};
     C.appliquerReglages(d);
   };
-  C.exporterReglages = function (d) { return JSON.stringify({logiciel: 'Le Carnet de Soi', contenu: 'réglages', reglages: C.reglages(d)}, null, 2); };
+  C.exporterReglages = function (d) { return JSON.stringify({logiciel: 'Un chemin vers Soi', contenu: 'réglages', reglages: C.reglages(d)}, null, 2); };
   C.importerReglages = function (d, texte) {
     var o; try { o = JSON.parse(texte); } catch (e) { throw new Error('Fichier de réglages illisible'); }
-    if (!o || o.contenu !== 'réglages' || !o.reglages) throw new Error('Ce fichier ne contient pas de réglages du Carnet de Soi');
+    if (!o || o.contenu !== 'réglages' || !o.reglages) throw new Error('Ce fichier ne contient pas de réglages du logiciel Un chemin vers Soi');
     var n = 0, refus = 0, essai = JSON.parse(JSON.stringify(d.reglages || {}));
     var tmp = {reglages: {}};
     Object.keys(C.REGLAGES_DEFAUT).forEach(function (s) {
@@ -313,7 +313,7 @@
     opts = opts || {};
     var debut = opts.debut || C.dateISO(new Date()), finP = opts.fin || C.ajouterJours(debut, 120);
     var stamp = (opts.maintenant || new Date().toISOString()).replace(/[-:]/g, '').replace(/\.\d+/, '').slice(0, 15) + 'Z';
-    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Le Carnet de Soi//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + C.icsTexte((d.asso && d.asso.nom) || 'Yoga'), 'X-WR-TIMEZONE:Europe/Paris',
+    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Un chemin vers Soi//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + C.icsTexte((d.asso && d.asso.nom) || 'Yoga'), 'X-WR-TIMEZONE:Europe/Paris',
       'BEGIN:VTIMEZONE', 'TZID:Europe/Paris', 'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0200', 'TZNAME:CEST', 'DTSTART:19700329T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
       'BEGIN:STANDARD', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'TZNAME:CET', 'DTSTART:19701025T030000', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD', 'END:VTIMEZONE'];
     var n = 0;

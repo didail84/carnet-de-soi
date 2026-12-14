@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — 1.21.0 : créateur de fiches d'exercice et récupération sur Internet (sans interface, testé sous Node)
+ * Un chemin vers Soi — 1.21.0 : créateur de fiches d'exercice et récupération sur Internet (sans interface, testé sous Node)
  *  1. fiche en blocs (objectif, matériel, étapes, postures dessinées, respiration, durée, précautions, variantes, à retenir, photo, texte) ;
  *  2. six modèles de départ ; 3. lecture d'une page ou d'un PDF récupéré, et fiche réécrite par l'assistant ;
  *  4. images libres de Wikimedia Commons avec la mention de l'auteur ; 5. droits avant de distribuer ; 6. favorites, mots-clés, recherche.

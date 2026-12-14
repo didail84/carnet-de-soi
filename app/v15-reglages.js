@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — écrans de la version 1.5 (partie 2) : la zone Réglages et l'application des réglages
+ * Un chemin vers Soi — écrans de la version 1.5 (partie 2) : la zone Réglages et l'application des réglages
  * ------------------------------------------------------------------
  * Onglets : Association et tarifs (écran d'origine), Apparence, Accueil, Impression et scan, Cours et cartes,
  * Rappels, Documents PDF, Mode « en cours », Sauvegarde et sécurité, Raccourcis clavier, Remise à zéro.
@@ -235,7 +235,7 @@
     'v15r-deplier': function () { V.toutDeplier(); O.toast('Toutes les sections sont dépliées', 'ok'); },
     'v15r-touche': function (el) { capturer(el.dataset.l); },
     'v15r-touche-defaut': function (el) { var l = el.dataset.l; O.modifier(function (d) { var x = Object.assign({}, (d.reglages && d.reglages.raccourcis) || {}); delete x[l]; d.reglages.raccourcis = x; }, 'Raccourci d’origine remis'); V.appliquer(); U.rendre(); },
-    'v15r-exporter': function () { if (O.horsCadre()) Socle.exports.telecharger('reglages-carnet-de-soi.json', new Blob([CDS.exporterReglages(D())], {type: 'application/json'})); },
+    'v15r-exporter': function () { if (O.horsCadre()) Socle.exports.telecharger('reglages-un-chemin-vers-soi.json', new Blob([CDS.exporterReglages(D())], {type: 'application/json'})); },
     'v15r-reinit': function () {
       var s = document.getElementById('rg-section').value, nom = s ? V.ONGLETS.filter(function (o) { return o[0] === s; })[0][1] : 'tous les réglages';
       Socle.ui.confirmer('Remettre d’origine : ' + nom + ' ?', function () {
@@ -249,7 +249,7 @@
       var media = document.getElementById('usb-media').checked, z = document.getElementById('usb-res'), jour = O.auj();
       el.disabled = true; z.innerHTML = '<p class="compte">Préparation de la copie…</p>';
       Promise.all([S.sauvegarde.exporterTexte(), media && window.MEDIA ? MEDIA.exporter() : null]).then(function (t) {
-        var f = [{nom: 'carnet-de-soi-' + jour + '.json', texte: t[0]}]; if (t[1]) f.push({nom: 'carnet-de-soi-documents-photos-' + jour + '.json', texte: t[1]});
+        var f = [{nom: 'un-chemin-vers-soi-' + jour + '.json', texte: t[0]}]; if (t[1]) f.push({nom: 'un-chemin-vers-soi-documents-photos-' + jour + '.json', texte: t[1]});
         if (!M) { f.forEach(function (x) { Socle.exports.telecharger(x.nom, new Blob([x.texte], {type: 'application/json'})); }); z.innerHTML = '<p class="compte">Fichier(s) téléchargé(s) : déplacez-les sur la clé USB.</p>'; return; }
         return M.copieCle(f).then(function (r) {
           if (r.annule) { z.innerHTML = ''; return; }

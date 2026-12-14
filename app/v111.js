@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — 1.11.0 : rubrique « Organiser un stage »
+ * Un chemin vers Soi — 1.11.0 : rubrique « Organiser un stage »
  * Lieu (prêt ou location), repas, couchage, programme, intervenants, prix réparti,
  * tâches, matériel à emporter, documents pour les participants, bilan.
  */

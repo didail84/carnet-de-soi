@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — cas de référence du contrôle qualité
+ * Un chemin vers Soi — cas de référence du contrôle qualité
  * ------------------------------------------------------------------
  *  A. Valeurs de référence recopiées À LA MAIN : tarifs du site de l'association
  *     (page Tarifs, relevée le 09/12/2026) et calendrier scolaire officiel zone B 2026-2027.
@@ -17,7 +17,7 @@
   if (!Q || !C) return;
 
   Q.config({
-    logiciel: 'Le Carnet de Soi',
+    logiciel: 'Un chemin vers Soi',
     version: (window.QUALITE_JOURNAL && window.QUALITE_JOURNAL[0] && window.QUALITE_JOURNAL[0].version) || '1.0.0',
     depot: 'didail84/carnet-de-soi',
     couleur: '#4A7C6F',
@@ -1147,7 +1147,8 @@
     t.egal([C.heureParis('2026-12-15T09:00:00Z'), C.heureParis('2026-07-15T09:00:00Z'), C.heureParis('2026-03-29T00:30:00Z'), C.heureParis('2026-03-29T01:30:00Z'), C.heureParis('2026-12-15T10:00:00+01:00')], ['2026-12-15T10:00', '2026-07-15T11:00', '2026-03-29T01:30', '2026-03-29T03:30', '2026-12-15T10:00'], 'heure de Paris (hiver, été, nuit du changement d’heure)');
     t.egal([C.heureParis('2026-12-15T10:00:00.0000000', 'Europe/Paris'), C.heureParis('2026-12-15T09:00:00.0000000', 'UTC'), C.heureParis('n’importe quoi'), C.heureParis(null)], ['2026-12-15T10:00', '2026-12-15T10:00', null, null], 'heures d’Outlook');
     t.egal(C.lireOccupes('google', {calendars: {primary: {busy: [{start: '2026-12-15T12:00:00Z', end: '2026-12-15T13:00:00Z'}, {start: '2026-12-15T08:00:00Z', end: '2026-12-15T09:00:00Z'}, {start: 'x', end: 'y'}]}, moi: {busy: [{start: '2026-12-15T15:00:00Z', end: '2026-12-15T16:00:00Z'}]}}}, 'moi'), [{debut: '2026-12-15T09:00', fin: '2026-12-15T10:00'}, {debut: '2026-12-15T13:00', fin: '2026-12-15T14:00'}], 'occupé Google (rangé, sans notre calendrier)');
-    t.egal(C.lireOccupes('outlook', {value: [{showAs: 'free', start: {dateTime: '2026-12-15T09:00:00', timeZone: 'Europe/Paris'}, end: {dateTime: '2026-12-15T10:00:00', timeZone: 'Europe/Paris'}}, {showAs: 'busy', categories: ['Carnet de Soi'], start: {dateTime: '2026-12-15T11:00:00', timeZone: 'Europe/Paris'}, end: {dateTime: '2026-12-15T12:00:00', timeZone: 'Europe/Paris'}}, {showAs: 'tentative', start: {dateTime: '2026-12-15T14:00:00', timeZone: 'Europe/Paris'}, end: {dateTime: '2026-12-15T15:00:00', timeZone: 'Europe/Paris'}}]}).length, 1, 'occupé Outlook (sans le « libre » ni nos propres rendez-vous)');
+    t.egal(C.lireOccupes('outlook', {value: [{showAs: 'free', start: {dateTime: '2026-12-15T09:00:00', timeZone: 'Europe/Paris'}, end: {dateTime: '2026-12-15T10:00:00', timeZone: 'Europe/Paris'}}, {showAs: 'busy', categories: ['Un chemin vers Soi'], start: {dateTime: '2026-12-15T11:00:00', timeZone: 'Europe/Paris'}, end: {dateTime: '2026-12-15T12:00:00', timeZone: 'Europe/Paris'}}, {showAs: 'tentative', start: {dateTime: '2026-12-15T14:00:00', timeZone: 'Europe/Paris'}, end: {dateTime: '2026-12-15T15:00:00', timeZone: 'Europe/Paris'}}]}).length, 1, 'occupé Outlook (sans le « libre » ni nos propres rendez-vous)');
+    t.egal(C.lireOccupes('outlook', {value: [{showAs: 'busy', categories: ['Carnet de Soi'], start: {dateTime: '2026-12-15T11:00:00', timeZone: 'Europe/Paris'}, end: {dateTime: '2026-12-15T12:00:00', timeZone: 'Europe/Paris'}}, {showAs: 'busy', categories: ['Perso'], start: {dateTime: '2026-12-15T14:00:00', timeZone: 'Europe/Paris'}, end: {dateTime: '2026-12-15T15:00:00', timeZone: 'Europe/Paris'}}]}).length, 1, '1.22 : rendez-vous de l’ancien nom (« Carnet de Soi ») reconnus comme les nôtres');
     d.agendaSync.occupes = [{debut: '2027-01-12T22:00', fin: '2027-01-13T02:00'}, {debut: 'bidon', fin: 3}];
     t.egal([C.occupesDuJour(d, '2027-01-12'), C.occupesDuJour(d, '2027-01-13')], [[{debut: 1320, fin: 1440}], [{debut: 0, fin: 120}]], 'occupé sur deux jours, entrée abîmée ignorée');
     C.oublierLiaison(d); t.egal([d.agendaSync.liens, d.agendaSync.occupes, d.agendaSync.calendrierId], [{}, [], ''], 'délier : tout est oublié');
@@ -1850,7 +1851,7 @@
     var tp = C.tableauPlaces(d, '2026-12-14', 1, new Date(2026, 11, 14, 9, 5).getTime());
     t.egal(tp[0].join('|'), 'Date|Jour|Heure|Cours|Lieu|Places restantes|État', 'titres du tableau des places');
     t.egal(tp[2].join('|'), '15/12/2026|Mardi|10h|Hatha doux|Salle de Noyers-sur-Jabron|0|COMPLET (1 en attente)', 'ligne du mardi');
-    t.egal(tp[tp.length - 1][0], 'Mis à jour par Le Carnet de Soi le 14/12/2026 à 09h05', 'date de mise à jour');
+    t.egal(tp[tp.length - 1][0], 'Mis à jour par Un chemin vers Soi le 14/12/2026 à 09h05', 'date de mise à jour');
     t.vrai(tp.every(function (l) { return l.length === 7; }), 'toutes les lignes ont 7 cases');
   }, {groupe: 'B. Double calcul'});
 
@@ -2989,7 +2990,7 @@
     t.egal(C.dateBienvenue('2026-12-14') + ' | ' + C.dateBienvenue('2027-01-01') + ' | ' + C.dateBienvenue('2028-02-29'), 'lundi 14 décembre 2026 | vendredi 1er janvier 2027 | mardi 29 février 2028', 'date en toutes lettres');
     t.egal(C.dateBienvenue('n’importe quoi'), '', 'date illisible');
     var e = C.exemple(), b = C.bienvenue(e, '2026-10-15', 19);
-    t.egal(b.titre + ' | ' + b.sousTitre + ' | ' + b.salut, 'Bienvenue Sarah | dans ton Carnet de Soi | Bonsoir Sarah, nous sommes jeudi 15 octobre 2026.', 'textes');
+    t.egal(b.titre + ' | ' + b.sousTitre + ' | ' + b.salut, 'Bienvenue Sarah | sur ton application « Un chemin vers Soi » | Bonsoir Sarah, nous sommes jeudi 15 octobre 2026.', 'textes');
     t.egal(b.lignes[0], '1 séance aujourd’hui à 18 h (Hatha doux)', 'séance du jour (exemple)');
     /* Double calcul : nombre de séances non annulées de la date, compté ici à part */
     var jours = {}; e.seances.forEach(function (s) { if (!s.annulee) jours[s.date] = (jours[s.date] || 0) + 1; });

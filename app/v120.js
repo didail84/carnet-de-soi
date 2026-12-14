@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — 1.20.0 : ouverture du logiciel
+ * Un chemin vers Soi — 1.20.0 : ouverture du logiciel
  *   - fenêtre de bienvenue à chaque ouverture (Réglages › Accueil) ;
  *   - taille de la fenêtre au lancement (Réglages › Apparence), F11 pour le plein écran, bouton pour en sortir.
  */

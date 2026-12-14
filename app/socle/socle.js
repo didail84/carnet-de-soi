@@ -416,17 +416,17 @@
     supprimer: async function (id) { S.stock.ecrire('instantanes', S.stock.lire('instantanes', []).filter(function (y) { return y.meta.id !== id; })); }
   };
   var disque = {
-    lister: async function () { return (await pont().listerSauvegardes(S.conf.logiciel)) || []; },
+    lister: async function () { return (await pont().listerSauvegardes(S.conf.dossier || S.conf.logiciel)) || []; },
     ecrire: async function (meta, texte) {
-      await pont().ecrireSauvegarde(S.conf.logiciel, meta.fichier, texte, JSON.stringify(meta));
+      await pont().ecrireSauvegarde(S.conf.dossier || S.conf.logiciel, meta.fichier, texte, JSON.stringify(meta));
       var dossier2 = S.stock.lire('sauvegarde-dossier2', '');
       if (dossier2 && pont().copierVers) {
-        try { await pont().copierVers(dossier2, S.conf.logiciel, meta.fichier, texte); }
+        try { await pont().copierVers(dossier2, S.conf.dossier || S.conf.logiciel, meta.fichier, texte); }
         catch (e) { if (S.notifications) S.notifications.ajouter('Copie de sauvegarde impossible vers ' + dossier2, 'warn'); }
       }
     },
-    lire: async function (id) { return pont().lireSauvegarde(S.conf.logiciel, id); },
-    supprimer: async function (id) { return pont().supprimerSauvegarde(S.conf.logiciel, id); }
+    lire: async function (id) { return pont().lireSauvegarde(S.conf.dossier || S.conf.logiciel, id); },
+    supprimer: async function (id) { return pont().supprimerSauvegarde(S.conf.dossier || S.conf.logiciel, id); }
   };
   function cible() { return pont() && pont().ecrireSauvegarde ? disque : navigateur; }
   B._cible = cible;
@@ -473,7 +473,7 @@
   /* Remet les données d'un instantané (texte JSON) */
   B._appliquer = function (inst) {
     if (!inst || inst.format !== FORMAT || !inst.donnees) throw new Error('Ce fichier n’est pas une sauvegarde reconnue');
-    if (inst.meta && inst.meta.logiciel && inst.meta.logiciel !== S.conf.logiciel)
+    if (inst.meta && inst.meta.logiciel && inst.meta.logiciel !== S.conf.logiciel && (S.conf.anciensNoms || []).indexOf(inst.meta.logiciel) < 0)
       throw new Error('Cette sauvegarde vient de « ' + inst.meta.logiciel + ' », pas de « ' + S.conf.logiciel + ' »');
     var H = S.historique; if (H) H._enCours = true;
     try {
@@ -1803,6 +1803,7 @@
       return C.modifier('logiciels.json', {logiciels: {}}, function (r) {
         r.logiciels = r.logiciels || {};
         var ancien = r.logiciels[S.conf.logiciel] || {};
+        (S.conf.anciensNoms || []).forEach(function (n) { if (n !== S.conf.logiciel && r.logiciels[n]) { ancien = Object.assign({}, r.logiciels[n], ancien); delete r.logiciels[n]; } });
         r.logiciels[S.conf.logiciel] = Object.assign({}, ancien, C.moi(), i ? {chemin: i.chemin, appli: i.appli, systeme: i.systeme} : {});
         return r;
       });

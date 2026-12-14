@@ -1,14 +1,14 @@
 @echo off
 chcp 65001 >nul
-title Installation du Carnet de Soi
+title Installation de Un chemin vers Soi
 echo.
 echo  ==========================================================
-echo     Le Carnet de Soi - installation sur Windows
+echo     Un chemin vers Soi - installation sur Windows
 echo  ==========================================================
 echo.
 echo  Ce programme fabrique l'installateur a partir du code source.
 echo  En temps normal, il est plus simple de telecharger le fichier
-echo  CarnetDeSoi-...-win-x64.exe sur la page des versions :
+echo  UnCheminVersSoi-...-win-x64.exe sur la page des versions :
 echo  https://github.com/didail84/carnet-de-soi/releases
 echo.
 where node >nul 2>nul

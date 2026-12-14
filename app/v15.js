@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — écrans de la version 1.5 (partie 1)
+ * Un chemin vers Soi — écrans de la version 1.5 (partie 1)
  * ------------------------------------------------------------------
  * Accueil dans le style du site, flèches fleurs, impression avec aperçu, numérisation (scanner, fichier,
  * photo redressée), documents des adhérents, pointage à gros boutons, export agenda, aide de chaque écran,
@@ -348,7 +348,7 @@
         var k = Math.min(L / im.width, Hh / im.height), w = im.width * k, h = im.height * k;
         doc.addImage(pages[i], 'JPEG', (L - w) / 2, (Hh - h) / 2, w, h);
       });
-      doc.setProperties({title: 'Document numérisé', creator: 'Le Carnet de Soi'});
+      doc.setProperties({title: 'Document numérisé', creator: 'Un chemin vers Soi'});
       return doc.output('blob');
     });
   }

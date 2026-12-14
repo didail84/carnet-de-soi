@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — règles de la version 1.8 : WhatsApp (sans interface, testées sous Node)
+ * Un chemin vers Soi — règles de la version 1.8 : WhatsApp (sans interface, testées sous Node)
  * ------------------------------------------------------------------
  * Numéros au format WhatsApp, liens « wa.me » avec un message déjà écrit, réglage du numéro
  * de la personne qui aide (jamais écrit dans le code : le dépôt est public).

@@ -1,6 +1,6 @@
 'use strict';
 /*
- * Le Carnet de Soi 1.12 — HelloAsso (côté « main » seulement).
+ * Un chemin vers Soi 1.12 — HelloAsso (côté « main » seulement).
  * - Identifiants de l'API (client ID + secret) et nom court de l'association, chiffrés par le système
  *   (safeStorage, DPAPI sous Windows) : jamais dans la page, ni dans les données, ni dans les sauvegardes.
  * - Jeton OAuth 2.0 « client_credentials » (30 minutes), gardé en mémoire seulement.

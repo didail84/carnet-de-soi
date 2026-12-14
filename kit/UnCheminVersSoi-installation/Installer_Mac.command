@@ -1,8 +1,8 @@
 #!/bin/bash
-# Le Carnet de Soi — installation sur Mac (double-clic)
+# Un chemin vers Soi — installation sur Mac (double-clic)
 cd "$(dirname "$0")" || exit 1
 echo ""
-echo "  Le Carnet de Soi — installation sur Mac"
+echo "  Un chemin vers Soi — installation sur Mac"
 echo "  ---------------------------------------"
 echo "  Plus simple : télécharger le fichier .dmg sur https://github.com/didail84/carnet-de-soi/releases"
 echo ""

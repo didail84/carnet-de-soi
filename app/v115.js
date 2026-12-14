@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — 1.15.0 : suivi des envois
+ * Un chemin vers Soi — 1.15.0 : suivi des envois
  *   Contacter › Suivi des envois : liste des campagnes, fiche d'une campagne (réponses, effets, relance, Excel)
  *   Statistiques › Analyse et stratégie : section « Messages et sondages »
  *   Réponses aux mails repérées dans Gmail (en-têtes seulement), refus daté sur la fiche

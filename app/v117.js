@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — 1.17.0 : rubrique « Échéances »
+ * Un chemin vers Soi — 1.17.0 : rubrique « Échéances »
  *   À traiter : alertes (péremption, matériel, abonnements, résiliation, adhésions) — Vu, Reporter, Renouvelé
  *   Calendrier : tout ce qui arrive dans les 12 mois, filtré par type
  *   Abonnements : liste, fiche, renouvellement (+ dépense), coût annuel

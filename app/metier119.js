@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — 1.19.0 : lettres pour demander une salle ou un gîte (sans interface, testé sous Node)
+ * Un chemin vers Soi — 1.19.0 : lettres pour demander une salle ou un gîte (sans interface, testé sous Node)
  *  1. annuaire des mairies autour de Châteauneuf-Miravail, Montfroc et Séderon (rayon réglable, 30 km par défaut, 04 · 05 · 26 · 84) ;
  *  2. lettres types modifiables (salle pour les cours, stage, prêt gratuit, gîte communal, séminaire, gîte privé, relance, remerciement) ;
  *  3. lettre prête à envoyer (mail, courrier), une par mairie pour un envoi groupé ;

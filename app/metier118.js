@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — 1.18.0 : statistiques du site internet (sans interface, testé sous Node)
+ * Un chemin vers Soi — 1.18.0 : statistiques du site internet (sans interface, testé sous Node)
  *  1. liaison : Koko Analytics (extension WordPress, sans cookies) par le compte WordPress déjà relié ; option Google Analytics ;
  *  2. visiteurs et pages vues par jour, semaine, mois, saison, comparés à la période précédente ; visiteurs en ce moment ;
  *  3. pages les plus vues ; 4. d'où viennent les visiteurs ; 5. croisements (publications, envois, stages, adhésions), conseils ;

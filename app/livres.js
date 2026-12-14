@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — livres et ressources gratuites de la bibliothèque
+ * Un chemin vers Soi — livres et ressources gratuites de la bibliothèque
  * ------------------------------------------------------------------
  * Livres : chaque ISBN a été vérifié le 10 décembre 2026 sur une notice de libraire ou de bibliothèque.
  * Liens : fiche Open Library (couverture, résumé, éditions), Google Livres (aperçu quand l'éditeur le permet),

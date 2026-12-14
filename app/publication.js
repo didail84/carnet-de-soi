@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — publication sur le site et les réseaux (règles, sans réseau)
+ * Un chemin vers Soi — publication sur le site et les réseaux (règles, sans réseau)
  * ------------------------------------------------------------------
  * Ce fichier prépare tout ce qui part sur Internet : versions du texte pour chaque réseau,
  * contrôles (longueurs, nombre de hashtags, dates), et les requêtes exactes (adresse, en-têtes, contenu).

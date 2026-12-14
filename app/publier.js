@@ -1,5 +1,5 @@
 /*
- * Le Carnet de Soi — Publier : écrire une fois, envoyer sur le site, Facebook et Instagram (TikTok préparé)
+ * Un chemin vers Soi — Publier : écrire une fois, envoyer sur le site, Facebook et Instagram (TikTok préparé)
  * ------------------------------------------------------------------
  * Les règles et les requêtes sont dans publication.js (PUB). Ici : l'écran, les comptes, l'envoi.
  * L'envoi passe par l'application installée (window.carnetWeb) ; les mots de passe et jetons sont chiffrés
@@ -231,7 +231,7 @@
   function vueComptes() {
     var c = comptes(), s = c.site || {}, m = c.meta || {}, cad = !enLigne();
     return (cad ? '<div class="carte"><b>Les comptes se connectent depuis l’application installée.</b></div>' : '') +
-      '<div class="grille g2"><div class="carte"><h3>Site internet (WordPress)</h3><p class="compte">Dans l’administration du site : <b>Comptes › Profil › Mots de passe d’application</b>, tapez « Carnet de Soi » puis « Ajouter ». Copiez le mot de passe affiché (24 lettres) ici. Votre mot de passe habituel n’est jamais demandé.</p>' +
+      '<div class="grille g2"><div class="carte"><h3>Site internet (WordPress)</h3><p class="compte">Dans l’administration du site : <b>Comptes › Profil › Mots de passe d’application</b>, tapez « Un chemin vers Soi » puis « Ajouter ». Copiez le mot de passe affiché (24 lettres) ici. Votre mot de passe habituel n’est jamais demandé.</p>' +
       '<div class="form">' + champ({k: 'site', label: 'Adresse du site', val: s.site || D().asso.site || 'https://yoga-therapie-04.fr'}) + champ({k: 'utilisateur', label: 'Identifiant WordPress', val: s.utilisateur}) +
       champ({k: 'motDePasse', label: 'Mot de passe d’application', ph: s.ok ? '•••• enregistré (laisser vide pour le garder)' : 'xxxx xxxx xxxx xxxx xxxx xxxx'}) +
       '<div class="btns"><button class="btn prim" data-act="pub-wp-tester"' + (cad ? ' disabled' : '') + '>Tester et enregistrer</button>' + (s.ok ? '<button class="btn" data-act="pub-wp-oublier">Déconnecter</button>' : '') + '</div>' +
