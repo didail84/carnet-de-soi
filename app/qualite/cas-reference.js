@@ -3933,6 +3933,15 @@
     t.egal([C.scoreVoix({name: 'Google français', lang: 'fr-FR'}), C.scoreVoix({name: 'Amélie', lang: 'fr-CA'}), C.scoreVoix({name: 'Hortense', lang: 'fr-FR'})].join(), '50,49,40', 'scores : Google 40 + 10, Amélie 45 + 4, Hortense 30 + 10');
   }, {groupe: 'A. Valeurs de référence'});
 
+  Q.cas('1.29 : « Suivant » entre les parties et durées annoncées (à la main)', function (t) {
+    if (!C.chapitreSuivantVisite) return t.vrai(false, 'module 1.29 absent');
+    t.egal(['mot', 'presentation', 'accueil', 'sauvegarde', 'aide', 'nouveautes', 'inconnu'].map(function (x) { return C.chapitreSuivantVisite(x) || '-'; }).join(), 'presentation,accueil,adherents,aide,-,-,-', 'mot de Noël → présentation → chapitres dans l’ordre ; rien après le dernier');
+    t.egal(C.dureeAnnonceeVisite({etapes: [{texte: 'Bonjour Sarah !'}]}, 1), 3, '15 caractères / 13,3 + respiration 0,45 s + 1 s d’écran = 2,58 → 3 s');
+    t.egal(C.dureeAnnonceeVisite({etapes: [{texte: new Array(134).join('a')}]}, 1), 11, '133 caractères sans point : 10 s + 0,2 + 1 = 11,2 → 11 s');
+    t.egal(C.dureeAnnonceeVisite({etapes: [{texte: new Array(134).join('a')}]}, 2), 7, 'vitesse bornée à 1,6 : 133 / 21,28 = 6,25 + 0,2 + 1 = 7,45 → 7 s');
+    t.egal([0, 7, 22, 54, 55, 75, 89, 151].map(C.texteDureeVisite).join(' | '), '5 s | 5 s | 20 s | 55 s | 1 min | 1 min 30 | 1 min 30 | 2 min 30', 'durée écrite : par 5 s sous la minute, par 30 s au-delà');
+  }, {groupe: 'A. Valeurs de référence'});
+
   /* ================================================================
      D. CAS RÉELS
      ================================================================ */

@@ -1,6 +1,6 @@
 /*
  * Un chemin vers Soi — 1.27.0 : la visite parlée (contenu et règles, sans interface, testé sous Node)
- *   Une présentation d'une minute, puis un chapitre par grande partie du logiciel.
+ *   Une présentation courte, puis un chapitre par grande partie du logiciel.
  *   Chaque étape : la rubrique à ouvrir (vue, onglet), ce qu'il faut entourer (cible), le texte lu à voix haute.
  */
 (function (racine) {
@@ -14,7 +14,7 @@
 
   var N = 'nav'; /* cible spéciale : le bouton de la rubrique dans le menu de gauche */
   C.VISITE_CHAPITRES = [
-    {id: 'presentation', titre: 'À quoi sert le logiciel', resume: 'La présentation en une minute', etapes: [
+    {id: 'presentation', titre: 'À quoi sert le logiciel', resume: 'Le logiciel en bref', etapes: [
       {vue: 'tableau', texte: 'Bonjour ! Un chemin vers Soi est le carnet de bord de l’association de yoga. Tout est rangé ici, sur cet ordinateur, et tout marche même sans Internet.'},
       {vue: 'adherents', cible: N, texte: 'Les adhérents : leurs coordonnées, leur adhésion de la saison et leurs cartes de séances, qui se décomptent toutes seules.'},
       {vue: 'calendrier', cible: N, texte: 'Le calendrier : les cours de la semaine, les accompagnements, les stages et les formations, au même endroit.'},
@@ -162,6 +162,27 @@
     var l = (voix || []).filter(function (v) { return C.scoreVoix(v) >= 0; });
     if (choisie) { var c = l.filter(function (v) { return v.name === choisie; })[0]; if (c) return c; }
     return l.slice().sort(function (a, b) { return C.scoreVoix(b) - C.scoreVoix(a) || String(a.name).localeCompare(String(b.name)); })[0] || null;
+  };
+  /* =================================================================== 1.29 : un bouton « Suivant » entre les parties, durées annoncées */
+  /* Ordre des parties : le mot de Noël (s'il y en a un), la présentation, puis les chapitres */
+  C.chapitreSuivantVisite = function (id) {
+    if (id === 'mot') return 'presentation';
+    if (id === 'nouveautes') return null;
+    var l = C.VISITE_CHAPITRES.map(function (c) { return c.id; }), k = l.indexOf(id);
+    return k >= 0 && k < l.length - 1 ? l[k + 1] : null;
+  };
+  /* Durée annoncée à l'écran : environ 13,3 caractères par seconde (voix à 0,95), les respirations et 1 s par changement d'écran */
+  C.dureeAnnonceeVisite = function (ch, vitesse) {
+    var v = +vitesse; if (!isFinite(v) || v <= 0) v = 1; v = Math.max(0.6, Math.min(1.6, v));
+    return Math.round((ch && ch.etapes || []).reduce(function (s, e) {
+      return s + String(e.texte || '').length / (14 * 0.95 * v) + C.phrasesVoix(e.texte).reduce(function (a, p) { return a + p.pause; }, 0) / 1000 + 1;
+    }, 0));
+  };
+  C.texteDureeVisite = function (sec) {
+    sec = Math.max(0, Math.round(+sec || 0));
+    if (sec < 55) return Math.max(5, Math.round(sec / 5) * 5) + ' s';
+    var t = Math.round(sec / 30) * 30, m = Math.floor(t / 60), r = t % 60;
+    return m + ' min' + (r ? ' ' + r : '');
   };
   if (C.GUIDES && !C.GUIDES.some(function (g) { return g.id === 'visite-parlee'; })) C.GUIDES.splice(C.GUIDES.length - 1, 0,
     {id: 'visite-parlee', q: 'Comment revoir la visite parlée ?', mots: 'visite parlee voix presentation decouvrir tutoriel apprendre demarrage', etapes: ['Aide › carte « Visite parlée » : « La présentation » ou « Choisir un chapitre ».', 'Cochez « Proposer la visite à chaque démarrage » pour la retrouver à chaque ouverture.'], aller: {vue: 'aide'}});

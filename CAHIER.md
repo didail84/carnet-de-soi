@@ -59,6 +59,10 @@ Un seul calendrier. 1 calendrier jour / semaine / mois (cours, stages, accompagn
 
 Didier a choisi les trois usages : Sarah le contacte (« Besoin d’aide ? » par WhatsApp), Sarah écrit à ses adhérents (bouton sur chaque fiche, et WhatsApp dans tous les messages prêts : déplacement, annulation, place libérée, rappels, communication, disponibilités), et « Contacter le créateur » dans le socle commun (socle 3.2.0) pour toute la gamme.
 
+## Version 1.29.0 (14 décembre 2026 : « Suivant » entre les parties de la visite)
+
+Demande de Didier : entre le message lu, la présentation et chaque chapitre, un bouton « Suivant ». Fin de partie → écran « ✓ Titre — Ensuite : … (durée) » avec « ▶ Suivant », « Choisir un chapitre », « Terminer » ; rien n'enchaîne tout seul d'une partie à l'autre (`C.chapitreSuivantVisite` : mot → présentation → chapitres). Durées annoncées corrigées (`C.dureeAnnonceeVisite`, ≈ 13,3 caractères/s + respirations + 1 s par écran ; `C.texteDureeVisite`) : mot 1 min, présentation 1 min 30, chapitres 30-50 s, tout ≈ 7 min 30.
+
 ## Version 1.28.0 (14 décembre 2026 : le mot de Noël, voix plus naturelle)
 
 Demande : un message de vœux pour Sarah au début de la visite. Texte validé par Didier (mélange des trois propositions + vœux de fin d'année), voix de l'ordinateur « la plus humaine possible ».
@@ -331,6 +335,7 @@ Recentrage d’après la page « Sarah Paquet, professeur de Hatha Yoga » du si
 
 ## Historique
 
+- **1.29.0** (2026-12-14) — visite parlée : bouton « Suivant » entre le mot de Noël, la présentation et chaque chapitre ; durées justes.
 - **1.28.0** (2026-12-14) — mot de Noël de Didier avant la visite (jusqu'au 6 janvier), voix la plus naturelle et lecture phrase par phrase, choix de la voix.
 - **1.27.0** (2026-12-14) — visite parlée : présentation d'une minute et 8 chapitres, proposée au premier démarrage (case pour chaque démarrage), nouveautés après mise à jour.
 - **1.26.0** (2026-12-14) — dossier des sauvegardes au choix ; intervenants et prestataires ; factures et devis ; dépenses à payer et compta par prestataire / voiture ; voiture (trajets, indemnités kilométriques, entretien, pleins).

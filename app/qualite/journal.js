@@ -1,5 +1,9 @@
 /* Un chemin vers Soi — historique des versions (affiché dans 🛡 › Versions). Le plus récent en premier. */
 window.QUALITE_JOURNAL = [
+  {version: '1.29.0', date: '2026-12-14', lignes: [
+    'Visite parlée : après le mot de Noël, après la présentation et après chaque chapitre, la visite s’arrête avec un bouton « Suivant ». On avance à son rythme.',
+    'Les durées affichées sont plus justes : le mot de Noël dure environ 1 minute, la présentation 1 minute 30, chaque chapitre 30 à 50 secondes.'
+  ]},
   {version: '1.28.0', date: '2026-12-14', lignes: [
     'Un mot de Noël de Didier pour Sarah, lu juste avant la présentation, avec ses meilleurs vœux pour la nouvelle année.',
     'Il passe une seule fois, du 1er décembre au 6 janvier, avec un petit décor de fête ; après, la visite commence directement.',

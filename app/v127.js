@@ -88,16 +88,25 @@
     if (E.mode === 'invitation') {
       var vide = !(U.donnees().adherents || []).length;
       var mot = motActif(); p.classList.toggle('v127-fete', mot);
-      p.innerHTML = '<button class="v127-x" data-v127="fermer" aria-label="Fermer">✕</button>' + (mot ? '<h3>🎄 Un petit mot pour toi, ' + esc(C.prenomVisite(U.donnees())) + '</h3><p>Un message de Didier, puis une voix présente <b>Un chemin vers Soi</b> en une minute. L’écran change tout seul pendant qu’elle parle.</p>' : '<h3>🔊 Découvrir le logiciel</h3><p>Une voix présente <b>Un chemin vers Soi</b> en une minute, puis chaque partie si vous le voulez. L’écran change tout seul pendant qu’elle parle.</p>') +
+      p.innerHTML = '<button class="v127-x" data-v127="fermer" aria-label="Fermer">✕</button>' + (mot ? '<h3>🎄 Un petit mot pour toi, ' + esc(C.prenomVisite(U.donnees())) + '</h3><p>Un message de Didier, puis une voix présente <b>Un chemin vers Soi</b>. Après chaque partie, un bouton « Suivant » mène à la suite, à votre rythme.</p>' : '<h3>🔊 Découvrir le logiciel</h3><p>Une voix présente <b>Un chemin vers Soi</b>, puis chaque partie si vous le voulez : après chacune, un bouton « Suivant » mène à la suivante. L’écran change tout seul pendant qu’elle parle.</p>') +
         (vide ? '<label class="v127-coche"><input type="checkbox" data-v127="exemple" checked> Montrer avec l’exemple fictif (il s’efface ensuite en un clic)</label>' : '') +
         (SY ? (V.voixDisponible() ? '' : '<p class="compte">Pas de voix française sur cet ordinateur : le texte s’affichera, sans le son.</p>') : '<p class="compte">Pas de voix ici : le texte s’affichera, sans le son.</p>') +
-        '<div class="btns"><button class="btn prim" data-v127="presentation">' + (mot ? '▶ Écouter le message et la présentation' : '▶ Écouter la présentation (1 min)') + '</button><button class="btn" data-v127="menu">Choisir un chapitre</button><button class="btn" data-v127="fermer">Plus tard</button></div>' + caseDemarrage() + '<p class="compte">La visite reste dans Aide › Visite parlée.</p>';
+        '<div class="btns"><button class="btn prim" data-v127="presentation">' + (mot ? '▶ Écouter le message de Noël (' + C.texteDureeVisite(C.dureeAnnonceeVisite(C.chapitreMotFetes(U.donnees()), R().vitesse)) + ')' : '▶ Écouter la présentation (' + C.texteDureeVisite(C.dureeAnnonceeVisite(C.chapitreVisite('presentation'), R().vitesse)) + ')') + '</button><button class="btn" data-v127="menu">Choisir un chapitre</button><button class="btn" data-v127="fermer">Plus tard</button></div>' + caseDemarrage() + '<p class="compte">La visite reste dans Aide › Visite parlée.</p>';
+      return;
+    }
+    if (E.mode === 'transition') {
+      var f = E.fini, n = E.suivant, vit = R().vitesse;
+      p.classList.toggle('v127-fete', !!(f && f.fete));
+      p.innerHTML = '<button class="v127-x" data-v127="fermer" aria-label="Fermer">✕</button><h3>✓ ' + esc(f ? f.titre : 'Fin') + '</h3>' +
+        (n ? '<p>Ensuite : <b>' + esc(n.titre) + '</b> — ' + esc(n.resume) + ' <span class="compte">(' + C.texteDureeVisite(C.dureeAnnonceeVisite(n, vit)) + ')</span></p>' : '<p>La visite est terminée. Elle reste dans Aide › Visite parlée.</p>') +
+        '<div class="btns">' + (n ? '<button class="btn prim" data-v127="suite" data-id="' + n.id + '">▶ Suivant : ' + esc(n.titre) + '</button>' : '<button class="btn prim" data-v127="suite" data-id="">Terminer</button>') + '<button class="btn" data-v127="menu">Choisir un chapitre</button>' + (n ? '<button class="btn" data-v127="fermer">Terminer</button>' : '') + '</div>' + caseDemarrage();
+      setTimeout(function () { var b = p.querySelector('[data-v127="suite"]'); if (b) try { b.focus(); } catch (e) { /* rien */ } }, 50);
       return;
     }
     if (E.mode === 'menu' || !ch) {
       p.classList.remove('v127-fete');
       var vx = SY ? (SY.getVoices() || []).filter(function (v) { return C.scoreVoix(v) >= 0; }).sort(function (a, b) { return C.scoreVoix(b) - C.scoreVoix(a) || String(a.name).localeCompare(String(b.name)); }) : [], vc = voixFr();
-      p.innerHTML = '<button class="v127-x" data-v127="fermer" aria-label="Fermer">✕</button><h3>🔊 La visite parlée</h3>' + (C.hiverFetes(O.auj()) ? '<button class="v127-ch v127-ch-fete" data-v127="mot"><b>🎄 Le mot de Noël</b><small>De la part de Didier</small></button>' : '') + '<div class="v127-menu">' + C.VISITE_CHAPITRES.map(function (c, k) { return '<button class="v127-ch" data-v127="ch" data-k="' + k + '"><b>' + esc(c.titre) + '</b><small>' + esc(c.resume) + ' · ' + Math.max(1, Math.round(C.dureeChapitreVisite(c, R().vitesse) / 60)) + ' min</small></button>'; }).join('') + '</div><div class="btns"><button class="btn prim" data-v127="tout">▶ Tout voir à la suite</button></div>' +
+      p.innerHTML = '<button class="v127-x" data-v127="fermer" aria-label="Fermer">✕</button><h3>🔊 La visite parlée</h3>' + (C.hiverFetes(O.auj()) ? '<button class="v127-ch v127-ch-fete" data-v127="mot"><b>🎄 Le mot de Noël</b><small>De la part de Didier</small></button>' : '') + '<div class="v127-menu">' + C.VISITE_CHAPITRES.map(function (c, k) { return '<button class="v127-ch" data-v127="ch" data-k="' + k + '"><b>' + esc(c.titre) + '</b><small>' + esc(c.resume) + ' · ' + C.texteDureeVisite(C.dureeAnnonceeVisite(c, R().vitesse)) + '</small></button>'; }).join('') + '</div><div class="btns"><button class="btn prim" data-v127="tout">▶ Depuis le début</button></div>' +
         (vx.length ? '<div class="v127-voix"><label for="v127-voix">Voix</label><select id="v127-voix" data-v127="voix">' + vx.map(function (v) { return '<option value="' + esc(v.name) + '"' + (vc && vc.name === v.name ? ' selected' : '') + '>' + esc(v.name.replace(/^Microsoft /, '').replace(/ - French.*$/, '')) + (C.scoreVoix(v) >= 100 ? ' — naturelle' : '') + '</option>'; }).join('') + '</select><button class="btn petit" data-v127="essai-voix">Essayer</button></div>' : '<p class="compte">Pas de voix française sur cet ordinateur : la visite s’affiche en texte.</p>') + caseDemarrage();
       return;
     }
@@ -109,7 +118,7 @@
   }
   function jouer() {
     var ch = E.chapitres[E.ch]; if (!ch) return finir();
-    var et = ch.etapes[E.i]; if (!et) { E.ch++; E.i = 0; return E.chapitres[E.ch] ? jouer() : finir(); }
+    var et = ch.etapes[E.i]; if (!et) return transition();
     montrer(et); dessiner();
     if (E.lecture) dire(et.texte, function () { E.i++; jouer(); });
   }
@@ -119,6 +128,15 @@
     stock('visite-parlee-vue', 'oui'); stock('visite-parlee-version', version());
     E.chapitres = []; E.mode = fini.length === 1 && fini[0] === 'nouveautes' ? '' : 'menu';
     if (!E.mode) return V.fermer();
+    dessiner();
+  }
+  /* Fin d'une partie : on s'arrête, avec un bouton « Suivant » vers la partie d'après */
+  function transition() {
+    taire(); eteindre(); E.lecture = false;
+    var ch = E.chapitres[E.ch]; stock('visite-parlee-vue', 'oui'); if (!stock('visite-parlee-version')) stock('visite-parlee-version', version());
+    if (ch && ch.id === 'nouveautes') return V.fermer();
+    var nxId = ch ? C.chapitreSuivantVisite(ch.id) : null, nx = nxId ? C.chapitreVisite(nxId) : null;
+    E.mode = 'transition'; E.fini = ch; E.suivant = nx;
     dessiner();
   }
   V.lancer = function (ids) {
@@ -139,15 +157,16 @@
     if (a === 'presentation') {
       var ex = document.querySelector('[data-v127="exemple"]');
       if (ex && ex.checked && !(U.donnees().adherents || []).length && U.actions['charger-exemple']) U.actions['charger-exemple']({dataset: {}});
-      return V.lancer(motActif() ? ['mot', 'presentation'] : ['presentation']);
+      return V.lancer([motActif() ? 'mot' : 'presentation']);
     }
     if (a === 'menu') return V.ouvrir('menu');
     if (a === 'mot') return V.lancer(['mot']);
     if (a === 'essai-voix') { E.lecture = false; return dire('Bonjour ' + C.prenomVisite(U.donnees()) + ' ! Voici la voix de la visite. Elle peut parler plus lentement, ou plus vite.', function () {}); }
-    if (a === 'tout') return V.lancer(C.VISITE_CHAPITRES.map(function (c) { return c.id; }));
+    if (a === 'tout') return V.lancer(['presentation']);
     if (a === 'ch') return V.lancer([C.VISITE_CHAPITRES[+b.dataset.k].id]);
     if (a === 'pause') { E.lecture = !E.lecture; if (E.lecture) jouer(); else { taire(); dessiner(); } return; }
-    if (a === 'suiv' && ch) { taire(); E.i++; if (E.i >= ch.etapes.length) { E.ch++; E.i = 0; } if (!E.chapitres[E.ch]) return finir(); return jouer(); }
+    if (a === 'suiv' && ch) { taire(); E.i++; if (E.i >= ch.etapes.length) return transition(); return jouer(); }
+    if (a === 'suite') { var nx = b.dataset.id; return nx ? V.lancer([nx]) : V.fermer(); }
     if (a === 'prec' && ch) { taire(); if (E.i > 0) E.i--; else if (E.ch > 0) { E.ch--; E.i = E.chapitres[E.ch].etapes.length - 1; } return jouer(); }
     if (a === 'son') { var s = R().son === false; O.modifier(function (d) { C.regler(d, 'visite.son', s); }); if (!s) taire(); if (E.lecture) jouer(); else dessiner(); }
   }
@@ -162,7 +181,7 @@
 
   /* ---------- Aide › Visite parlée ---------- */
   V.carteAide = function () {
-    return '<div class="carte" id="v127-carte-aide"><h3>🔊 Visite parlée</h3><p>Une voix présente le logiciel et montre l’écran. La présentation dure une minute ; chaque partie a son chapitre.</p><div class="btns"><button class="btn prim" data-act="v127-presentation">▶ La présentation (1 min)</button><button class="btn" data-act="v127-menu">Choisir un chapitre</button></div>' +
+    return '<div class="carte" id="v127-carte-aide"><h3>🔊 Visite parlée</h3><p>Une voix présente le logiciel et montre l’écran. Après chaque partie, un bouton « Suivant » mène à la suivante.</p><div class="btns"><button class="btn prim" data-act="v127-presentation">▶ La présentation (' + C.texteDureeVisite(C.dureeAnnonceeVisite(C.chapitreVisite('presentation'), R().vitesse)) + ')</button><button class="btn" data-act="v127-menu">Choisir un chapitre</button></div>' +
       '<label class="coche"><input type="checkbox" data-v127-aide="demarrage"' + (R().auDemarrage ? ' checked' : '') + '> Proposer la visite à chaque démarrage</label></div>';
   };
   document.addEventListener('change', function (e) { var t = e.target; if (t && t.dataset && t.dataset.v127Aide === 'demarrage') { var v = t.checked; O.modifier(function (d) { C.regler(d, 'visite.auDemarrage', v); }, v ? 'La visite sera proposée à chaque démarrage' : 'La visite ne sera plus proposée au démarrage'); } }, true);
