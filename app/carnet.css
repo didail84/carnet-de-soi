@@ -1006,3 +1006,11 @@ input.erreur { border-color: var(--bad) !important; }
 .v125-meteo li.v125-surveiller { background: rgba(230, 160, 30, .08); }
 .v125-lieu { margin: 8px 0; }
 .v125-parr .coche { margin-top: 8px; }
+
+/* ---------- 1.26 : prestataires, factures, voiture, dossier des sauvegardes ---------- */
+.gros-chiffre { font-size: 1.35rem; font-weight: 700; margin: 4px 0 0; }
+.alerte-carte { border-left: 4px solid var(--bad, #b3362b); }
+#v126-bandeau-dossier .btns { margin-top: 8px; }
+.onglets.petits button { font-size: .9rem; padding: 6px 12px; }
+.v126-autre[hidden] { display: none; }
+.liste-simple li .unite input { width: 64px; }

@@ -1,5 +1,12 @@
 /* Un chemin vers Soi — historique des versions (affiché dans 🛡 › Versions). Le plus récent en premier. */
 window.QUALITE_JOURNAL = [
+  {version: '1.26.0', date: '2026-12-14', lignes: [
+    'Sauvegardes : au premier lancement, l’accueil demande où les ranger (clé USB, disque externe, Google Drive, NAS…). Réglages › Sauvegarde et sécurité › « Dossier des sauvegardes » pour changer : les anciennes y sont déplacées. Dossier débranché : elles continuent dans le dossier d’origine, avec un avertissement.',
+    'Adhérents › Intervenants et prestataires : un répertoire à part (professeurs remplaçants, intervenants, traiteur, gîte, salle, photographe, garage…) avec tarif, SIRET vérifié, fin de l’assurance rappelée 30 jours avant, factures reçues et stages. « Depuis le répertoire » dans l’organisation d’un stage.',
+    'Cartes et paiements › Factures et devis : numérotés sans trou (F2027-001, D2027-001), PDF à l’en-tête de l’association avec les mentions obligatoires, encaissement dans les recettes, retards et trois niveaux de relance, devis accepté → facture.',
+    'Dépenses : prestataire, voiture, numéro de la facture reçue et « pas encore payée » avec sa date limite (rappel sur l’accueil). Comptabilité : dépenses par prestataire et par voiture ; dossier d’AG complété.',
+    'Association › Voiture : trajets proposés depuis les cours, stages et accompagnements à domicile ; indemnités kilométriques au barème fiscal 2026 calculées sur l’année civile, avec l’état de frais en PDF ; entretien (vidange, contrôle technique, assurance…) avec rappels ; pleins, consommation et coût au kilomètre.'
+  ]},
   {version: '1.25.0', date: '2026-12-14', lignes: [
     'Association › Subventions : dossier en PDF (présentation, chiffres de la saison, projet, budget prévisionnel équilibré, lettre de demande), suivi et relance 60 jours après l’envoi. Aucun nom d’adhérent dans le dossier.',
     'Communication › Lettre du mois : votre mot, les stages des deux mois à venir, les vacances, la fiche et la vidéo du mois ; envoi par mail depuis Contacter. « Ne plus recevoir la lettre » dans la fiche de l’adhérent.',

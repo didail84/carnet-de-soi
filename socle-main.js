@@ -28,30 +28,78 @@ const COMMUNS = ['reglages-communs.json', 'logiciels.json', 'activite.json', 'pr
 function installer({app, ipcMain, shell, dialog, Notification, PKG, fenetre}) {
   const BANC = process.argv.includes('--banc-essai');
   const racine = () => BANC ? path.join(os.tmpdir(), 'didail-banc-' + process.pid) : path.join(app.getPath('documents'), 'Didail');
-  const dossierSv = (logiciel) => path.join(racine(), 'Sauvegardes', nomSur(logiciel));
+  const dossierDefaut = (logiciel) => path.join(racine(), 'Sauvegardes', nomSur(logiciel));
+  /* 3.3 : dossier des sauvegardes choisi par l'utilisateur (gardé dans le dossier de l'application) */
+  const confDossier = () => BANC ? path.join(racine(), 'dossier-sauvegardes.json') : path.join(app.getPath('userData'), 'dossier-sauvegardes.json');
+  let choisi = null, choixLu = false;
+  const lireChoix = () => {
+    if (!choixLu) { choixLu = true; try { const c = JSON.parse(fsSync.readFileSync(confDossier(), 'utf8')); choisi = c && typeof c.dossier === 'string' && path.isAbsolute(c.dossier) ? c.dossier : null; } catch (e) { choisi = null; } }
+    return choisi;
+  };
+  const dossierSv = (logiciel) => lireChoix() || dossierDefaut(logiciel);
+  const accessible = async (d) => { try { await fs.mkdir(d, {recursive: true}); const t = path.join(d, '.essai-ecriture'); await fs.writeFile(t, 'ok'); await fs.rm(t, {force: true}); return true; } catch (e) { return false; } };
+  const dossiersLecture = (logiciel) => { const a = dossierSv(logiciel), b = dossierDefaut(logiciel); return a === b ? [a] : [a, b]; };
   const SCHEMA = 'didail-' + nomSur(PKG.name).toLowerCase().replace(/_/g, '-');
 
   ipcMain.handle('socle:listerSauvegardes', async (ev, logiciel) => {
-    const d = dossierSv(logiciel);
-    const noms = await fs.readdir(d).catch(() => []);
-    const metas = [];
-    for (const n of noms.filter((x) => x.endsWith('.meta'))) {
-      try { metas.push(JSON.parse(await fs.readFile(path.join(d, n), 'utf8'))); } catch (e) { /* méta abîmée : ignorée */ }
+    const metas = [], vus = {};
+    for (const d of dossiersLecture(logiciel)) {
+      const noms = await fs.readdir(d).catch(() => []);
+      for (const n of noms.filter((x) => x.endsWith('.meta'))) {
+        try { const m = JSON.parse(await fs.readFile(path.join(d, n), 'utf8')); const k = m && (m.id || m.fichier || n); if (!vus[k]) { vus[k] = 1; metas.push(m); } } catch (e) { /* méta abîmée : ignorée */ }
+      }
     }
     return metas;
   });
   ipcMain.handle('socle:ecrireSauvegarde', async (ev, logiciel, fichier, texte, meta) => {
-    const d = dossierSv(logiciel), f = fichierSur(fichier);
-    await ecrireSur(path.join(d, f), String(texte));
-    await ecrireSur(path.join(d, f.replace(/\.json$/, '.meta')), String(meta));
-    return true;
+    const f = fichierSur(fichier);
+    const ecrire = async (d) => { await ecrireSur(path.join(d, f), String(texte)); await ecrireSur(path.join(d, f.replace(/\.json$/, '.meta')), String(meta)); };
+    const d = dossierSv(logiciel);
+    try { await ecrire(d); return true; } catch (e) {
+      /* dossier choisi absent (clé USB débranchée, NAS éteint) : on écrit quand même dans le dossier d'origine */
+      if (d === dossierDefaut(logiciel)) throw e;
+      await ecrire(dossierDefaut(logiciel)); return {secours: true, dossier: dossierDefaut(logiciel)};
+    }
   });
-  ipcMain.handle('socle:lireSauvegarde', async (ev, logiciel, id) => fs.readFile(path.join(dossierSv(logiciel), fichierSur(id + '.json')), 'utf8').catch(() => null));
+  ipcMain.handle('socle:lireSauvegarde', async (ev, logiciel, id) => {
+    for (const d of dossiersLecture(logiciel)) { const t = await fs.readFile(path.join(d, fichierSur(id + '.json')), 'utf8').catch(() => null); if (t != null) return t; }
+    return null;
+  });
   ipcMain.handle('socle:supprimerSauvegarde', async (ev, logiciel, id) => {
-    const p = path.join(dossierSv(logiciel), fichierSur(id + '.json'));
-    await fs.rm(p, {force: true}); await fs.rm(p.replace(/\.json$/, '.meta'), {force: true});
+    for (const d of dossiersLecture(logiciel)) { const p = path.join(d, fichierSur(id + '.json')); await fs.rm(p, {force: true}); await fs.rm(p.replace(/\.json$/, '.meta'), {force: true}); }
     return true;
   });
+  ipcMain.handle('socle:infoDossierSauvegardes', async (ev, logiciel) => {
+    const d = dossierSv(logiciel);
+    return {dossier: d, defaut: dossierDefaut(logiciel), choisi: !!lireChoix(), accessible: await accessible(d)};
+  });
+  /* Changer de dossier : les sauvegardes déjà faites y sont déplacées (copiées, relues, puis effacées de l'ancien) */
+  const changerDossier = async (logiciel, nouveau) => {
+    const ancien = dossierSv(logiciel), cible = nouveau || dossierDefaut(logiciel);
+    if (path.resolve(ancien) === path.resolve(cible)) return {dossier: cible, deplaces: 0};
+    if (!(await accessible(cible))) throw new Error('Impossible d’écrire dans ce dossier : ' + cible);
+    const noms = (await fs.readdir(ancien).catch(() => [])).filter((n) => /^[\w.-]+\.(json|meta)$/.test(n));
+    let n = 0;
+    for (const nom of noms) {
+      const src = path.join(ancien, nom), dst = path.join(cible, nom);
+      const t = await fs.readFile(src);
+      if (!fsSync.existsSync(dst)) await ecrireSur(dst, t);
+      const relu = await fs.readFile(dst);
+      if (relu.length === t.length) { await fs.rm(src, {force: true}); if (nom.endsWith('.json')) n++; }
+    }
+    choisi = nouveau || null; choixLu = true;
+    if (nouveau) await ecrireSur(confDossier(), JSON.stringify({dossier: nouveau, depuis: new Date().toISOString()}));
+    else await fs.rm(confDossier(), {force: true});
+    return {dossier: cible, deplaces: n};
+  };
+  ipcMain.handle('socle:choisirDossierSauvegardes', async (ev, logiciel) => {
+    const r = await dialog.showOpenDialog(fenetre(), {title: 'Choisir le dossier des sauvegardes', defaultPath: dossierSv(logiciel), properties: ['openDirectory', 'createDirectory']});
+    if (r.canceled || !r.filePaths[0]) return null;
+    return changerDossier(logiciel, r.filePaths[0]);
+  });
+  ipcMain.handle('socle:dossierSauvegardesDefaut', async (ev, logiciel) => changerDossier(logiciel, null));
+  /* pour les essais automatiques seulement */
+  if (BANC || process.env.CARNET_ESSAI_DOSSIER) ipcMain.handle('socle:essaiDossierSauvegardes', async (ev, logiciel, d) => changerDossier(logiciel, d || null));
   ipcMain.handle('socle:copierVers', async (ev, dossier, logiciel, fichier, texte) => {
     if (typeof dossier !== 'string' || !path.isAbsolute(dossier)) throw new Error('Dossier invalide');
     await ecrireSur(path.join(dossier, 'Sauvegardes Didail', nomSur(logiciel), fichierSur(fichier)), String(texte));

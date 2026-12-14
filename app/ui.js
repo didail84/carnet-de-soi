@@ -236,6 +236,11 @@
     });
   }
   function vueAdherents() {
+    var oA = window.CarnetV126 ? onglets('adherents', [['liste', 'Adhérents'], ['prestataires', 'Intervenants et prestataires']]) : '';
+    if (oA && sous('adherents', 'liste') === 'prestataires') return oA + CarnetV126.vuePrestataires();
+    return oA + vueAdherentsListe();
+  }
+  function vueAdherentsListe() {
     var f = etat.filtre.adh || {q: '', statut: 'actuels', lieu: ''};
     var l = listeAdherents();
     var h = '<div class="outils-liste"><input type="search" id="q-adh" data-filtre="adh.q" placeholder="Nom, ville, téléphone…" value="' + esc(f.q) + '">' +
@@ -396,9 +401,10 @@
 
   /* ================== 4. Cartes et paiements ================== */
   function vuePaiements() {
-    var o = onglets('paiements', [['encaissements', 'Encaissements'], ['cartes', 'Cartes de séances'], ['cheques', 'Chèques à déposer'], ['remises', 'Remises en banque'], ['import', 'Inscriptions en ligne'], ['banque', 'Relevé bancaire'], ['remboursements', 'ANCV et Pass’Sport']]);
+    var o = onglets('paiements', [['encaissements', 'Encaissements'], ['cartes', 'Cartes de séances'], ['cheques', 'Chèques à déposer'], ['remises', 'Remises en banque'], ['import', 'Inscriptions en ligne'], ['banque', 'Relevé bancaire'], ['remboursements', 'ANCV et Pass’Sport']].concat(window.CarnetV126 ? [['factures', 'Factures et devis']] : []));
     var s = sous('paiements', 'encaissements');
     if (s === 'remboursements') return o + (window.CarnetV125 ? CarnetV125.vueRemboursements() : '');
+    if (s === 'factures') return o + (window.CarnetV126 ? CarnetV126.vueFactures() : '');
     if ((s === 'import' || s === 'banque') && window.CarnetV14) return o + (s === 'import' ? CarnetV14.vueImport() : CarnetV14.vueBanque());
     var bout = '<button class="btn prim" data-act="form-paiement">+ Encaisser</button>';
     if (s === 'cartes') {
@@ -519,13 +525,14 @@
 
   /* ================== 7. Association et comptabilité ================== */
   function vueAssociation() {
-    var o = onglets('association', [['compta', 'Comptabilité'], ['depenses', 'Dépenses'], ['ag', 'Assemblée générale'], ['bureau', 'Bureau et échéances'], ['subventions', 'Subventions']]);
+    var o = onglets('association', [['compta', 'Comptabilité'], ['depenses', 'Dépenses'], ['ag', 'Assemblée générale'], ['bureau', 'Bureau et échéances'], ['subventions', 'Subventions']].concat(window.CarnetV126 ? [['voiture', 'Voiture']] : []));
     var s = sous('association', 'compta'), sa = etat.saison;
     if (s === 'subventions') return o + (window.CarnetV125 ? CarnetV125.vueSubventions() : '');
+    if (s === 'voiture') return o + (window.CarnetV126 ? CarnetV126.vueVoiture() : '');
     if (s === 'depenses') {
       var l = D.depenses.filter(function (x) { return CDS.dansSaison(x.date, sa); });
-      return o + '<div class="outils-liste"><span class="compte">' + l.length + ' dépense(s) · ' + eur(l.reduce(function (m, x) { return m + x.montant; }, 0)) + '</span><span class="esp"></span><button class="btn prim" data-act="form-depense">+ Nouvelle dépense</button></div>' +
-        tableau('dep', [{k: 'date', titre: 'Date', html: function (x) { return dfr(x.date); }}, {k: 'libelle', titre: 'Libellé'}, {k: 'categorie', titre: 'Catégorie', html: function (x) { return esc(CDS.CATEGORIES_DEPENSES[x.categorie]); }}, {k: 'mode', titre: 'Mode', html: function (x) { return esc(CDS.MODES[x.mode] || x.mode); }}, {k: 'montant', titre: 'Montant', num: true, html: function (x) { return eur(x.montant); }}],
+      return o + '<div class="outils-liste"><span class="compte">' + l.length + ' dépense(s) · ' + eur(l.reduce(function (m, x) { return m + x.montant; }, 0)) + '</span><span class="esp"></span><button class="btn prim" data-act="form-depense">+ Nouvelle dépense</button></div>' + (window.CarnetV126 ? CarnetV126.blocAPayer() : '') +
+        tableau('dep', [{k: 'date', titre: 'Date', html: function (x) { return dfr(x.date); }}, {k: 'libelle', titre: 'Libellé', html: function (x) { return esc(x.libelle) + (x.aPayer ? ' ' + tag('À payer', 'warn') : ''); }}].concat(window.CarnetV126 ? [{k: 'presta', titre: 'Prestataire', tri: function (x) { return CDS.nomPrestataireDepense(D, x); }, html: function (x) { return esc(CDS.nomPrestataireDepense(D, x)); }}] : []).concat([{k: 'categorie', titre: 'Catégorie', html: function (x) { return esc(CDS.CATEGORIES_DEPENSES[x.categorie]); }}, {k: 'mode', titre: 'Mode', html: function (x) { return esc(CDS.MODES[x.mode] || x.mode); }}, {k: 'montant', titre: 'Montant', num: true, html: function (x) { return eur(x.montant); }}]),
           l, {act: 'form-depense', triDefaut: 'date', triDesc: true, vide: 'Aucune dépense sur cette saison.'});
     }
     if (s === 'ag') {
@@ -547,6 +554,7 @@
     return o + '<div class="grille g4">' + kpi(eur(cpt.totalRecettes), 'recettes', 'saison ' + sa, 'paiements') + kpi(eur(cpt.totalDepenses), 'dépenses', D.depenses.filter(function (x) { return CDS.dansSaison(x.date, sa); }).length + ' opération(s)', 'association', 'depenses') + kpi(eur(cpt.resultat), 'résultat', cpt.resultat >= 0 ? 'excédent' : 'déficit', 'association') + kpi(eur(dues.valeur), 'séances payées d’avance', dues.seances + ' séance(s) à donner', 'paiements', 'cartes') + '</div>' +
       '<div class="grille g2" style="margin-top:16px"><div class="carte"><h3>Recettes par objet</h3>' + (rec.length ? barres(rec, eur) : '<p class="compte">Aucune recette.</p>') + '</div><div class="carte"><h3>Dépenses par catégorie</h3>' + (dep.length ? barres(dep, eur) : '<p class="compte">Aucune dépense.</p>') + '</div>' +
       '<div class="carte"><h3>Résultat par mois</h3>' + (mois.length ? barres(mois, eur) : '<p class="compte">Rien encore.</p>') + '</div><div class="carte"><h3>Par mode de paiement</h3>' + barres(Object.keys(CDS.MODES).map(function (k) { return {l: CDS.MODES[k], v: CDS.arrondi(cpt.parMode[k] || 0)}; }), eur) + '</div></div>' +
+      (window.CarnetV126 ? CarnetV126.cartesCompta(cpt) : '') +
       '<div class="btns" style="margin-top:16px"><button class="btn" data-act="export-compta-excel">Livre des comptes (Excel)</button><button class="btn" data-act="pdf-ag">Rapport financier (PDF)</button></div>';
   }
 
@@ -756,7 +764,7 @@
       {tableau: {lignes: Object.keys(c.depenses).filter(function (k) { return c.depenses[k]; }).map(function (k) { return {poste: CDS.CATEGORIES_DEPENSES[k], montant: eur(c.depenses[k])}; }).concat([{poste: 'TOTAL DES DÉPENSES', montant: eur(c.totalDepenses)}]), colonnes: [{cle: 'poste', titre: 'Dépenses'}, {cle: 'montant', titre: 'Montant'}]}},
       {texte: 'Résultat de la saison : ' + eur(c.resultat) + (c.resultat >= 0 ? ' (excédent)' : ' (déficit)') + '.\nSéances payées d’avance restant à donner : ' + dues.seances + ' (valeur ' + eur(dues.valeur) + ').'},
       {titre: 'Bureau'}, {texte: D.asso.bureau.filter(function (b) { return b.nom; }).map(function (b) { return b.role + ' : ' + b.nom; }).join('\n') || '—'}
-    ]);
+    ].slice(0, -2).concat(window.CarnetV126 ? CarnetV126.sectionsAG(sa) : []).concat([{titre: 'Bureau'}, {texte: D.asso.bureau.filter(function (b) { return b.nom; }).map(function (b) { return b.role + ' : ' + b.nom; }).join('\n') || '—'}]));
   }
 
   /* ================== IA ================== */
@@ -994,10 +1002,10 @@
     /* Association */
     'form-depense': function (el) {
       var x = CDS.parId(D.depenses, el.dataset.id) || {date: auj(), categorie: 'salle', mode: 'cheque'};
-      ouvrirDetail(x.id ? 'Modifier la dépense' : 'Nouvelle dépense', '<div class="form">' + champ({k: 'libelle', label: 'Libellé', val: x.libelle, req: true}) + '<div class="ligne2">' + champ({k: 'montant', label: 'Montant', type: 'euros', val: x.montant}) + champ({k: 'date', label: 'Date', type: 'date', val: x.date}) + '</div><div class="ligne2">' + champ({k: 'categorie', label: 'Catégorie', type: 'select', options: options(CDS.CATEGORIES_DEPENSES, x.categorie)}) + champ({k: 'mode', label: 'Mode', type: 'select', options: options(CDS.MODES, x.mode)}) + '</div><div class="btns"><button class="btn prim" data-act="enregistrer-depense" data-id="' + (x.id || '') + '">Enregistrer</button>' + (x.id ? '<button class="btn dang" data-act="supprimer-depense" data-id="' + x.id + '">Supprimer</button>' : '') + '</div></div>');
+      ouvrirDetail(x.id ? 'Modifier la dépense' : 'Nouvelle dépense', '<div class="form">' + champ({k: 'libelle', label: 'Libellé', val: x.libelle, req: true}) + '<div class="ligne2">' + champ({k: 'montant', label: 'Montant', type: 'euros', val: x.montant}) + champ({k: 'date', label: 'Date', type: 'date', val: x.date}) + '</div><div class="ligne2">' + champ({k: 'categorie', label: 'Catégorie', type: 'select', options: options(CDS.CATEGORIES_DEPENSES, x.categorie)}) + champ({k: 'mode', label: 'Mode', type: 'select', options: options(CDS.MODES, x.mode)}) + '</div>' + (window.CarnetV126 ? CarnetV126.champsDepense(x) : '') + '<div class="btns"><button class="btn prim" data-act="enregistrer-depense" data-id="' + (x.id || '') + '">Enregistrer</button>' + (x.id ? '<button class="btn dang" data-act="supprimer-depense" data-id="' + x.id + '">Supprimer</button>' : '') + '</div></div>');
     },
-    'enregistrer-depense': function (el) { var v = lireForm(zoneDe(el)); if (!v) return; if (v.montant == null) return toast('Montant ?', 'warn'); var id = el.dataset.id; modifier(function () { if (id) Object.assign(CDS.parId(D.depenses, id), v, {montant: CDS.arrondi(v.montant)}); else CDS.ajouterDepense(D, v); }, 'Dépense enregistrée'); fermerDetail(); },
-    'supprimer-depense': function (el) { var id = el.dataset.id; modifier(function () { D.depenses = D.depenses.filter(function (x) { return x.id !== id; }); }, 'Dépense supprimée'); fermerDetail(); },
+    'enregistrer-depense': function (el) { var v = lireForm(zoneDe(el)); if (!v) return; if (v.montant == null) return toast('Montant ?', 'warn'); var id = el.dataset.id; if (!modifier(function () { if (id && CDS.modifierDepense) CDS.modifierDepense(D, id, v); else if (id) Object.assign(CDS.parId(D.depenses, id), v, {montant: CDS.arrondi(v.montant)}); else CDS.ajouterDepense(D, v); }, 'Dépense enregistrée')) return; fermerDetail(); },
+    'supprimer-depense': function (el) { var id = el.dataset.id; modifier(function () { D.depenses = D.depenses.filter(function (x) { return x.id !== id; }); if (CDS.libererTrajetsIK) CDS.libererTrajetsIK(D); }, 'Dépense supprimée'); fermerDetail(); },
     'export-compta-excel': function () { exporterCompta(); },
     'pdf-ag': function () { dossierAG(); },
     'ia-rapport-moral': function () { var st = CDS.stats(D, etat.saison); demanderIA('Rédige un brouillon de rapport moral (ton chaleureux, 15 lignes) pour l’assemblée générale de l’association de yoga « ' + D.asso.nom + ' », saison ' + etat.saison + '. Chiffres : ' + st.adherents + ' adhérents, ' + st.essais + ' séances d’essai, présences par lieu : ' + JSON.stringify(st.parLieu) + ', stages : ' + D.stages.map(function (s) { return s.titre; }).join(', ') + '. N’invente aucun chiffre.', 'sortie-ag'); },

@@ -3411,7 +3411,7 @@
     t.egal(C.evenements(d2, '2027-01-01', '2027-01-02').length, 2, 'stage de 61 jours (écart de 60) encore affiché');
     t.egal(C.chercherGuides('photo adhérent')[0].id, 'photo-identite', 'Comment faire ? : la meilleure réponse en premier');
     t.egal(C.chercherGuides('visio cours')[0].id, 'visio', 'Comment faire ? : la visio');
-    t.egal(C.chercherGuides('inscrire nouvelle personne').map(function (g) { return g.id; }).join() + ' / ' + C.chercherGuides('encaisser paiement chèque').map(function (g) { return g.id; }).join(), 'inscrire,inscrire-stage,gsheet-whatsapp,gsheet,essai,stage / encaisser,ancv,recu,cheques', 'Comment faire ? : ordre complet (égalités dans l’ordre de la liste)');
+    t.egal(C.chercherGuides('inscrire nouvelle personne').map(function (g) { return g.id; }).join() + ' / ' + C.chercherGuides('encaisser paiement chèque').map(function (g) { return g.id; }).join(), 'inscrire,inscrire-stage,gsheet-whatsapp,gsheet,essai,stage / encaisser,ancv,recu,cheques,facture', 'Comment faire ? : ordre complet (égalités dans l’ordre de la liste)');
     /* Statistiques : bornes de période comprises, moyenne de présence */
     var ds = C.exemple('2026-12-11'), du = ds.individuels[0].date, au = ds.individuels[1].date;
     ds.sondages = [{id: 'so', cree: du, envoyes: ['a-01'], reponses: {'a-01': {}}}];
@@ -3625,6 +3625,264 @@
     /* Coupe vidéo : 0,05 s de tolérance, pas plus */
     t.vrai(/dépasse/.test(e(function () { C.verifierCoupe(10, 0, 10.052); })), 'fin 10,052 s refusée');
     t.egal(e(function () { C.verifierCoupe(10, 0, 10.04); }), '', 'fin 10,04 s acceptée');
+  }, {groupe: 'A. Valeurs de référence'});
+
+  /* ================================================================
+     1.26 : prestataires, factures, compta enrichie, voiture
+     Barème : brochure fiscale 2026 (economie.gouv.fr, relevé le 14/12/2026), recopié à la main.
+     ================================================================ */
+  function base126() {
+    var d = base125(); d.reglages = d.reglages || {};
+    return d;
+  }
+  function err126(f) { try { f(); return ''; } catch (x) { return x.message; } }
+  Q.cas('1.26 : barème kilométrique (valeurs officielles à la main)', function (t) {
+    if (!C.indemniteKm) return t.vrai(false, 'module 1.26 absent');
+    var ik = C.indemniteKm;
+    t.egal(ik(3, 'thermique', 5000), 2645, '3 CV, 5 000 km : 5 000 × 0,529');
+    t.egal(ik(3, 'thermique', 5001), 2645.32, '3 CV, 5 001 km : 5 001 × 0,316 + 1 065');
+    t.egal(ik(4, 'thermique', 20000), 8130, '4 CV, 20 000 km : 20 000 × 0,340 + 1 330');
+    t.egal(ik(4, 'thermique', 20001), 8140.41, '4 CV, 20 001 km : 20 001 × 0,407');
+    t.egal(ik(5, 'thermique', 4000), 2544, '5 CV, 4 000 km : 4 000 × 0,636');
+    t.egal(ik(5, 'thermique', 10000), 4965, '5 CV, 10 000 km : 10 000 × 0,357 + 1 395');
+    t.egal(ik(6, 'thermique', 1000), 665, '6 CV, 1 000 km');
+    t.egal(ik(7, 'thermique', 12000), 6243, '7 CV, 12 000 km : 12 000 × 0,394 + 1 515');
+    t.egal(ik(9, 'thermique', 1000), 697, '9 CV compte comme 7 CV et plus');
+    t.egal(ik(2, 'thermique', 1000), 529, '2 CV compte comme 3 CV et moins');
+    t.egal(ik(6, 'electrique', 3000), 2394, 'électrique 6 CV, 3 000 km : 3 000 × 0,798');
+    t.egal(ik(5, 'electrique', 10000), 5954, 'électrique 5 CV, 10 000 km : 10 000 × 0,428 + 1 674');
+    t.egal(ik(5, 'electrique', 25000), 12800, 'électrique 5 CV, 25 000 km : 25 000 × 0,512');
+    t.egal([ik(5, 'thermique', 0), ik(5, 'thermique', -3), ik(5, 'thermique', 'x')].join(), '0,0,0', 'distance nulle ou impossible : 0');
+  }, {groupe: 'A. Valeurs de référence'});
+  Q.cas('1.26 : barème électrique = thermique + 20 % (double calcul)', function (t) {
+    if (!C.BAREME_KM) return t.vrai(false, 'module 1.26 absent');
+    var ok = 0, n = 0;
+    [3, 4, 5, 6, 7].forEach(function (cv) { var th = C.BAREME_KM.thermique[cv], el = C.BAREME_KM.electrique[cv];
+      [0, 1, 3].forEach(function (i) { n++; if (Math.abs(el[i] - Math.round(th[i] * 1.2 * 1000) / 1000) < 0.0006) ok++; });
+      n++; if (Math.abs(el[2] - Math.round(th[2] * 1.2)) < 0.6) ok++; });
+    t.egal(ok + '/' + n, '20/20', 'les 20 coefficients électriques = thermiques × 1,2');
+    /* continuité du barème à 5 000 km (les deux formules donnent le même montant) */
+    t.vrai([3, 4, 5, 6, 7].every(function (cv) { var b = C.BAREME_KM.thermique[cv]; return Math.abs(5000 * b[0] - (5000 * b[1] + b[2])) <= 2; }), 'barème continu à 5 000 km (à 2 € près : 6 CV 3 325 / 3 327)');
+  }, {groupe: 'B. Double calcul'});
+  Q.cas('1.26 : indemnités sur l’année civile (à la main et en deux fois)', function (t) {
+    if (!C.calculIK) return t.vrai(false, 'module 1.26 absent');
+    var d = base126(), v = C.nouveauVehicule(d, {nom: 'Clio', cv: 5, kmReleve: 40000, kmDate: '2027-01-01'});
+    var a = C.ajouterTrajet(d, {vehiculeId: v.id, date: '2027-02-01', km: 2000, motif: 'Cumul'}), a2 = C.ajouterTrajet(d, {vehiculeId: v.id, date: '2027-02-02', km: 2000, motif: 'Cumul'}), a3 = C.ajouterTrajet(d, {vehiculeId: v.id, date: '2027-02-03', km: 900, motif: 'Cumul'}), b = C.ajouterTrajet(d, {vehiculeId: v.id, date: '2027-03-01', km: 200, motif: 'Suite'});
+    var r1 = C.enregistrerIK(d, v.id, [a.id, a2.id, a3.id], '2027-02-28');
+    t.egal(r1.depense.montant, 3116.4, '4 900 km : 4 900 × 0,636');
+    var r2 = C.calculIK(d, v.id, [b.id]);
+    t.egal([r2.km, r2.detail[0].deja, r2.montant].join(), '200,4900,99.3', '200 km après 4 900 : (5 100 × 0,357 + 1 395) − 3 116,40 = 99,30');
+    t.egal(C.arrondi(r1.depense.montant + r2.montant), C.indemniteKm(5, 'thermique', 5100), 'deux fois = une fois sur 5 100 km');
+    var c = C.ajouterTrajet(d, {vehiculeId: v.id, date: '2028-01-05', km: 100, motif: 'Nouvelle année'}), r3 = C.calculIK(d, v.id, [b.id, c.id]);
+    t.egal(r3.detail.map(function (x) { return x.annee + ':' + x.montant; }).join(' '), '2027:99.3 2028:63.6', 'le compteur repart à zéro au 1er janvier');
+    t.vrai(a.ikId === r1.depense.id && r1.depense.aPayer && /4 900|4900/.test(r1.depense.libelle), 'trajets marqués, dépense « à verser »');
+    t.vrai(/déjà calculée/.test(err126(function () { C.supprimerTrajet(d, a.id); })), 'trajet indemnisé : suppression refusée');
+    d.depenses = d.depenses.filter(function (x) { return x.id !== r1.depense.id; }); C.libererTrajetsIK(d);
+    t.vrai(!a.ikId, 'dépense supprimée : le trajet redevient à indemniser');
+    var w = C.nouveauVehicule(d, {nom: 'Kangoo de l’asso', cv: 6, proprietaire: 'asso'}), tw = C.ajouterTrajet(d, {vehiculeId: w.id, date: '2027-02-01', km: 10});
+    t.vrai(/association/.test(err126(function () { C.enregistrerIK(d, w.id, [tw.id]); })), 'voiture de l’association : pas d’indemnités');
+    t.vrai(/déjà noté/.test(err126(function () { C.ajouterTrajet(d, {vehiculeId: v.id, date: '2027-02-01', km: 3, ref: 'x1'}); C.ajouterTrajet(d, {vehiculeId: v.id, date: '2027-02-01', km: 3, ref: 'x1'}); })), 'même trajet deux fois : refusé');
+    t.vrai(/impossible/.test(err126(function () { C.ajouterTrajet(d, {vehiculeId: v.id, date: '2027-02-01', km: 2001}); })) && /impossible/.test(err126(function () { C.ajouterTrajet(d, {vehiculeId: v.id, date: '2027-02-01', km: 0.05}); })), 'distance démesurée ou nulle refusée');
+    t.egal(err126(function () { C.ajouterTrajet(d, {vehiculeId: v.id, date: '2027-02-02', km: 2000}); }), '', '2 000 km acceptés');
+  }, {groupe: 'A. Valeurs de référence'});
+  Q.cas('1.26 : trajets proposés depuis le calendrier', function (t) {
+    if (!C.trajetsAProposer) return t.vrai(false, 'module 1.26 absent');
+    var d = base126(), v = C.nouveauVehicule(d, {nom: 'Clio', cv: 4});
+    C.reglerKmLieu(d, 'L1', '12,5');
+    d.seances = [{id: 'q1', coursId: 'c1', date: '2026-09-07', presents: [], essais: [], annulee: false}, {id: 'q2', coursId: 'c1', date: '2026-09-14', presents: [], essais: [], annulee: true}, {id: 'q3', coursId: 'c1', date: '2026-12-28', presents: [], essais: [], annulee: false}];
+    d.cours = d.cours.filter(function (c) { return c.id === 'c1'; });
+    d.individuels = [{id: 'i1', adherentId: 'a1', date: '2026-09-09', heure: '10:00', duree: 60, lieu: 'domicile', km: 7}, {id: 'i2', adherentId: 'a1', date: '2026-09-10', heure: '10:00', duree: 60, lieu: 'visio'}];
+    var p = C.trajetsAProposer(d, v.id, '2026-09-01', '2026-09-30', '2026-12-14');
+    var cours = p.filter(function (x) { return /^cours:/.test(x.ref); });
+    t.vrai(cours.every(function (x) { return x.km === 25; }) && !cours.some(function (x) { return x.date === '2026-09-14'; }), 'cours : 12,5 km × 2 = 25 km, séance annulée oubliée');
+    t.egal(p.filter(function (x) { return x.ref === 'ind:i1'; }).map(function (x) { return x.km; }), [14], 'accompagnement à domicile : 7 km × 2');
+    t.vrai(!p.some(function (x) { return x.ref === 'ind:i2'; }), 'visio : pas de trajet');
+    t.vrai(!C.trajetsAProposer(d, v.id, '2026-12-20', '2026-12-31', '2026-12-27').some(function (x) { return x.date > '2026-12-27'; }), 'rien dans le futur');
+    var long = C.trajetsAProposer(d, v.id, '2026-09-01', '2027-01-08', '2027-01-08');
+    t.vrai(long.some(function (x) { return x.date === '2026-12-28'; }) && long.some(function (x) { return x.date === '2026-09-07'; }), 'période de 4 mois : tout est vu (découpage en tranches)');
+    var r = C.ajouterTrajetsProposes(d, v.id, p);
+    t.egal(r.ajoutes + ' ' + C.trajetsAProposer(d, v.id, '2026-09-01', '2026-09-30', '2026-12-14').length, p.length + ' 0', 'trajets ajoutés : plus proposés');
+    t.egal(C.trajetsAProposer(d, v.id, '2026-09-30', '2026-09-01', '2026-12-14'), [], 'période à l’envers : rien');
+    C.reglerKmLieu(d, 'L1', ''); t.vrai(!C.parId(d.lieux, 'L1').kmAller, 'distance effacée');
+    t.vrai(/impossible/.test(err126(function () { C.reglerKmLieu(d, 'L1', '1001'); })), 'distance démesurée refusée');
+  }, {groupe: 'C. Cohérence'});
+  Q.cas('1.26 : compteur, consommation, entretien et alertes (à la main)', function (t) {
+    if (!C.kmActuel) return t.vrai(false, 'module 1.26 absent');
+    var d = base126(), v = C.nouveauVehicule(d, {nom: 'Clio', cv: 4, kmReleve: 50000, kmDate: '2026-10-01', ct: '2027-01-13', assurance: '2027-01-14'});
+    C.ajouterTrajet(d, {vehiculeId: v.id, date: '2026-09-30', km: 99}); C.ajouterTrajet(d, {vehiculeId: v.id, date: '2026-10-02', km: 40});
+    t.egal(C.kmActuel(d, v.id), 50040, 'relevé 50 000 + 40 km après (pas ceux d’avant)');
+    C.ajouterPlein(d, {vehiculeId: v.id, date: '2026-10-05', km: 50100, quantite: 40, montant: 70});
+    C.ajouterPlein(d, {vehiculeId: v.id, date: '2026-10-20', km: 50600, quantite: 30, montant: 55});
+    C.ajouterPlein(d, {vehiculeId: v.id, date: '2026-11-04', km: 51100, quantite: 32, montant: 60});
+    var c = C.consommation(d, v.id);
+    t.egal([c.km, c.quantite, c.parCent, c.coutKm].join(), '1000,62,6.2,0.115', '1 000 km : 62 L → 6,2 L/100, 115 € → 0,115 €/km');
+    t.egal(C.kmActuel(d, v.id), 51100, 'dernier plein : nouveau compteur');
+    t.vrai(C.consommation(d, 'zz') === null, 'pas de pleins : pas de consommation');
+    t.egal(C.depenses ? 0 : (d.depenses || []).filter(function (x) { return x.vehiculeId === v.id; }).length, 0, 'voiture personnelle : les pleins ne sont pas des dépenses');
+    var e = C.ajouterEntretien(d, {vehiculeId: v.id, date: '2026-11-05', type: 'vidange', km: 51100, montant: 90, prochainKm: 52100});
+    t.egal(e.depenseId || '', '', 'entretien d’une voiture personnelle : pas de dépense');
+    var al = function (auj, regl) { if (regl) d.reglages.voiture = regl; return C.alertesVehicules(d, auj).map(function (a) { return a.type; }).sort().join(); };
+    t.egal(al('2026-12-14'), 'ct,entretien', 'ct dans 30 j : oui ; assurance dans 31 j : non ; vidange à 1 000 km : oui');
+    d.trajets.push({id: 'tx', vehiculeId: v.id, date: '2026-12-01', km: 1}); t.egal(C.alertesVehicules(d, '2026-12-14').filter(function (a) { return a.type === 'entretien'; })[0].niveau, 'warn', 'reste 999 km : à prévoir');
+    d.trajets.push({id: 'ty', vehiculeId: v.id, date: '2026-12-02', km: 1000}); t.egal(C.alertesVehicules(d, '2026-12-14').filter(function (a) { return a.type === 'entretien'; })[0].niveau, 'bad', 'dépassé de 1 km : en rouge');
+    d.trajets = d.trajets.filter(function (x) { return x.id !== 'tx' && x.id !== 'ty'; });
+    t.egal(al('2026-12-14', {alerteJours: 30, alerteKm: 999}), 'ct', 'seuil 999 km : reste 1 000 km, pas encore');
+    t.egal(al('2026-12-13', {alerteJours: 30, alerteKm: 1000}), 'entretien', 'ct dans 31 j : pas encore');
+    t.vrai(/plus grand/.test(err126(function () { C.ajouterEntretien(d, {vehiculeId: v.id, date: '2026-11-05', type: 'vidange', km: 51100, prochainKm: 51100}); })), 'prochain kilométrage ≤ compteur : refusé');
+    t.vrai(/après/.test(err126(function () { C.ajouterEntretien(d, {vehiculeId: v.id, date: '2026-11-05', type: 'pneus', prochaineDate: '2026-11-05'}); })), 'prochaine date = date : refusée');
+    C.ajouterEntretien(d, {vehiculeId: v.id, date: '2026-12-10', type: 'ct', prochaineDate: '2028-12-10'}); t.egal(v.ct, '2028-12-10', 'contrôle technique fait : nouvelle date');
+    t.egal([C.suggestionProchain('vidange', '2027-01-31', 50000).date, C.suggestionProchain('vidange', '2027-01-31', 50000).km, C.suggestionProchain('ct', '2027-03-15', 0).date, C.suggestionProchain('pneus', '2027-03-15', 1).date].join(), '2028-01-31,65000,2029-03-15,', 'suggestions : vidange 1 an / 15 000 km, CT 2 ans, pneus rien');
+    var w = C.nouveauVehicule(d, {nom: 'Kangoo', cv: 6, proprietaire: 'asso'});
+    var e2 = C.ajouterEntretien(d, {vehiculeId: w.id, date: '2026-11-05', type: 'pneus', montant: 320}), p2 = C.ajouterPlein(d, {vehiculeId: w.id, date: '2026-11-06', montant: 80});
+    var dep = d.depenses.filter(function (x) { return x.vehiculeId === w.id; });
+    t.egal(dep.map(function (x) { return x.categorie + ':' + x.montant; }).sort().join(), 'deplacement:320,deplacement:80', 'voiture de l’association : entretien et plein en dépenses');
+    C.supprimerEntretien(d, e2.id); C.supprimerPlein(d, p2.id);
+    t.egal(d.depenses.filter(function (x) { return x.vehiculeId === w.id; }).length, 0, 'supprimés : dépenses retirées aussi');
+    t.vrai(/CV/.test(err126(function () { C.nouveauVehicule(d, {nom: 'X'}); })) && /impossible/.test(err126(function () { C.nouveauVehicule(d, {nom: 'X', cv: 51}); })), 'puissance manquante ou démesurée refusée');
+  }, {groupe: 'A. Valeurs de référence'});
+  Q.cas('1.26 : distance estimée (à vol d’oiseau × 1,3)', function (t) {
+    if (!C.distanceEstimee) return t.vrai(false, 'module 1.26 absent');
+    t.proche(C.distanceEstimee(48.8566, 2.3522, 45.764, 4.8357), 508.9, 0.15, 'Paris → Lyon : 391,5 km × 1,3');
+    t.egal(C.distanceEstimee(44.2, 5.5, 44.2, 5.5), 0, 'même point : 0');
+    t.vrai(C.distanceEstimee(44.2, null, 44, 5) === null && C.distanceEstimee('', 5, 44, 5) === null, 'position manquante : pas d’estimation');
+    var d = base126(); C.reglerDomicile(d, {commune: 'Séderon', lat: 44.206, lon: 5.537});
+    t.egal([d.trajetsConfig.commune, d.trajetsConfig.lat].join(), 'Séderon,44.206', 'point de départ gardé');
+    t.vrai(/impossible/.test(err126(function () { C.reglerDomicile(d, {lat: 80, lon: 5}); })), 'position hors de France refusée');
+  }, {groupe: 'B. Double calcul'});
+  Q.cas('1.26 : factures et devis (numéros, totaux, états à la main)', function (t) {
+    if (!C.nouvellePiece) return t.vrai(false, 'module 1.26 absent');
+    var d = base126();
+    var f1 = C.nouvellePiece(d, {type: 'facture', date: '2027-01-10', client: {nom: 'Mairie de Séderon', adresse: '1 place\n26560 Séderon', pro: true}, lignesTexte: 'Séance à l’EHPAD ; 4 ; 45\nDéplacement ; 2,5 ; 0,33', objet: 'autre'}, '2027-01-10');
+    t.egal([f1.numero, C.totalPiece(f1), f1.echeance].join(), 'F2027-001,180.83,2027-02-09', '4 × 45 + 2,5 × 0,33 (0,825 → 0,83) = 180,83 ; échéance 30 jours');
+    var f2 = C.nouvellePiece(d, {type: 'facture', date: '2027-03-01', client: {adherentId: 'a1'}, lignes: [{libelle: 'Accompagnement', quantite: 1, prix: 50}]}, '2027-03-01');
+    var dv = C.nouvellePiece(d, {type: 'devis', date: '2027-03-02', client: {nom: 'CE Boulangerie'}, lignes: [{libelle: 'Atelier', quantite: 1, prix: 200}]}, '2027-03-02');
+    var f3 = C.nouvellePiece(d, {type: 'facture', date: '2028-01-02', client: {nom: 'X'}, lignes: [{libelle: 'Cours', quantite: 1, prix: 10}]}, '2028-01-02');
+    t.egal([f2.numero, dv.numero, f3.numero, f2.client.nom, f2.objet].join(), 'F2027-002,D2027-001,F2028-001,Anne Un,individuel', 'numéros par type et par année, client adhérent');
+    t.egal(C.numeroSuivant({factures: [{numero: 'F2027-009'}, {numero: 'F2027-010'}, {numero: 'D2027-099'}]}, 'facture', '2027'), 'F2027-011', 'après 010 : 011');
+    var e = function (f, a) { var x = C.etatFacture(d, f, a); return x.statut + (x.joursRetard ? '+' + x.joursRetard : ''); };
+    t.egal([e(f1, '2027-02-09'), e(f1, '2027-02-10')].join(), 'attente,retard+1', 'le jour de l’échéance : pas encore en retard ; le lendemain : 1 jour');
+    C.encaisserFacture(d, f1.id, {date: '2027-02-12', montant: '80,83', mode: 'cheque'});
+    t.egal([e(f1, '2027-02-05'), C.etatFacture(d, f1, '2027-02-05').reste].join(), 'partielle,100', 'payée en partie : reste 100 €');
+    t.vrai(/dépasse/.test(err126(function () { C.encaisserFacture(d, f1.id, {montant: '100,01'}); })), '1 centime de trop : refusé');
+    var p = C.encaisserFacture(d, f1.id, {date: '2027-02-20', mode: 'virement'});
+    t.egal([p.montant, p.objet, p.factureId === f1.id, e(f1, '2027-03-01')].join(), '100,autre,true,payee', 'reste encaissé par défaut, en recette « Autres », facture payée');
+    t.vrai(/plus/.test(err126(function () { C.modifierPiece(d, f1.id, {note: 'x'}); })), 'facture payée : plus modifiable');
+    t.vrai(/supprime pas/.test(err126(function () { C.supprimerPiece(d, f2.id); })), 'une facture ne se supprime pas');
+    t.vrai(/en 2027/.test(err126(function () { C.modifierPiece(d, f2.id, {date: '2028-01-01'}); })), 'changer d’année : refusé (numéro)');
+    C.noterEnvoiPiece(d, f2.id, 'mail', '2027-03-01'); t.vrai(C.factureVerrouillee(f2), 'envoyée : verrouillée');
+    t.vrai(/pas en retard/.test(err126(function () { C.noterRelanceFacture(d, f2.id, '2027-03-31'); })), 'relance avant l’échéance : refusée');
+    var niv = [1, 2, 3, 4].map(function (i) { var m = C.relanceFacture(d, f2, '2027-04-15'); C.noterRelanceFacture(d, f2.id, '2027-04-15'); return m.niveau; });
+    t.egal(niv.join(), '1,2,3,3', 'relances : 1, 2, 3 puis toujours 3');
+    t.vrai(/50 €/.test(C.relanceFacture(d, f2, '2027-04-15').texte) && /Dernière/.test(C.relanceFacture(d, f2, '2027-04-15').sujet), 'message : reste dû et dernière relance');
+    var fa = C.devisVersFacture(d, dv.id, '2027-03-10');
+    t.egal([dv.statut, dv.factureId === fa.id, fa.numero, C.totalPiece(fa), fa.devisId === dv.id].join(), 'accepte,true,F2027-003,200,true', 'devis accepté → facture F2027-003 de 200 €');
+    t.vrai(/déjà/.test(err126(function () { C.devisVersFacture(d, dv.id); })), 'deux factures pour un devis : refusé');
+    t.vrai(/encaissée/.test(err126(function () { C.annulerFacture(d, f1.id); })), 'facture encaissée : annulation refusée');
+    C.annulerFacture(d, f3.id, 'erreur', '2028-01-03'); t.egal(e(f3, '2028-05-01'), 'annulee', 'annulée : jamais en retard');
+    var b = C.bilanFactures(d, '2026-2027', '2027-04-15');
+    t.egal([b.emises, b.total, b.paye, b.reste, b.retard, b.montantRetard].join(), '3,430.83,180.83,250,2,250', 'bilan : 3 factures, 430,83 €, reçu 180,83, reste 250, tout en retard (F2027-002 et F2027-003)');
+    t.vrai(/montant/.test(err126(function () { C.nouvellePiece(d, {type: 'facture', client: {nom: 'X'}, lignesTexte: 'Cadeau ; 1 ; 0'}); })), 'facture à 0 € refusée');
+    t.vrai(/Désignation/.test(err126(function () { C.nouvellePiece(d, {type: 'facture', client: {nom: 'X'}, lignes: [{libelle: '', prix: 5}]}); })), 'ligne sans désignation refusée');
+    t.vrai(/impossible/.test(err126(function () { C.nouvellePiece(d, {type: 'facture', client: {nom: 'X'}, lignesTexte: 'A ; 10001 ; 1'}); })) && /impossible/.test(err126(function () { C.nouvellePiece(d, {type: 'facture', client: {nom: 'X'}, lignesTexte: 'A ; 1 ; 100001'}); })), 'quantité ou prix démesurés refusés');
+    t.vrai(/avant/.test(err126(function () { C.nouvellePiece(d, {type: 'facture', date: '2027-05-02', echeance: '2027-05-01', client: {nom: 'X'}, lignesTexte: 'A ; 1 ; 1'}); })), 'échéance avant la date refusée');
+    t.vrai(/qui/.test(err126(function () { C.nouvellePiece(d, {type: 'facture', client: {nom: ''}, lignesTexte: 'A ; 1 ; 1'}); })), 'client manquant refusé');
+    t.egal(C.lireLignesPiece('Cours\nAtelier ; 30\n\nStage ; 2 ; 90').map(function (x) { return x.libelle + '/' + x.quantite + '/' + x.prix; }).join(' '), 'Cours/1/0 Atelier/1/30 Stage/2/90', 'lecture des lignes (1, 2 ou 3 parties)');
+    t.egal(C.lireLignesPiece(C.texteLignesPiece(fa.lignes)), fa.lignes, 'lignes : aller-retour texte');
+  }, {groupe: 'A. Valeurs de référence'});
+  Q.cas('1.26 : mentions obligatoires de la facture', function (t) {
+    if (!C.contenuPiece) return t.vrai(false, 'module 1.26 absent');
+    var d = base126(); d.asso.adresse = '2 rue du Moulin'; d.asso.cp = '26560'; d.asso.ville = 'Séderon'; d.asso.siret = '73282932000074';
+    var f = C.nouvellePiece(d, {type: 'facture', date: '2027-01-10', client: {nom: 'Mairie', adresse: '1 place', pro: true}, lignesTexte: 'Cours ; 1 ; 40'}, '2027-01-10');
+    var c = C.contenuPiece(d, f), m = c.mentions.join(' | ');
+    t.vrai(/293 B/.test(m) && /40 €/.test(m) && /trois fois le taux/.test(m) && /09\/02\/2027/.test(m), 'TVA 293 B, pénalités et 40 € pour un client professionnel, échéance');
+    t.vrai(c.emetteur.indexOf('SIRET 73282932000074') >= 0 && c.emetteur.indexOf('26560 Séderon') >= 0 && c.alertes.length === 0, 'association : SIRET et adresse ; aucune alerte');
+    d.reglages.facture = {delaiJours: 0, mention: '261'};
+    var g = C.nouvellePiece(d, {type: 'facture', date: '2027-01-11', client: {nom: 'Paul'}, lignesTexte: 'Cours ; 1 ; 40'}, '2027-01-11'), c2 = C.contenuPiece(d, g);
+    t.vrai(/261-7-1°/.test(c2.mentions.join()) && !/40 €/.test(c2.mentions.join()) && g.echeance === '2027-01-11', 'particulier : pas de pénalités ; mention 261 ; paiement à réception');
+    d.reglages.facture = {delaiJours: 30, mention: 'aucune'}; t.vrai(!/TVA/.test(C.contenuPiece(d, g).mentions.join()), 'aucune mention de TVA si choisi');
+    d.asso.ville = ''; t.vrai(C.contenuPiece(d, g).alertes.length === 1, 'adresse de l’association manquante : alerte');
+  }, {groupe: 'C. Cohérence'});
+  Q.cas('1.26 : prestataires (SIRET, assurance, historique)', function (t) {
+    if (!C.siretValide) return t.vrai(false, 'module 1.26 absent');
+    t.egal(['73282932000074', '732 829 320 00074', '73282932000075', '7328293200007', '35600000049837', '35600000049838', ''].map(C.siretValide).join(), 'true,true,false,false,true,false,false', 'SIRET : clé de Luhn, La Poste, longueur');
+    var d = base126();
+    var p = C.nouveauPrestataire(d, {nom: 'Traiteur Bio', categorie: 'traiteur', tarif: '15', unite: 'repas', assuranceFin: '2027-01-13', siret: '732 829 320 00074'}, '2026-12-14');
+    t.egal([p.siret, p.tarif, p.categorie, p.actif].join(), '73282932000074,15,traiteur,true', 'fiche propre (SIRET sans espaces)');
+    t.vrai(/SIRET/.test(err126(function () { C.nouveauPrestataire(d, {nom: 'X', siret: '123'}); })) && /mail/.test(err126(function () { C.nouveauPrestataire(d, {nom: 'X', mail: 'pas-un-mail'}); })) && /Nom/.test(err126(function () { C.nouveauPrestataire(d, {nom: ' '}); })), 'SIRET faux, mail faux, nom vide : refusés');
+    var al = function (a) { return C.alertesPrestataires(d, a).map(function (x) { return x.niveau + x.jours; }).join(); };
+    t.egal([al('2026-12-13'), al('2026-12-14'), al('2027-01-13'), al('2027-01-14')].join(' '), ' bientot30 bientot0 expiree-1', 'assurance : 31 j rien, 30 j bientôt, le jour même bientôt, le lendemain terminée');
+    C.ajouterDepense(d, {date: '2026-10-01', libelle: 'Repas stage', categorie: 'stage', montant: 300, prestataireId: p.id, stageId: 'st1'});
+    C.ajouterDepense(d, {date: '2027-10-01', libelle: 'Repas', categorie: 'stage', montant: 120, prestataireId: p.id, aPayer: true, numeroFacture: 'T-9'});
+    var h = C.historiquePrestataire(d, p.id);
+    t.egal([h.total, h.aPayer, h.parSaison['2026-2027'], h.parSaison['2027-2028'], h.depenses[0].date, h.stages.map(function (s) { return s.id; }).join()].join(), '420,120,300,120,2027-10-01,st1', 'historique : total, à payer, par saison, le plus récent d’abord, stage');
+    var x = C.ajouterIntervenantRepertoire(d, 'st1', p.id);
+    t.egal([x.nom, x.honoraires, x.unite, x.prestataireId === p.id].join(), 'Traiteur Bio,15,forfait,true', 'ajouté au stage avec son tarif (repas → forfait)');
+    t.vrai(/déjà/.test(err126(function () { C.ajouterIntervenantRepertoire(d, 'st1', p.id); })), 'deux fois dans le même stage : refusé');
+    C.supprimerPrestataire(d, p.id);
+    t.egal([d.depenses.filter(function (y) { return y.prestataireNom === 'Traiteur Bio' && !y.prestataireId; }).length, !!C.parId(d.stages, 'st1').orga.intervenants[0].prestataireId, C.compta(d, '2026-2027').parPrestataire[0].nom].join(), '2,false,Traiteur Bio', 'fiche supprimée : la compta garde le nom');
+    var e = base126(); e.prestataires = []; for (var i = 0; i < 499; i++) e.prestataires.push({id: 'p' + i, nom: 'P'});
+    t.egal(err126(function () { C.nouveauPrestataire(e, {nom: 'Dernier'}); }), '', '500e fiche acceptée'); t.vrai(/500/.test(err126(function () { C.nouveauPrestataire(e, {nom: 'Trop'}); })), '501e refusée');
+  }, {groupe: 'A. Valeurs de référence'});
+  Q.cas('1.26 : dépenses à payer et compta par prestataire et voiture (double calcul)', function (t) {
+    if (!C.depensesAPayer) return t.vrai(false, 'module 1.26 absent');
+    var d = base126(), p = C.nouveauPrestataire(d, {nom: 'Gîte'}), q = C.nouveauPrestataire(d, {nom: 'Photo'}), v = C.nouveauVehicule(d, {nom: 'Clio', cv: 4});
+    var a = C.ajouterDepense(d, {date: '2026-11-01', libelle: 'Gîte', montant: 400, prestataireId: p.id, aPayer: true});
+    C.ajouterDepense(d, {date: '2026-11-02', libelle: 'Photos', montant: 90, prestataireId: q.id});
+    C.ajouterDepense(d, {date: '2026-11-03', libelle: 'Gîte acompte', montant: 100, prestataireId: p.id, aPayer: true, echeance: '2026-11-10'});
+    C.ajouterDepense(d, {date: '2026-11-04', libelle: 'Péage', montant: 12.4, vehiculeId: v.id});
+    C.ajouterDepense(d, {date: '2026-11-05', libelle: 'Inconnu', montant: 5, prestataireId: 'zz', vehiculeId: 'zz'});
+    t.egal([a.echeance, C.depensesAPayer(d).map(function (x) { return x.montant; }).join('+')].join(' '), '2026-12-01 100+400', 'échéance par défaut + 30 j ; à payer rangées par date');
+    var c = C.compta(d, '2026-2027');
+    t.egal(c.parPrestataire.map(function (x) { return x.nom + ':' + x.montant; }).join(' '), 'Gîte:500 Photo:90', 'par prestataire (le plus gros d’abord)');
+    t.egal([c.parVehicule[0].montant, c.aPayer.n, c.aPayer.montant].join(), '12.4,2,500', 'par voiture ; à payer');
+    var tot = c.parPrestataire.reduce(function (s, x) { return s + x.montant; }, 0) + c.parVehicule.reduce(function (s, x) { return s + x.montant; }, 0) + 5;
+    t.egal(C.arrondi(tot), c.totalDepenses, 'double calcul : prestataires + voiture + reste = total des dépenses');
+    C.payerDepense(d, a.id, '2026-11-20', 'cheque');
+    t.egal([a.aPayer === undefined, a.payeLe, a.mode, C.compta(d, '2026-2027').aPayer.montant].join(), 'true,2026-11-20,cheque,100', 'payée : sortie des « à payer »');
+    t.vrai(/déjà payée/.test(err126(function () { C.payerDepense(d, a.id); })), 'payer deux fois : refusé');
+    C.modifierDepense(d, a.id, {montant: '410', aPayer: true, echeance: '2026-12-31', prestataireId: q.id, vehiculeId: ''});
+    t.egal([a.montant, a.aPayer, a.echeance, a.prestataireId === q.id].join(), '410,true,2026-12-31,true', 'modifier : montant, à payer, autre prestataire');
+    t.vrai(/impossible/.test(err126(function () { C.modifierDepense(d, a.id, {montant: '-1'}); })) && /impossible/.test(err126(function () { C.ajouterDepense(d, {montant: 1000001}); })), 'montants négatif ou démesuré refusés');
+    var ech = C.echeances(d, '2026-12-28').filter(function (x) { return x.type === 'apayer'; });
+    t.egal(ech.map(function (x) { return x.jours + (x.alerte ? '!' : ''); }).join(), '-48!,3!', 'échéances : en retard et dans 3 jours (alerte à 7 jours)');
+    t.egal(C.familleEcheance('apayer') + C.familleEcheance('voiture'), 'associationassociation', 'rangées dans « association »');
+  }, {groupe: 'B. Double calcul'});
+  Q.cas('1.26 : anciennes données et données abîmées', function (t) {
+    if (!C.nouvellePiece) return t.vrai(false, 'module 1.26 absent');
+    var m = C.migrer({version: 16, vehicules: [{id: 'v1', nom: 'Clio', cv: 4}, {id: 'v2', nom: 'Sans CV'}, null], trajets: [{id: 't1', vehiculeId: 'v1', date: '2027-01-01', km: 10}, {id: 't2', vehiculeId: 'v2', date: '2027-01-01', km: 10}, {id: 't3', vehiculeId: 'v1', date: 'hier', km: 10}, {id: 't4', vehiculeId: 'v1', date: '2027-01-01', km: 5000}],
+      prestataires: [{id: 'p1', nom: 'Gîte'}, {id: 'p2', nom: ''}, {id: 'p3', nom: 'X', siret: '1'}], factures: [{id: 'f1', type: 'facture', numero: 'F2027-001', date: '2027-01-01', client: {nom: 'A'}, lignes: []}, {id: 'f2', type: 'avoir', numero: 'A1', date: '2027-01-01', client: {}, lignes: []}]});
+    t.egal([m.vehicules.length, m.trajets.map(function (x) { return x.id; }).join(), m.prestataires.length, m.factures.length, m.factures[0].relances.length, m.trajetsConfig.lat === null].join(), '1,t1,1,1,0,true', 'éléments abîmés retirés, le reste gardé');
+    var v = C.migrer({version: 16}); t.egal(['prestataires', 'factures', 'vehicules', 'trajets', 'entretiens', 'pleins'].map(function (k) { return Array.isArray(v[k]) && v[k].length; }).join(), '0,0,0,0,0,0', 'anciennes données : listes vides');
+  }, {groupe: 'C. Cohérence', etat: true});
+  Q.cas('1.26 : Excel (barème, trajets, factures) et données personnelles', function (t) {
+    if (!C.indemniteKm) return t.vrai(false, 'module 1.26 absent');
+    var d = base126(), v = C.nouveauVehicule(d, {nom: 'Clio', cv: 4}); C.ajouterTrajet(d, {vehiculeId: v.id, date: '2027-01-01', km: 12.5, motif: 'Cours'});
+    var x = C.tableauExcel(d, 'trajets', {}, '2027-01-02');
+    t.egal([x.feuilles[0].lignes.length, x.feuilles[0].lignes[1][5], x.feuilles[1].lignes.length, x.feuilles[1].lignes[1][2]].join('|'), '2|12.5|12|d × 0.529', 'trajets + barème (10 lignes et la source)');
+    t.vrai(C.EXCEL_PERSONNEL.prestataires && C.EXCEL_PERSONNEL.factures, 'répertoire et factures : données personnelles (envoi par mail seulement)');
+    C.nouvellePiece(d, {type: 'facture', date: '2027-01-10', client: {nom: 'Mairie'}, lignesTexte: 'Cours ; 2 ; 40'}, '2027-01-10');
+    t.egal(C.tableauExcel(d, 'factures', {}, '2027-01-10').feuilles[0].lignes[1].slice(1, 9).join('|'), 'F2027-001|2027-01-10|Mairie|Accompagnements|80|0|80|2027-02-09', 'ligne de facture');
+  }, {groupe: 'C. Cohérence'});
+
+  Q.cas('1.26 : limites exactes (à la main)', function (t) {
+    if (!C.kmActuel) return t.vrai(false, 'module 1.26 absent');
+    var d = base126(), v = C.nouveauVehicule(d, {nom: 'Clio', cv: 4, kmReleve: 50000, kmDate: '2027-01-10'});
+    C.ajouterPlein(d, {vehiculeId: v.id, date: '2027-01-10', km: 50300, montant: 60});
+    t.egal(C.kmActuel(d, v.id), 50300, 'relevé et plein le même jour : le plus grand compteur');
+    C.ajouterEntretien(d, {vehiculeId: v.id, date: '2027-01-10', type: 'revision', prochaineDate: '2027-02-09'});
+    t.egal([C.alertesVehicules(d, '2027-01-10').length, C.alertesVehicules(d, '2027-01-09').length].join(), '1,0', 'révision dans 30 jours pile : rappel ; 31 jours : pas encore');
+    var f = C.nouvellePiece(d, {type: 'facture', date: '2027-01-10', client: {nom: 'X'}, lignesTexte: 'Cours ; 1 ; 40'}, '2027-01-10');
+    t.vrai(/montant/.test(err126(function () { C.modifierPiece(d, f.id, {lignesTexte: 'Cours ; 1 ; 0'}); })), 'facture modifiée à 0 € : refusée');
+    t.egal(err126(function () { C.modifierPiece(d, f.id, {lignesTexte: 'Cours ; 1 ; 0,01'}); }), '', '0,01 € accepté');
+    var p = C.nouveauPrestataire(d, {nom: 'Claire'});
+    d.stages.push({id: 'st9', titre: 'Automne', debut: '2026-10-10', fin: '2026-10-11', inscrits: []});
+    C.ajouterDepense(d, {date: '2026-10-10', libelle: 'a', montant: 1, prestataireId: p.id, stageId: 'st9'}); C.ajouterDepense(d, {date: '2027-03-20', libelle: 'b', montant: 1, prestataireId: p.id, stageId: 'st1'});
+    t.egal(C.historiquePrestataire(d, p.id).stages.map(function (x) { return x.id; }).join(), 'st1,st9', 'stages du plus récent au plus ancien');
+    C.ajouterIntervenantRepertoire(d, 'st1', p.id);
+    t.egal([C.retirerOrga(d, 'st1', 'intervenants', 'inconnu'), C.retirerOrga(d, 'st1', 'intervenants', C.parId(d.stages, 'st1').orga.intervenants[0].id)].join(), 'false,true', 'retirer un intervenant : faux si absent, vrai sinon');
+    var e = base126(); e.cours[0].debut = ''; e.seances = [{id: 'z1', coursId: 'c1', date: '2026-09-07', presents: [], essais: [], annulee: false}];
+    var ev = C.evenements(e, '2026-09-07', '2026-09-07').filter(function (x) { return x.type === 'cours' && x.ref.seanceId === 'z1'; })[0];
+    t.egal(ev && ev.debut, 1080, 'cours sans heure : 18 h par défaut');
   }, {groupe: 'A. Valeurs de référence'});
 
   /* ================================================================

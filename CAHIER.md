@@ -59,6 +59,18 @@ Un seul calendrier. 1 calendrier jour / semaine / mois (cours, stages, accompagn
 
 Didier a choisi les trois usages : Sarah le contacte (« Besoin d’aide ? » par WhatsApp), Sarah écrit à ses adhérents (bouton sur chaque fiche, et WhatsApp dans tous les messages prêts : déplacement, annulation, place libérée, rappels, communication, disponibilités), et « Contacter le créateur » dans le socle commun (socle 3.2.0) pour toute la gamme.
 
+## Version 1.26.0 (14 décembre 2026 : sauvegardes, prestataires, factures, voiture ; liste validée « C'est tout »)
+
+Demande de Didier : choisir le dossier des sauvegardes à l'installation ou après ; un répertoire à part des adhérents pour les « ouvriers et sous-traitants » (pour l'association de Sarah : intervenants et prestataires) ; la compta et la facturation ; le suivi de la voiture (déplacements, entretien). Liste en 5 points validée sans ajout. Pas de cas réels fournis : essais sur des exemples réalistes.
+
+1. **Dossier des sauvegardes** (socle-main 3.3) : choix au premier lancement (bandeau de l'accueil, pas de fenêtre bloquante), Réglages › Sauvegarde et sécurité. Fichier `dossier-sauvegardes.json` dans le dossier de l'application ; déplacement des sauvegardes (copie, relecture, effacement) ; dossier absent → écriture dans le dossier d'origine + avertissement ; lecture et liste dans les deux dossiers. Choix fait au premier lancement plutôt que dans l'installateur (plus fiable, essayé à chaque version).
+2. **Intervenants et prestataires** (Adhérents › onglet) : fiche (métier, contact, tarif et unité, SIRET avec clé de Luhn et cas La Poste, assurance et fin d'attestation, documents, notes), alerte d'assurance 30 jours avant, historique des dépenses et des stages, « Depuis le répertoire » dans l'organisation d'un stage. Données personnelles : Excel par mail seulement.
+3. **Facturation** (Cartes et paiements › Factures et devis) : numéros F/D + année + 3 chiffres sans trou ; une facture ne se supprime pas (annulation), ne se modifie plus une fois envoyée ou payée ; encaissement partiel → recettes ; retard le lendemain de l'échéance ; relances 1-2-3 ; devis → facture ; PDF avec mentions (TVA 293 B par défaut, 261-7-1° ou aucune au choix ; pénalités et 40 € pour un client professionnel ; IBAN).
+4. **Compta enrichie** : dépenses liées à un prestataire et à une voiture, facture reçue « pas encore payée » avec date limite (échéance), compta par prestataire et par voiture, reste à payer, dossier d'AG complété.
+5. **Voiture** (Association › Voiture) : véhicules (CV, énergie, perso ou association), distances des lieux (estimation vol d'oiseau × 1,3), trajets proposés depuis le calendrier, indemnités au barème fiscal 2026 (brochure 2026, inchangé depuis l'arrêté du 26/02/2023 ; électrique +20 %) sur l'année civile, état de frais en PDF, entretien avec prochain rendez-vous proposé, pleins, consommation, coût au km, alertes CT / assurance / entretien.
+
+Choix techniques : `app/metier126.js` (Node), `app/v126.js` (interface), crochets dans `ui.js`, `v111.js`, `v15-reglages.js` ; handlers `socle:infoDossierSauvegardes`, `socle:choisirDossierSauvegardes`, `socle:dossierSauvegardesDefaut` (+ `socle:essaiDossierSauvegardes` pour les essais, banc ou `CARNET_ESSAI_DOSSIER`).
+
 ## Version 1.25.0 (14 décembre 2026 : grand contrôle et six nouveautés, « Valide tout »)
 
 Grand contrôle (validé) :
@@ -299,6 +311,7 @@ Recentrage d’après la page « Sarah Paquet, professeur de Hatha Yoga » du si
 
 ## Historique
 
+- **1.26.0** (2026-12-14) — dossier des sauvegardes au choix ; intervenants et prestataires ; factures et devis ; dépenses à payer et compta par prestataire / voiture ; voiture (trajets, indemnités kilométriques, entretien, pleins).
 - **1.25.0** (2026-12-14) — grand contrôle (saison, sauvegardes, installateur Windows, 10 ans, sécurité) ; subventions, lettre du mois, parrainage, ANCV et Pass'Sport, plein air, musique.
 - **1.24.0** (2026-12-14) — visios : lien Google Meet automatique ou lien libre, envoi, rappels, « Rejoindre » sur l'accueil.
 - **1.23.0** (2026-12-14) — photo d'identité, photothèque, vidéothèque (import, webcam, vidéo de fiche, retouche, diffusion avec droit à l'image).
