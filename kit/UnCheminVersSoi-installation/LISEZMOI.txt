@@ -2,7 +2,7 @@ UN CHEMIN VERS SOI - mode d'emploi rapide
 ========================================
 
 INSTALLER (Windows)
-1. Le plus simple : telecharger UnCheminVersSoi-1.22.0-win-x64.exe sur
+1. Le plus simple : telecharger UnCheminVersSoi-1.23.0-win-x64.exe sur
    https://github.com/didail84/carnet-de-soi/releases et double-cliquer dessus.
    Si Windows affiche "Windows a protege votre ordinateur" : cliquer sur
    "Informations complementaires" puis "Executer quand meme" (logiciel non signe).
@@ -53,6 +53,18 @@ BIBLIOTHEQUE (version 1.3)
   (les couvertures s'affichent quand l'ordinateur est connecte a Internet).
 - Onglet Ressources gratuites : fiches d'autres organismes a ouvrir ; pour les
   distribuer aux adherents, demander l'accord de l'organisme.
+
+NOUVEAUTES 1.23 (photos et videos)
+- Photo d'identite des adherents (fichier ou webcam), avec leur accord.
+- Phototheque dans la fiche de chaque adherent (par date, comparaison).
+- Fiches et seances > Videotheque : importer, filmer avec la webcam,
+  video animee a partir d'une fiche, retoucher, diffuser (Drive, site,
+  YouTube, code QR). Jamais si une personne visible n'a pas donne son
+  droit a l'image.
+- Les videos sont dans Documents > Un chemin vers Soi > Videos. Elles ne
+  sont PAS dans la sauvegarde : utilisez "Copier les videos" vers une cle.
+- Webcam : la premiere fois, Windows peut demander l'autorisation
+  (Parametres > Confidentialite > Camera et Microphone).
 
 NOUVEAUTES 1.22 (nouveau nom)
 - Le logiciel s'appelle maintenant "Un chemin vers Soi" (ancien nom :

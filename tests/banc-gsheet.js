@@ -11,7 +11,7 @@ const verif = (c, m) => { if (c) ok++; else { ko++; console.log('  ✗ ' + m); }
 async function main() {
   const faux = F.creer();
   let disque = '', agenda = null;
-  const gs = GSM.creer({fetch: faux.fetch, ouvrir: faux.ouvrir, lire: async () => disque, ecrire: async (t) => { disque = t; }, pause: 0, delai: 5000, identifiantsAgenda: async () => agenda});
+  const gs = GSM.creer({fetch: faux.fetch, ouvrir: faux.ouvrir, lire: async () => disque, ecrire: async (t) => { disque = t; }, pause: 0, delai: 5000, identifiantsAgenda: async () => agenda, cheminVideo: (f) => { if (!/^v-[a-z0-9]{6,40}\.(mp4|webm|mov|m4v)$/.test(String(f || ''))) throw new Error('Nom de vidéo incorrect'); return '/videos/' + f; }, lireFichier: async (f) => { if (f === '/videos/v-abcdef1.mp4') return Buffer.alloc(5000, 7); throw new Error('absent'); }});
   let r = await gs.connecter({});
   verif(!r.ok && /identifiant/.test(r.erreur), 'refus sans identifiant');
   r = await gs.identifiants({clientId: 'abc', clientSecret: 'GOCSPX-essai123'}); verif(!r.ok, 'identifiant mal formé refusé');
@@ -82,6 +82,12 @@ async function main() {
   r = await gs.deposerFichier({nom: 'Places des cours.xlsx', base64: xlsx});
   verif(r.ok && /^https:\/\/drive\.google\.com\/file\/d\/f1\//.test(r.lien) && faux.E.drive.f1.public && faux.E.drive.f1.nom === 'Places des cours.xlsx', 'fichier déposé sur Drive et partagé en lecture');
   r = await gs.deposerFichier({nom: '../x.xlsx', base64: xlsx}); verif(!r.ok, 'nom de fichier dangereux refusé');
+  /* 1.23 : vidéo déposée sur Drive (envoi reprenable) */
+  r = await gs.deposerVideo({fichier: 'v-abcdef1.mp4', nom: 'Le chat / la vache'});
+  const fv = r.id && faux.E.drive[r.id];
+  verif(r.ok && fv && fv.public && fv.taille === 5000 && fv.type === 'video/mp4' && fv.nom === 'Le chat   la vache.mp4', 'vidéo déposée sur Drive (reprenable) et partagée');
+  r = await gs.deposerVideo({fichier: '../../etc/passwd'}); verif(!r.ok && /incorrect/.test(r.erreur), 'nom de vidéo dangereux refusé');
+  r = await gs.deposerVideo({fichier: 'v-zzzzzz9.mp4'}); verif(!r.ok && /introuvable/.test(r.erreur), 'vidéo absente : message clair');
   st = await gs.statut(); verif(st.mail && st.drive, 'statut : mail et Drive');
   /* 1.15 : réponses aux mails (en-têtes seulement) */
   r = await gs.reponsesMail({fils: ['abc123']}); verif(!r.ok && /pas autorisé/.test(r.erreur), 'repérage des réponses refusé sans droit');

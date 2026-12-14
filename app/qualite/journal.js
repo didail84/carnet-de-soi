@@ -1,5 +1,13 @@
 /* Un chemin vers Soi — historique des versions (affiché dans 🛡 › Versions). Le plus récent en premier. */
 window.QUALITE_JOURNAL = [
+  {version: '1.23.0', date: '2026-12-14', lignes: [
+    'Photo d’identité des adhérents (fichier ou webcam du PC, recadrage carré), avec l’accord de la personne : elle remplace les initiales dans la fiche, la liste, le pointage et les inscrits des stages. Effacée avec la fiche.',
+    'Photothèque dans la fiche de chaque adhérent : photos rangées par date avec une légende (posture, progrès, stage, document), comparaison de deux photos côte à côte, envoi à la personne elle-même par mail.',
+    'Fiches et séances › Vidéothèque : importer les vidéos du téléphone (MP4, MOV, M4V, WebM), les ranger (catégorie, postures, niveau, mots-clés, favorites, recherche) et les regarder au ralenti, en miroir, en boucle sur un passage, en plein écran.',
+    'Créer des vidéos : filmer avec la webcam (compte à rebours, chrono, titre à l’écran, micro), vidéo animée à partir d’une fiche (postures dessinées minutées, respiration « Inspirez… expirez… », voix au micro en option), retouche (couper, titre au début, texte en bas, logo).',
+    'Diffuser : lien Google Drive envoyé par WhatsApp, SMS ou mail depuis Contacter, envoi sur le site, texte prêt pour YouTube (non répertoriée), code QR sur la fiche PDF. Impossible si une personne visible n’a pas donné son droit à l’image.',
+    'Les vidéos restent dans Documents › Un chemin vers Soi › Vidéos (hors sauvegarde) ; « Copier les vidéos » vers une clé USB ; alerte quand il reste moins de 5 Go sur le disque. Dans la fiche de l’adhérent : les vidéos qu’on lui a envoyées.'
+  ]},
   {version: '1.22.0', date: '2026-12-14', lignes: [
     'Le logiciel s’appelle maintenant « Un chemin vers Soi » (ancien nom : Le Carnet de Soi) : fenêtre, barre de gauche, menus, aide, bienvenue, PDF, exports, installateur et manuels.',
     'Rien ne bouge pour les données : elles restent dans le même dossier de l’ordinateur, et les sauvegardes faites sous l’ancien nom s’ouvrent toujours.',

@@ -31,6 +31,7 @@ protocol.registerSchemesAsPrivileged([{
 if (!BANC && !app.requestSingleInstanceLock()) app.quit();
 
 let win = null;
+let VIDEOS = null;
 
 /* ---------- Fichiers de l'appli ---------- */
 function serveApp() {
@@ -38,6 +39,7 @@ function serveApp() {
     const u = new URL(req.url);
     if (u.host !== HOST) return new Response('Introuvable', {status: 404});
     const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
+    if (rel.startsWith('__videos/')) return VIDEOS ? VIDEOS.servir(req, rel.slice(9)) : new Response('Introuvable', {status: 404});
     const file = path.normalize(path.join(APP_DIR, rel));
     if (!file.startsWith(APP_DIR + path.sep)) return new Response('Interdit', {status: 403});
     try {
@@ -62,7 +64,8 @@ function guardWindow(w) {
 /* ---------- Permissions : seulement ce dont l'appli a besoin ---------- */
 function setupPermissions() {
   const ses = session.defaultSession;
-  const allowed = new Set(['clipboard-sanitized-write', 'fullscreen']);
+  /* 1.23 : caméra et micro (photo d'identité, vidéos filmées dans le logiciel), seulement pour les pages du logiciel */
+  const allowed = new Set(['clipboard-sanitized-write', 'fullscreen', 'media']);
   ses.setPermissionRequestHandler(async (wc, permission, cb, details) => {
     const fromApp = isAppUrl(details.requestingUrl || wc.getURL());
     if (!fromApp || !allowed.has(permission)) return cb(false);
@@ -331,7 +334,8 @@ app.whenReady().then(() => {
   installerMateriel();
   require('./agenda-main.js').installer({app, ipcMain, shell, safeStorage, net});
   require('./helloasso-main.js').installer({app, ipcMain, shell, safeStorage, net});
-  require('./gsheet-main.js').installer({app, ipcMain, shell, safeStorage, net});
+  VIDEOS = require('./videos-main.js').installer({app, ipcMain, shell, dialog, net, adressePermise: (u) => adressePermise(u)});
+  require('./gsheet-main.js').installer({app, ipcMain, shell, safeStorage, net, cheminVideo: (f) => VIDEOS.chemin(f)});
   require('./annuaire-main.js').installer({ipcMain, net});
   require('./recup-main.js').installer({ipcMain, net});
   require('./socle-main.js').installer({app, ipcMain, shell, dialog, Notification, PKG, fenetre: () => win});

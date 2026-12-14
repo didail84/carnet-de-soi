@@ -112,7 +112,7 @@
     }).join('') + '</div></div>';
     h += '<div class="carte"><h3>3. Le message</h3><div class="form"><div class="champ"><label for="v114-modele">Modèle</label><select id="v114-modele" data-v114-cv="modele">' + C.MODELES_CONTACT.map(function (x) { return '<option value="' + x.id + '"' + (x.id === CV.modele ? ' selected' : '') + '>' + esc(x.titre) + '</option>'; }).join('') + '</select></div>' +
       '<div class="champ"><label for="v114-sujet">Objet (mail)</label><input id="v114-sujet" value="' + esc(CV.sujet) + '"></div><div class="champ"><label for="v114-texte">Texte</label><textarea id="v114-texte" rows="8">' + esc(CV.texte) + '</textarea><span class="aide-champ">Trous remplis pour chacun : ' + C.TROUS.map(esc).join(' ') + '</span></div>' +
-      '<div class="champ"><label for="v114-piece">Joindre un fichier</label><select id="v114-piece" data-v114-cv="piece"><option value="">Aucun</option>' + (/^(fiche|doc):/.test(CV.piece) ? '<option value="' + esc(CV.piece) + '" selected>' + esc(nomPiece()) + ' (PDF)</option>' : '') + ['places', 'planning'].map(function (k) { return '<option value="' + k + '"' + (CV.piece === k ? ' selected' : '') + '>' + esc(C.TABLEAUX_EXCEL[k]) + '</option>'; }).join('') + '</select><span class="aide-champ">Mail : en pièce jointe. WhatsApp et SMS : un lien vers le fichier (Google Drive). Les listes avec des noms ne s’envoient que par mail.</span></div></div></div>';
+      '<div class="champ"><label for="v114-piece">Joindre un fichier</label><select id="v114-piece" data-v114-cv="piece"><option value="">Aucun</option>' + (/^(fiche|doc|photo):/.test(CV.piece) ? '<option value="' + esc(CV.piece) + '" selected>' + esc(nomPiece()) + (/^photo:/.test(CV.piece) ? ' (photo, par mail seulement)' : ' (PDF)') + '</option>' : '') + ['places', 'planning'].map(function (k) { return '<option value="' + k + '"' + (CV.piece === k ? ' selected' : '') + '>' + esc(C.TABLEAUX_EXCEL[k]) + '</option>'; }).join('') + '</select><span class="aide-champ">Mail : en pièce jointe. WhatsApp et SMS : un lien vers le fichier (Google Drive). Les listes avec des noms ne s’envoient que par mail.</span></div></div></div>';
     var calme = C.momentCalme(d, new Date());
     if (calme) h += '<p class="v114-calme">🌙 ' + esc(calme) + ' Vous pouvez quand même envoyer.</p>';
     h += '<div class="section-titre">4. Envoyer</div>';
@@ -167,15 +167,15 @@
   V.fichier = fichier;
   V.telecharger = telecharger; V.D = D;
   function telecharger(f) { if (S && S.exports) S.exports.telecharger(f.nom, f.blob, f.blob.type); }
-  function pieceGroupe() { if (!CV.piece) return null; if (/^(fiche|doc):/.test(CV.piece)) { var pf = window.CarnetV121 ? CarnetV121.piece(CV.piece) : null; if (!pf) O.toast('Fiche à préparer de nouveau : ouvrez-la et touchez « Envoyer »', 'warn'); return pf; } try { return fichier(C.tableauExcel(D(), CV.piece, {semaines: 2}, O.auj())); } catch (e) { O.toast(e.message, 'bad'); return null; } }
+  function pieceGroupe() { if (!CV.piece) return null; if (/^photo:/.test(CV.piece)) return window.CarnetV123 ? CarnetV123.piece(CV.piece) : null; if (/^(fiche|doc):/.test(CV.piece)) { var pf = window.CarnetV121 ? CarnetV121.piece(CV.piece) : null; if (!pf) O.toast('Fiche à préparer de nouveau : ouvrez-la et touchez « Envoyer »', 'warn'); return pf; } try { return fichier(C.tableauExcel(D(), CV.piece, {semaines: 2}, O.auj())); } catch (e) { O.toast(e.message, 'bad'); return null; } }
   /* Lien Drive du fichier (WhatsApp, SMS) — jamais pour des listes avec des noms */
   function lienPiece() {
     var f = pieceGroupe(); if (!f) return Promise.resolve('');
-    if (C.EXCEL_PERSONNEL[CV.piece]) { O.toast('Ce fichier contient des noms : il ne se partage que par mail', 'bad'); return Promise.resolve(''); }
+    if (C.EXCEL_PERSONNEL[CV.piece] || /^photo:/.test(CV.piece)) { O.toast(/^photo:/.test(CV.piece) ? 'Une photo de personne ne se partage que par mail (jamais par un lien public)' : 'Ce fichier contient des noms : il ne se partage que par mail', 'bad'); return Promise.resolve(''); }
     if (!(GS && GST && GST.drive)) { telecharger(f); O.toast('Fichier enregistré : glissez-le dans WhatsApp (ou reliez Google Drive pour envoyer un lien)', 'info'); return Promise.resolve(''); }
     return GS.deposer({nom: f.nom, base64: f.base64}).then(function (r) { if (r.ok) return r.lien; O.toast(r.erreur, 'bad'); return ''; });
   }
-  function nomPiece() { return /^(fiche|doc):/.test(CV.piece) && window.CarnetV121 ? CarnetV121.nomPiece(CV.piece) : C.TABLEAUX_EXCEL[CV.piece] || 'Fichier'; }
+  function nomPiece() { if (/^photo:/.test(CV.piece)) { var ph = window.CarnetV123 && CarnetV123.piece(CV.piece); return ph ? ph.titre : 'Photo'; } return /^(fiche|doc):/.test(CV.piece) && window.CarnetV121 ? CarnetV121.nomPiece(CV.piece) : C.TABLEAUX_EXCEL[CV.piece] || 'Fichier'; }
   V.nomPiece = nomPiece;
   function avecLien(t, lien) { return lien ? t + '\n\n📎 ' + nomPiece() + ' : ' + lien : t; }
   function lireMessage() { var s = document.getElementById('v114-sujet'), t = document.getElementById('v114-texte'); if (s) CV.sujet = s.value; if (t) CV.texte = t.value; }

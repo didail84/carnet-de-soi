@@ -1,7 +1,7 @@
 'use strict';
 /* Pont entre la page et l'ordinateur : seulement les fonctions du socle commun.
    Avec sandbox: true, preload.js ne peut pas charger d'autre fichier : le bloc du socle est copié ici. */
-const {contextBridge, ipcRenderer} = require('electron');
+const {contextBridge, ipcRenderer, webUtils} = require('electron');
 
 /* Un chemin vers Soi 1.2 : publication (requêtes limitées au site WordPress et à Meta) et comptes chiffrés */
 contextBridge.exposeInMainWorld('carnetWeb', {requete: (q) => ipcRenderer.invoke('carnet:web', q)});
@@ -27,6 +27,17 @@ contextBridge.exposeInMainWorld('carnetFenetre', {
   mode: (m) => ipcRenderer.invoke('carnet:modeFenetre', m),
   pleinEcran: (x) => ipcRenderer.invoke('carnet:pleinEcran', x),
   surPleinEcran: (f) => { ipcRenderer.removeAllListeners('carnet:etatPleinEcran'); ipcRenderer.on('carnet:etatPleinEcran', (_e, v) => f(!!v)); }
+});
+contextBridge.exposeInMainWorld('carnetVideos', {
+  chemin: (fichier) => { try { return webUtils.getPathForFile(fichier); } catch (e) { return ''; } },
+  importer: (o) => ipcRenderer.invoke('carnet:videoImporter', o),
+  ecrire: (o) => ipcRenderer.invoke('carnet:videoEcrire', o),
+  supprimer: (f) => ipcRenderer.invoke('carnet:videoSupprimer', f),
+  infos: () => ipcRenderer.invoke('carnet:videoInfos'),
+  copier: () => ipcRenderer.invoke('carnet:videoCopier'),
+  montrer: (f) => ipcRenderer.invoke('carnet:videoMontrer', f),
+  site: (o) => ipcRenderer.invoke('carnet:videoSite', o),
+  drive: (o) => ipcRenderer.invoke('carnet:gsDeposerVideo', o)
 });
 contextBridge.exposeInMainWorld('carnetRecup', {
   recuperer: (o) => ipcRenderer.invoke('carnet:recuperer', o)

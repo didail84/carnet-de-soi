@@ -50,6 +50,7 @@
       else if (b.type === 'retenir') h += '<div class="v121-b v121-retenir">' + (T || '<h3>À retenir</h3>') + '<p>' + esc(b.texte).replace(/\n/g, '<br>') + '</p></div>';
       else if (b.type === 'photo') h += '<div class="v121-b v121-photo">' + (b.photoId ? '<img data-photo="' + esc(b.photoId) + '" alt="' + esc(b.legende || 'Photo') + '">' : '<div class="v121-sans-photo">📷 Photo à choisir</div>') + (b.legende ? '<p>' + esc(b.legende) + '</p>' : '') + (b.credit ? '<small>' + esc(b.credit) + '</small>' : '') + '</div>';
       else if (b.type === 'texte') h += '<div class="v121-b">' + T + '<p>' + esc(b.texte).replace(/\n/g, '<br>') + '</p></div>';
+      else if (b.type === 'video') { var qv = b.lien && window.CarnetV123 ? CarnetV123.qr(b.lien) : null; h += '<div class="v121-b v121-video">' + T + '<div class="v121-deux"><div>' + (qv ? qv.createSvgTag({cellSize: 3, margin: 2, scalable: true}) : '<div class="v121-sans">Pas encore de lien : déposez la vidéo (Drive, site ou YouTube)</div>') + '</div><div><p>' + esc(b.texte || 'Scannez le code avec l’appareil photo du téléphone') + '</p>' + (b.lien ? '<p class="compte">' + esc(b.lien) + '</p>' : '') + '</div></div></div>'; }
     });
     if (f.inspiree && f.inspiree.url) h += '<p class="v121-source">Fiche rédigée par l’association, inspirée de : ' + esc(f.inspiree.titre || f.inspiree.url) + '</p>';
     else if (f.source) h += '<p class="v121-source">Source : ' + esc(f.source) + '</p>';
@@ -129,6 +130,15 @@
         y += 3;
       }
       else if (b.type === 'texte') { titre(b.titre); b.texte.split('\n').filter(Boolean).forEach(function (pa) { lignesTexte(pa, 10.5); y += 1; }); y += 2; }
+      else if (b.type === 'video' && b.lien) {
+        var q = window.CarnetV123 ? CarnetV123.qr(b.lien) : null, cq = a5 ? 26 : 32;
+        place(cq + 14); titre(b.titre);
+        if (q) { var nq = q.getModuleCount(), mq = cq / nq; doc.setFillColor(0, 0, 0); for (var qr = 0; qr < nq; qr++) for (var qc = 0; qc < nq; qc++) if (q.isDark(qr, qc)) doc.rect(M + qc * mq, y + qr * mq, mq, mq, 'F'); }
+        var yq = y; y += 2; var Ls = L; doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(40, 40, 40);
+        doc.splitTextToSize(pdfTxt(b.texte || 'Scannez le code avec l’appareil photo du téléphone'), Ls - cq - 6).forEach(function (l) { doc.text(l, M + cq + 6, y + 4); y += 5; });
+        doc.setFontSize(8); doc.setTextColor(120, 120, 120); doc.splitTextToSize(b.lien, Ls - cq - 6).forEach(function (l) { doc.text(l, M + cq + 6, y + 4); y += 4; });
+        y = Math.max(y, yq + cq) + 4;
+      }
     });
     if (f.inspiree && f.inspiree.url) lignesTexte('Fiche rédigée par l’association, inspirée de : ' + (f.inspiree.titre || f.inspiree.url), 8, 'italic', [120, 120, 120]);
     else if (f.source) lignesTexte('Source : ' + f.source, 8, 'italic', [120, 120, 120]);
@@ -226,6 +236,7 @@
     else if (b.type === 'duree') corps = '<div class="ligne3">' + champBloc(b, 'minutes', 'Minutes', 'nombre') + champBloc(b, 'series', 'Séries', 'nombre') + champBloc(b, 'repetitions', 'Répétitions', 'nombre') + '</div>' + champBloc(b, 'texte', 'Précision (facultatif)');
     else if (b.type === 'variantes') corps = '<div class="ligne2">' + champBloc(b, 'facile', 'Plus facile', 'textarea', 2) + champBloc(b, 'difficile', 'Plus difficile', 'textarea', 2) + '</div>';
     else if (b.type === 'photo') corps = '<div class="v114-ligne">' + (b.photoId ? '<img class="v121-mini" data-photo="' + esc(b.photoId) + '" alt="">' : '') + '<label class="btn">📷 Choisir une photo<input type="file" accept="image/*" data-photo-bloc="' + b.id + '" hidden></label><button class="btn" data-act="v121-commons" data-id="' + b.id + '">Image libre (Wikimedia)</button></div>' + champBloc(b, 'legende', 'Légende') + champBloc(b, 'credit', 'Crédit (auteur, licence)');
+    else if (b.type === 'video') { var dv = D(), lv = (dv.videos || []).filter(function (v) { return C.lienVideo(v); }); corps = '<div class="champ"><label for="v121-' + b.id + '-vid">Vidéo de la vidéothèque</label><select id="v121-' + b.id + '-vid" data-v121-video="' + b.id + '"><option value="">— choisir —</option>' + lv.map(function (v) { return '<option value="' + v.id + '"' + (v.id === b.videoId ? ' selected' : '') + '>' + esc(v.titre) + '</option>'; }).join('') + '</select><span class="aide-champ">Seules les vidéos déjà déposées (Drive, site ou YouTube) ont un lien.</span></div>' + champBloc(b, 'lien', 'ou lien de la vidéo (https://…)') + champBloc(b, 'texte', 'Texte à côté du code', 'textarea', 2); }
     else if (b.type === 'postures') {
       corps = '<div class="v121-choisies">' + (b.poses.length ? b.poses.map(function (k, j) { return '<div class="v121-pose">' + picto(k, 40) + '<div class="v121-pose-txt"><b>' + (j + 1) + '. ' + esc(nomPose(k)) + '</b><input data-leg="' + b.id + '" data-i="' + j + '" value="' + esc(b.legendes[j] || '') + '" placeholder="Consigne (souffle, durée…)" aria-label="Consigne pour ' + esc(nomPose(k)) + '"></div><span class="v121-bt"><button class="btn petit" data-act="v121-pose-haut" data-id="' + b.id + '" data-i="' + j + '"' + (j ? '' : ' disabled') + ' aria-label="Monter">↑</button><button class="btn petit" data-act="v121-pose-retirer" data-id="' + b.id + '" data-i="' + j + '" aria-label="Retirer">✕</button></span></div>'; }).join('') : '<p class="compte">Touchez les dessins ci-dessous pour les ajouter dans l’ordre.</p>') + '</div>' +
         '<details class="v121-galerie" data-gal="' + b.id + '"' + (!b.poses.length || GAL[b.id] ? ' open' : '') + '><summary>Choisir des postures (' + (PI() ? PI().cles().length : 0) + ' dessins)</summary><div class="v121-pictos">' + (PI() ? PI().cles().map(function (k) { return '<button class="v121-picto' + (b.poses.indexOf(k) >= 0 ? ' pris' : '') + '" data-act="v121-pose-ajouter" data-id="' + b.id + '" data-k="' + k + '" title="' + esc(nomPose(k)) + '">' + picto(k, 44) + '<small>' + esc(nomPose(k)) + '</small></button>'; }).join('') : '') + '</div></details>';
@@ -370,6 +381,7 @@
   document.addEventListener('change', function (e) {
     var t = e.target; if (!t.closest) return;
     if (t.closest('.v121-entete-fiche') && t.tagName === 'SELECT') { FE.f[t.dataset.k] = t.value; marquer(); if (t.dataset.k === 'format') U.rendre(); else majApercu(); }
+    if (t.dataset && t.dataset.v121Video) { var bv = bloc(t.dataset.v121Video), vv = C.parId(D().videos || [], t.value); if (bv) { bv.videoId = vv ? vv.id : ''; if (vv) bv.lien = C.lienVideo(vv); marquer(); U.rendre(); } return; }
     if (t.dataset && t.dataset.photoBloc && t.files && t.files[0]) {
       var id = t.dataset.photoBloc;
       MEDIA.preparerPhoto(t.files[0]).then(function (blob) { return MEDIA.mettre({nom: t.files[0].name, blob: blob}); }).then(function (rec) { var b = bloc(id); if (!b) return; b.photoId = rec.id; b.credit = b.credit || ''; marquer(); U.rendre(); chargerPhoto(rec.id).then(majApercu); }, function (err) { O.toast(err.message, 'bad'); });

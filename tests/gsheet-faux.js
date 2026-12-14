@@ -22,7 +22,7 @@ function creer(opts) {
       'Feuille 2': [['x']]
     }}}
   };
-  const rep = (statut, corps) => ({ok: statut >= 200 && statut < 300, status: statut, text: async () => (corps === undefined ? '' : typeof corps === 'string' ? corps : JSON.stringify(corps))});
+  const rep = (statut, corps, h) => ({ok: statut >= 200 && statut < 300, status: statut, headers: {get: (k) => (h || {})[String(k).toLowerCase()] || null}, text: async () => (corps === undefined ? '' : typeof corps === 'string' ? corps : JSON.stringify(corps))});
 
   async function ouvrir(url) {
     const u = new URL(url);
@@ -67,6 +67,15 @@ function creer(opts) {
     if (E.pannes.length) { const p = E.pannes.shift(); return rep(p, {error: {message: 'panne simulée'}}); }
     if (u.hostname === 'oauth2.googleapis.com' && u.pathname === '/revoke') return rep(200, {});
     if (u.hostname === 'oauth2.googleapis.com' && u.pathname === '/token') return jetons(Object.fromEntries(new URLSearchParams(String(o.body || ''))));
+    /* l'adresse d'envoi « reprenable » porte son propre jeton : pas d'en-tête Authorization */
+    if (u.hostname === 'www.googleapis.com') {
+      if (u.pathname === '/upload/drive/v3/files' && m === 'PUT' && u.searchParams.get('upload_id')) {
+        const e = (E.envois || {})[u.searchParams.get('upload_id')]; if (!e) return rep(404, {error: {message: 'upload inconnu'}});
+        if (!o.body || o.body.length !== e.taille) return rep(400, {error: {message: 'taille'}});
+        const id = 'f' + (Object.keys(E.drive).length + 1); E.drive[id] = {nom: e.nom, type: e.type, public: false, taille: o.body.length};
+        return rep(200, {id, name: e.nom, webViewLink: 'https://drive.google.com/file/d/' + id + '/view?usp=drivesdk'});
+      }
+    }
     if (u.hostname === 'gmail.googleapis.com' || u.hostname === 'www.googleapis.com') {
       const tk = String((o.headers || {}).Authorization || '').replace(/^Bearer /, ''), pr = E.acces[tk];
       if (!pr) return rep(401, {error: {message: 'invalid credentials'}});
@@ -90,6 +99,11 @@ function creer(opts) {
         const meta = JSON.parse(String(o.body).split('\r\n\r\n')[1].split('\r\n--')[0]);
         const id = 'f' + (Object.keys(E.drive).length + 1); E.drive[id] = {nom: meta.name, type: meta.mimeType, public: false};
         return rep(200, {id, name: meta.name, webViewLink: 'https://drive.google.com/file/d/' + id + '/view?usp=drivesdk'});
+      }
+      if (u.pathname === '/upload/drive/v3/files' && m === 'POST' && u.searchParams.get('uploadType') === 'resumable' && !u.searchParams.get('upload_id')) {
+        const meta = JSON.parse(o.body); E.envois = E.envois || {}; const uid = 'u' + (Object.keys(E.envois).length + 1);
+        E.envois[uid] = {nom: meta.name, type: meta.mimeType, taille: +((o.headers || {})['X-Upload-Content-Length'] || 0)};
+        return rep(200, '', {location: 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&upload_id=' + uid});
       }
       const pm = /^\/drive\/v3\/files\/([^/]+)\/permissions$/.exec(u.pathname);
       if (pm && m === 'POST') { const f = E.drive[pm[1]]; if (!f) return rep(404, {error: {message: 'File not found'}}); const b = JSON.parse(o.body); f.public = b.type === 'anyone' && b.role === 'reader'; return rep(200, {id: 'anyoneWithLink'}); }

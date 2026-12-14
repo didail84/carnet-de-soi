@@ -3146,6 +3146,136 @@
     t.egal(fb.length + ' ' + fb[0].titre + ' ' + e.fichesFavorites.length, '1 Soulager le bas du dos (exemple) 2', 'exemple : une fiche en blocs et deux favorites');
   }, {groupe: 'C. Cohérence', etat: true});
 
+  /* ---------------- 1.23 : photos et vidéos ---------------- */
+  function base123() {
+    var d = C.migrer({version: 16, adherents: [{id: 'a1', prenom: 'Anne', nom: 'Libre', statut: 'actif', image: true}, {id: 'a2', prenom: 'Bea', nom: 'Privee', statut: 'actif', image: false}, {id: 'a3', prenom: 'Cle', nom: 'Trois', statut: 'actif', image: true}]});
+    return d;
+  }
+  var MINI123 = 'data:image/jpeg;base64,' + new Array(41).join('AbCd');
+  Q.cas('1.23 : vidéo à partir d’une fiche (durées à la main et double calcul)', function (t) {
+    if (!C.planVideoFiche) return t.vrai(false, 'module 1.23 absent');
+    /* À la main : titre 4 s + 3 postures × 20 s = 60 s + respiration 4-4-4 (12 s) × 15 = 180 s + fin 4 s = 248 s */
+    var f = {titre: 'Dos', blocs: [C.nettoyerBloc({type: 'postures', poses: ['chat', 'enfant', 'savasana'], legendes: ['Dos rond', '', '']}), C.nettoyerBloc({type: 'respiration', inspire: 4, retenue: 4, expire: 4, cycles: 15})]};
+    var p = C.planVideoFiche(f, {secondesPose: 20});
+    t.egal(p.total, 248, 'durée totale 248 s');
+    t.egal(p.segments.map(function (s) { return s.type + ':' + s.duree; }).join(' '), 'titre:4 pose:20 pose:20 pose:20 respiration:180 fin:4', 'déroulé');
+    var double = 4 + f.blocs[0].poses.length * 20 + (4 + 4 + 4) * 15 + 4; t.egal(double, p.total, 'double calcul');
+    t.egal(p.segments.map(function (s) { return s.debut; }).join(), '0,4,24,44,64,244', 'débuts cumulés');
+    t.egal(p.segments[1].nom + ' / ' + p.segments[1].consigne + ' / ' + p.segments[1].rang + '/' + p.segments[1].total, 'Chat (dos rond) / Dos rond / 1/3', 'posture 1 avec sa consigne');
+    /* Respiration 4-6 × 100 cycles = 1000 s, limitée à 5 min : 300 / 10 = 30 cycles */
+    var f2 = {titre: 'R', blocs: [C.nettoyerBloc({type: 'respiration', inspire: 4, expire: 6, cycles: 100})]};
+    var p2 = C.planVideoFiche(f2, {}); t.egal(p2.segments[1].cycles + ' ' + p2.segments[1].duree + ' ' + p2.total, '30 300 308', 'respiration plafonnée à 5 min');
+    t.egal(C.planVideoFiche(f, {secondesPose: 2}).segments[1].duree + ' ' + C.planVideoFiche(f, {secondesPose: 500}).segments[1].duree + ' ' + C.planVideoFiche(f, {secondesPose: 'x'}).segments[1].duree, '5 120 20', 'secondes par posture bornées 5 à 120');
+    var ok = false; try { C.planVideoFiche({titre: 'Vide', blocs: [C.nettoyerBloc({type: 'texte', texte: 'a'})]}); } catch (e) { ok = /postures/.test(e.message); } t.vrai(ok, 'fiche sans posture ni respiration refusée');
+    t.egal([3.9, 4, 63.99, 64, 247.9].map(function (x) { var a = C.segmentA(p, x); return a.i; }).join(), '0,1,3,4,5', 'segment à l’instant t');
+    t.vrai(C.segmentA(p, 248) === null, 'après la fin : rien');
+    t.proche(C.segmentA(p, 30).reste, 14, 1e-9, 'temps restant sur la posture 2 (44 − 30)');
+  }, {groupe: 'A. Valeurs de référence'});
+  Q.cas('1.23 : respiration animée (phases calculées à la main)', function (t) {
+    if (!C.phaseSouffle) return t.vrai(false, 'module 1.23 absent');
+    var s = {inspire: 4, retenue: 4, expire: 4, cycles: 15}, ph = function (x) { var r = C.phaseSouffle(s, x); return r.phase + ' ' + Math.round(r.reste * 100) / 100 + ' ' + r.cycle; };
+    t.egal([0, 4, 8, 11, 12, 179.5, 180].map(ph).join(' | '), 'inspire 4 1 | retiens 4 1 | expire 4 1 | expire 1 1 | inspire 4 2 | expire 0.5 15 | fin 0 15', 'phases 4-4-4');
+    var s2 = {inspire: 4, expire: 6, cycles: 3}, r = C.phaseSouffle(s2, 5);
+    t.egal(r.phase + ' ' + r.reste + ' ' + r.cycle, 'expire 5 1', '4-6 sans rétention : à 5 s, on expire encore 5 s');
+    t.proche(r.part, 1 - 1 / 6, 1e-9, 'cercle : 5/6 de sa taille');
+    t.proche(C.phaseSouffle(s2, 2).part, 0.5, 1e-9, 'à mi-inspiration : moitié');
+    t.egal(C.phaseSouffle(s2, -3).phase, 'inspire', 'temps négatif ramené à 0');
+    /* Double calcul : la somme des temps passés dans chaque phase sur la durée totale = cycles × durée de chaque phase */
+    var cpt = {inspire: 0, retiens: 0, expire: 0}; for (var x = 0.05; x < 180; x += 0.1) cpt[C.phaseSouffle(s, x).phase] += 0.1;
+    t.egal([Math.round(cpt.inspire), Math.round(cpt.retiens), Math.round(cpt.expire)].join(), '60,60,60', '15 × 4 s par phase');
+  }, {groupe: 'B. Double calcul'});
+  Q.cas('1.23 : durées, tailles, place sur le disque, recadrage', function (t) {
+    if (!C.formatDuree) return t.vrai(false, 'module 1.23 absent');
+    t.egal([0, 59.4, 59.6, 65, 3600, 3725, -5, 'x'].map(C.formatDuree).join(' '), '0:00 0:59 1:00 1:05 1:00:00 1:02:05 0:00 0:00', 'durées affichées');
+    t.egal([C.lireDuree('1:05'), C.lireDuree('1:02:05'), C.lireDuree('65'), C.lireDuree('1,5'), C.lireDuree('')].join(), '65,3725,65,1.5,', 'durées saisies');
+    ['abc', '1:2:3:4', '-3', '1:'].forEach(function (x) { var ok = false; try { C.lireDuree(x); } catch (e) { ok = true; } t.vrai(ok, 'saisie refusée : ' + x); });
+    /* 5 000 000 / 1 048 576 = 4,768 Mo ; 12,34 Go ; 512 o = 0,5 Ko → 1 Ko ; 150 Mo */
+    t.egal([5000000, 12.34 * 1073741824, 512, 0, 150 * 1048576, 1023 * 1048576].map(C.formatTaille).join(' | '), '4,8 Mo | 12,3 Go | 1 Ko | 0 Ko | 150 Mo | 1023 Mo', 'tailles');
+    t.egal([4.9 * 1073741824, 5 * 1073741824, null, 0].map(C.alerteDisque).join(), 'true,false,false,true', 'alerte sous 5 Go');
+    var d = base123(); d.videos = [{taille: 100}, {taille: 250}, {}]; t.egal(C.placeVideos(d), 350, 'place des vidéos');
+    t.egal(JSON.stringify(C.cadrageCarre(1600, 1200, 1, 0, 0)), '{"x":200,"y":0,"cote":1200}', 'carré centré 1600 × 1200');
+    t.egal(JSON.stringify(C.cadrageCarre(1600, 1200, 2, 0, 0)), '{"x":500,"y":300,"cote":600}', 'zoom × 2 centré');
+    t.egal(JSON.stringify(C.cadrageCarre(1600, 1200, 2, 1, -1)), '{"x":1000,"y":0,"cote":600}', 'zoom × 2 en haut à droite');
+    t.egal(C.cadrageCarre(1600, 1200, 10, 0, 0).cote, 300, 'zoom limité à 4');
+    var dedans = true; for (var i = 0; i < 200; i++) { var w = 50 + i * 37 % 3000, h = 50 + i * 53 % 2000, c = C.cadrageCarre(w, h, 1 + i % 7 / 2, (i % 9) / 4 - 1, (i % 5) / 2 - 1); if (c.x < 0 || c.y < 0 || c.x + c.cote > w + 1 || c.y + c.cote > h + 1 || c.cote < 1) dedans = false; } t.vrai(dedans, 'double contrôle : le carré reste toujours dans l’image');
+    var ok = false; try { C.cadrageCarre(0, 100); } catch (e) { ok = true; } t.vrai(ok, 'image vide refusée');
+    var c = C.verifierCoupe(60, 2, 50); t.egal(c.debut + ' ' + c.fin + ' ' + c.duree, '2 50 48', 'coupe 2 → 50 s');
+    t.egal(C.verifierCoupe(60, 0, 60.04).fin, 60, 'fin ramenée à la durée');
+    [[60, -1, 10], [60, 5, 70], [60, 10, 10.5], [60, NaN, 3], [60, 0, Infinity]].forEach(function (x) { var ok2 = false; try { C.verifierCoupe(x[0], x[1], x[2]); } catch (e) { ok2 = true; } t.vrai(ok2, 'coupe refusée ' + x.join('/')); });
+  }, {groupe: 'A. Valeurs de référence'});
+  Q.cas('1.23 : photo d’identité et photothèque', function (t) {
+    if (!C.photoIdentite) return t.vrai(false, 'module 1.23 absent');
+    var d = base123(), e = function (fn) { try { fn(); return ''; } catch (x) { return x.message; } };
+    t.vrai(/accord/.test(e(function () { C.photoIdentite(d, 'a1', {mini: MINI123}); })), 'sans accord : refusée');
+    t.vrai(/illisible/.test(e(function () { C.photoIdentite(d, 'a1', {mini: 'data:image/png;base64,AAAA', accord: true}); })), 'image non JPEG refusée');
+    t.vrai(/illisible/.test(e(function () { C.photoIdentite(d, 'a1', {mini: 'javascript:alert(1)', accord: true}); })), 'adresse piégée refusée');
+    t.vrai(/introuvable/.test(e(function () { C.photoIdentite(d, 'zz', {mini: MINI123, accord: true}); })), 'adhérent inconnu');
+    C.photoIdentite(d, 'a1', {mini: MINI123, accord: true}, '2026-12-14');
+    t.egal(d.adherents[0].photo.date + ' ' + d.adherents[0].photo.accord, '2026-12-14 true', 'photo gardée avec la date');
+    t.egal(C.retirerPhotoIdentite(d, 'a1') + ' ' + (d.adherents[0].photo === undefined) + ' ' + C.retirerPhotoIdentite(d, 'a1'), 'true true false', 'photo retirée');
+    C.ajouterPhotoAdherent(d, 'a1', {id: 'm1', date: '2026-10-01', type: 'progres', legende: '  Pince  '}, '2026-12-14');
+    C.ajouterPhotoAdherent(d, 'a1', {id: 'm2', date: '2026-12-01'}, '2026-12-14');
+    C.ajouterPhotoAdherent(d, 'a1', {id: 'm3', type: 'inconnu'}, '2026-12-14');
+    t.egal(C.photosAdherent(d, 'a1').map(function (p) { return p.id + ':' + p.date + ':' + p.type; }).join(' '), 'm3:2026-12-14:posture m2:2026-12-01:posture m1:2026-10-01:progres', 'rangées de la plus récente à la plus ancienne');
+    t.egal(C.photosAdherent(d, 'a1', 'progres').length + ' ' + d.adherents[0].photos[0].legende, '1 Pince', 'filtre par type, légende nettoyée');
+    t.vrai(/impossible/.test(e(function () { C.ajouterPhotoAdherent(d, 'a1', {id: 'm4', date: '2026-02-30'}); })), '30 février refusé');
+    t.vrai(/non enregistrée/.test(e(function () { C.ajouterPhotoAdherent(d, 'a1', {id: '../x'}); })), 'identifiant piégé refusé');
+    C.modifierPhotoAdherent(d, 'a1', 'm2', {date: '2025-01-05', legende: 'Avant', type: 'stage'});
+    t.egal(C.photosAdherent(d, 'a1').map(function (p) { return p.id; }).join(), 'm3,m1,m2', 'date modifiée : reclassée');
+    t.egal(C.retirerPhotoAdherent(d, 'a1', 'm3') + ' ' + C.retirerPhotoAdherent(d, 'a1', 'm3') + ' ' + d.adherents[0].photos.length, 'true false 2', 'photo retirée');
+    var g = base123(); g.adherents[2].photos = []; for (var i = 0; i < 200; i++) g.adherents[2].photos.push({id: 'p' + i, date: '2026-01-01', type: 'posture', legende: ''});
+    t.vrai(/200/.test(e(function () { C.ajouterPhotoAdherent(g, 'a3', {id: 'trop'}); })), '200 photos au plus');
+    t.egal([C.droitsPhotoAdherent(d, 'a2', ['a2']).ok, C.droitsPhotoAdherent(d, 'a2', ['a2', 'a1']).ok, C.droitsPhotoAdherent(d, 'a1', ['a1', 'a2']).ok, C.droitsPhotoAdherent(d, 'a2', []).ok].join(), 'true,false,true,true', 'envoi d’une photo : à soi-même, ou à d’autres avec le droit à l’image');
+  }, {groupe: 'C. Cohérence'});
+  Q.cas('1.23 : vidéothèque, droits et diffusion', function (t) {
+    if (!C.ajouterVideo) return t.vrai(false, 'module 1.23 absent');
+    var d = base123(), e = function (fn) { try { fn(); return ''; } catch (x) { return x.message; } };
+    ['x.mp4', 'v-abc.mp4', 'v-abcdefg.exe', '../v-abcdefg.mp4', 'v-ABCDEFG.mp4'].forEach(function (f) { t.vrai(/incorrect/.test(e(function () { C.ajouterVideo(d, {fichier: f, titre: 'T'}); })), 'fichier refusé : ' + f); });
+    t.vrai(/titre/.test(e(function () { C.ajouterVideo(d, {fichier: 'v-abcdefg.mp4', titre: '   '}); })), 'titre obligatoire');
+    [-1, Infinity, 40000, 'abc'].forEach(function (x) { t.vrai(/Durée/.test(e(function () { C.ajouterVideo(d, {fichier: 'v-abcdefg.mp4', titre: 'T', duree: x}); })), 'durée refusée : ' + x); });
+    var v = C.ajouterVideo(d, {fichier: 'v-abcdefg.mp4', titre: 'Le chat', duree: 65.44, taille: 1e6, poses: ['chat', 'inconnue', 'chat', 'enfant'], personnes: ['a1', 'a2', 'a1'], niveau: 'zz', source: 'webcam', mots: 'dos, souplesse'}, '2026-12-10');
+    t.egal([v.duree, v.poses.join(), v.personnes.join(), v.niveau, v.source, v.cat, v.mots.length, v.cree].join(' | '), '65.4 | chat,enfant | a1,a2 | tous | webcam | yoga | 2 | 2026-12-10', 'vidéo nettoyée');
+    t.vrai(/déjà/.test(e(function () { C.ajouterVideo(d, {fichier: 'v-abcdefg.mp4', titre: 'Bis'}); })), 'même fichier deux fois refusé');
+    var dr = C.droitsVideo(d, v); t.egal(dr.ok + ' ' + dr.bloquants.join(), 'false Bea Privee', 'Bea sans droit à l’image bloque la diffusion');
+    t.vrai(/droit à l’image/.test(e(function () { C.noterEnvoiVideo(d, v.id, ['a1'], 'mail', 'https://x', '2026-12-11'); })), 'envoi bloqué');
+    C.modifierVideo(d, v.id, {personnes: ['a1']});
+    t.egal(C.droitsVideo(d, v).ok + ' ' + v.titre + ' ' + v.duree, 'true Le chat 65.4', 'Bea retirée : diffusion possible, le reste inchangé');
+    t.vrai(/destinataire/.test(e(function () { C.noterEnvoiVideo(d, v.id, ['zz'], 'mail', '', '2026-12-11'); })), 'aucun destinataire connu');
+    C.noterEnvoiVideo(d, v.id, ['a2', 'a3', 'a2', 'zz'], 'pigeon', 'https://drive.google.com/x', '2026-12-11');
+    C.noterEnvoiVideo(d, v.id, ['a2'], 'whatsapp', 'https://drive.google.com/x', '2026-12-12');
+    t.egal(v.envois.map(function (x) { return x.ids.join('+') + ':' + x.moyen; }).join(' '), 'a2+a3:mail a2:whatsapp', 'envois notés (doublons et inconnus retirés)');
+    var va = C.videosAdherent(d, 'a2'); t.egal(va.envoyees.map(function (x) { return x.date; }).join() + ' / ' + va.apparait.length + ' / ' + C.videosAdherent(d, 'a1').apparait.length, '2026-12-12,2026-12-11 / 0 / 1', 'vidéothèque de l’adhérent');
+    t.egal(C.retirerDesVideos(d, 'a1') + ' ' + v.personnes.length, '1 0', 'adhérent supprimé : retiré de la vidéo');
+    t.egal(C.retirerDesVideos(d, 'a3') + ' ' + v.envois.length + ' ' + C.retirerDesVideos(d, 'a2') + ' ' + v.envois.length, '1 2 2 0', 'envois vidés quand plus personne');
+    t.vrai(/https/.test(e(function () { C.enregistrerLien(d, v.id, 'drive', 'http://x.fr'); })), 'lien non sécurisé refusé');
+    t.vrai(/YouTube/.test(e(function () { C.enregistrerLien(d, v.id, 'youtube', 'https://vimeo.com/1'); })), 'faux lien YouTube refusé');
+    t.vrai(/inconnu/.test(e(function () { C.enregistrerLien(d, v.id, 'ftp', 'https://x'); })), 'endroit inconnu');
+    t.egal(C.lienVideo(v), '', 'pas encore de lien');
+    C.enregistrerLien(d, v.id, 'youtube', 'https://youtu.be/abc'); C.enregistrerLien(d, v.id, 'drive', 'https://drive.google.com/file/d/1');
+    t.egal(C.lienVideo(v), 'https://drive.google.com/file/d/1', 'Drive d’abord');
+    C.enregistrerLien(d, v.id, 'drive', ''); t.egal(C.lienVideo(v), 'https://youtu.be/abc', 'lien effacé : YouTube');
+    var v2 = C.ajouterVideo(d, {fichier: 'v-zzzzzz9.webm', titre: 'Respiration carrée', niveau: 'debutant', poses: ['savasana'], notes: 'Calme'}, '2026-12-12');
+    t.egal(C.filtrerVideos(d, {}).map(function (x) { return x.titre; }).join(), 'Respiration carrée,Le chat', 'plus récentes d’abord');
+    t.egal([C.filtrerVideos(d, {q: 'carree'}).length, C.filtrerVideos(d, {q: 'relaxation allongee'}).length, C.filtrerVideos(d, {pose: 'chat'}).length, C.filtrerVideos(d, {niveau: 'debutant'}).length, C.filtrerVideos(d, {source: 'webcam'}).length, C.filtrerVideos(d, {q: 'souplesse'}).length].join(), '1,1,1,1,1,1', 'recherche et filtres');
+    C.basculerFavori(d, v2.id); t.egal(C.filtrerVideos(d, {fav: '1'}).length, 1, 'favorites');
+    var y = C.texteYouTube(Object.assign(d, {asso: {nom: 'Un chemin vers Soi', site: 'https://yoga-therapie-04.fr'}}), C.ajouterVideo(d, {fichier: 'v-long0001.mp4', titre: new Array(130).join('a')}));
+    t.vrai(y.titre.length <= 100 && y.visibilite === 'Non répertoriée' && /sans douleur/.test(y.description) && /yoga-therapie-04/.test(y.description), 'texte YouTube prêt (titre ≤ 100 caractères)');
+    d.fiches = [{id: 'f1', titre: 'F', blocs: [{id: 'b1', type: 'video', videoId: v2.id, lien: 'https://x'}]}];
+    var r = C.supprimerVideo(d, v2.id); t.egal(r.fichier + ' ' + d.fiches[0].blocs[0].videoId + '|' + C.estFavori(d, v2.id) + ' ' + C.supprimerVideo(d, 'zz'), 'v-zzzzzz9.webm |false null', 'suppression : fichier à effacer, bloc et favori nettoyés');
+  }, {groupe: 'C. Cohérence'});
+  Q.cas('1.23 : bloc « Vidéo » des fiches, Excel et anciennes données', function (t) {
+    if (!C.retirerDesVideos) return t.vrai(false, 'module 1.23 absent');
+    var b = C.nettoyerBloc({type: 'video', lien: 'https://youtu.be/x', texte: 'Scannez'}), b2 = C.nettoyerBloc({type: 'video', lien: 'javascript:alert(1)'});
+    t.egal(b.lien + ' | ' + b2.lien + ' | ' + b.titre, 'https://youtu.be/x |  | La vidéo de l’exercice', 'lien vérifié');
+    var sec = C.blocsVersSections(C.nettoyerFicheBlocs({titre: 'F', blocs: [b, b2]})).sections.filter(function (s) { return s.t === 'La vidéo de l’exercice'; });
+    t.egal(sec.length + ' ' + sec[0].l.join(' '), '1 Scannez https://youtu.be/x', 'le lien passe dans la version texte de la fiche');
+    var m = C.migrer({version: 16, adherents: [{id: 'a', prenom: 'A', nom: 'B', photo: {mini: MINI123}, photos: [{id: 'ok', date: '2026-01-01'}, {id: 'bad', date: 'demain'}, null]}, {id: 'b', prenom: 'C', nom: 'D', photo: {mini: MINI123, accord: true}}], videos: [{fichier: 'v-abcdefg.mp4', titre: 'Bon', envois: [{date: '2026-01-01', ids: ['a']}, {date: 'x', ids: []}]}, {fichier: '../piege.mp4', titre: 'Mauvais'}, null]});
+    t.egal([m.adherents[0].photo === undefined, m.adherents[0].photos.length, !!m.adherents[1].photo, m.videos.length, m.videos[0].envois.length, typeof m.videos[0].liens, m.videos[0].id ? 'id' : ''].join(), 'true,1,true,1,1,object,id', 'photo sans accord retirée, vidéos piégées retirées');
+    var vide = C.migrer({version: 16}); t.vrai(Array.isArray(vide.videos) && vide.videos.length === 0, 'anciennes données : vidéothèque vide');
+    var dx = base123(); C.ajouterVideo(dx, {fichier: 'v-abcdefg.mp4', titre: 'Chat', duree: 75, taille: 2097152, poses: ['chat']}, '2026-12-01');
+    var x = C.tableauExcel(dx, 'videos'); t.egal(x.feuilles[0].lignes[1].slice(0, 7).join(' | '), 'Chat | Hatha yoga : postures et séances | Tous niveaux | 1:15 | 2 Mo | 2026-12-01 | Importée', 'Excel de la vidéothèque');
+  }, {groupe: 'C. Cohérence', etat: true});
+
   /* ================================================================
      D. CAS RÉELS
      ================================================================ */

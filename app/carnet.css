@@ -940,3 +940,49 @@ body.v120-plein .v120-zone:hover + #v120-sortie, body.v120-plein #v120-sortie:ho
 input.erreur { border-color: var(--bad) !important; }
 @media print { .v121-gauche { display: none; } }
 .v121-h { font-size: 17px; margin: 0; } .v121-haut { margin-bottom: 8px; }
+
+/* ===== 1.23 : photos et vidéos ===== */
+.avatar { overflow: hidden; }
+.avatar .avatar-photo, .avatar-photo { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.avatar.mini { width: 24px; height: 24px; font-size: 10px; vertical-align: middle; margin-right: 6px; }
+.avatar.grand { width: 96px; height: 96px; font-size: 30px; }
+.v123-identite { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+.v123-id-img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent-clair); }
+.v123-sous { display: flex; align-items: center; gap: 6px; font-weight: 600; margin: 14px 0 8px; }
+.v123-sous .esp, .v114-ligne .esp, .btns .esp { flex: 1; }
+.v123-galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.v123-galerie figure { margin: 0; }
+.v123-galerie figcaption { font-size: 11px; display: flex; flex-direction: column; color: var(--texte-doux, #666); }
+.v123-vignette { padding: 0; border: 1px solid var(--ligne); border-radius: 8px; overflow: hidden; width: 100%; aspect-ratio: 1; background: var(--fond-doux, #f3f1ec); cursor: pointer; display: block; }
+.v123-vignette img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.v123-fond { position: fixed; inset: 0; background: rgba(20, 24, 22, .55); z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.v123-boite { background: var(--carte, #fff); color: var(--texte, #222); border-radius: 14px; max-width: 560px; width: 100%; max-height: 92vh; overflow: auto; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.v123-boite.large { max-width: 1040px; }
+.v123-tete { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--ligne); }
+.v123-corps { padding: 16px; }
+.v123-cadrage { display: grid; grid-template-columns: 320px 1fr; gap: 16px; }
+.v123-cadrage canvas { width: 320px; height: 320px; border-radius: 50%; background: #222; }
+@media (max-width: 700px) { .v123-cadrage { grid-template-columns: 1fr; } }
+.v123-webcam video, .v123-studio canvas, .v123-lecteur video { width: 100%; border-radius: 10px; background: #111; display: block; }
+.v123-lecteur video.miroir { transform: scaleX(-1); }
+.v123-commandes { margin-top: 8px; flex-wrap: wrap; }
+.btn[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.v123-chrono { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 18px; }
+.v123-barre { display: flex; gap: 10px; align-items: center; margin: 8px 0; }
+.v123-barre input { flex: 1; }
+.v123-visionneuse .v123-grande { max-width: 100%; max-height: 60vh; display: block; margin: 0 auto 12px; border-radius: 8px; }
+.v123-comparer { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.v123-comparer figure { margin: 0; text-align: center; }
+.v123-comparer img { width: 100%; max-height: 65vh; object-fit: contain; border-radius: 8px; background: #111; }
+.v123-videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.v123-carte-video { text-align: left; background: var(--carte, #fff); border: 1px solid var(--ligne); border-radius: 12px; padding: 0 0 10px; cursor: pointer; overflow: hidden; display: flex; flex-direction: column; gap: 4px; color: inherit; font: inherit; }
+.v123-carte-video:hover, .v123-carte-video:focus-visible { border-color: var(--accent); }
+.v123-carte-video b, .v123-carte-video small { padding: 0 10px; }
+.v123-carte-video small { color: var(--texte-doux, #666); }
+.v123-vig { position: relative; aspect-ratio: 16 / 9; background: #20302b; display: flex; align-items: center; justify-content: center; font-size: 34px; }
+.v123-vig img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+.v123-duree { position: absolute; right: 6px; bottom: 6px; background: rgba(0,0,0,.7); color: #fff; font-size: 12px; padding: 1px 6px; border-radius: 4px; }
+.v123-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; max-height: 220px; overflow: auto; }
+.v123-chip { border: 1px solid var(--ligne); border-radius: 999px; padding: 3px 10px; font-size: 13px; cursor: pointer; }
+.v123-dest { max-height: 300px; }
+.v123-diff li { align-items: center; }

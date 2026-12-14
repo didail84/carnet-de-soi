@@ -23,6 +23,7 @@ const G = {
   fils: 'https://gmail.googleapis.com/gmail/v1/users/me/threads/',
   gmail: 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send',
   televerser: 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink,name',
+  televerserGros: 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,webViewLink,name',
   fichiers: 'https://www.googleapis.com/drive/v3/files/',
   analytics: 'https://www.googleapis.com/auth/analytics.readonly',
   gaComptes: 'https://analyticsadmin.googleapis.com/v1beta/accountSummaries?pageSize=200',
@@ -342,6 +343,30 @@ function creer(deps) {
       return {ok: true, lien: j.webViewLink || ('https://drive.google.com/file/d/' + j.id + '/view'), id: j.id};
     });
   }
+  /* 1.23 : vidéo de la vidéothèque déposée sur Drive (envoi « reprenable », lien « lecture pour qui a le lien ») */
+  const TYPES_VIDEO = {mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm'};
+  function deposerVideo(o) {
+    return sur(async () => {
+      await charger();
+      if (!etat.drive) return {ok: false, erreur: 'Google Drive n’est pas relié : reliez le compte Google en cochant « Partager des fichiers ».'};
+      if (!deps.cheminVideo || !deps.lireFichier) return {ok: false, erreur: 'Vidéothèque indisponible'};
+      let f; try { f = deps.cheminVideo(o && o.fichier); } catch (e) { return {ok: false, erreur: e.message}; }
+      const ext = /\.([a-z0-9]+)$/i.exec(f)[1].toLowerCase(), type = TYPES_VIDEO[ext];
+      const nom = String((o && o.nom) || 'Vidéo').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim().slice(0, 80) + '.' + ext;
+      let corps; try { corps = await deps.lireFichier(f); } catch (e) { return {ok: false, erreur: 'Vidéo introuvable sur l’ordinateur'}; }
+      const t = await jeton();
+      let r1;
+      try { r1 = await fetchF(G.televerserGros, {method: 'POST', headers: {Authorization: 'Bearer ' + t, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': type, 'X-Upload-Content-Length': String(corps.length)}, body: JSON.stringify({name: nom, mimeType: type})}); } catch (x) { throw new Error('Pas de connexion à Google (' + x.message + ').'); }
+      const loc = r1.headers && r1.headers.get ? r1.headers.get('location') : '';
+      if (!r1.ok || !/^https:\/\/www\.googleapis\.com\/upload\/drive\/v3\/files\?/.test(loc || '')) { let j1 = {}; try { j1 = JSON.parse(await r1.text()); } catch (x) { j1 = {}; } return {ok: false, erreur: erreurLisible(r1.status, j1)}; }
+      let r2; try { r2 = await fetchF(loc, {method: 'PUT', headers: {'Content-Type': type}, body: corps}); } catch (x) { throw new Error('Envoi interrompu (' + x.message + ') : réessayez.'); }
+      const txt = await r2.text(); let j = {}; try { j = JSON.parse(txt); } catch (x) { j = {}; }
+      if (!r2.ok || !j.id) return {ok: false, erreur: erreurLisible(r2.status, j)};
+      const p = await appel('POST', G.fichiers + encodeURIComponent(j.id) + '/permissions', {role: 'reader', type: 'anyone'});
+      if (!p.ok) return {ok: false, erreur: 'Vidéo déposée mais pas partagée : ' + erreurLisible(p.statut, p.json)};
+      return {ok: true, lien: j.webViewLink || ('https://drive.google.com/file/d/' + j.id + '/view'), id: j.id};
+    });
+  }
   /* 8. Réponses aux mails envoyés : en-têtes seulement (expéditeur, date), jamais le contenu */
   function reponsesMail(o) {
     return sur(async () => {
@@ -395,11 +420,11 @@ function creer(deps) {
       return {ok: true, type, dimensions: R.dimensions, mesures: R.mesures, lignes};
     });
   }
-  return {identifiants, statut, connecter, annulerConnexion, deconnecter, effacer, infos, lire, ecrirePlaces, envoyerMail, deposerFichier, reponsesMail, gaProprietes, gaRapport, _etat: () => etat};
+  return {identifiants, statut, connecter, annulerConnexion, deconnecter, effacer, infos, lire, ecrirePlaces, envoyerMail, deposerFichier, deposerVideo, reponsesMail, gaProprietes, gaRapport, _etat: () => etat};
 }
 
 /* Branchement dans l'application Electron */
-function installer({app, ipcMain, shell, safeStorage, net}) {
+function installer({app, ipcMain, shell, safeStorage, net, cheminVideo}) {
   const fs = require('node:fs/promises');
   const fichier = () => path.join(app.getPath('userData'), 'gsheet-liaison.bin');
   let fetchF = (u, o) => net.fetch(u, o);
@@ -411,7 +436,7 @@ function installer({app, ipcMain, shell, safeStorage, net}) {
   }
   const lireChiffre = async (f) => { try { const b = await fs.readFile(f); return safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(b) : ''; } catch (e) { return ''; } };
   const GS = creer({
-    fetch: fetchF, ouvrir,
+    fetch: fetchF, ouvrir, cheminVideo, lireFichier: (f) => fs.readFile(f),
     lire: () => lireChiffre(fichier()),
     ecrire: async (t) => {
       if (!safeStorage.isEncryptionAvailable()) throw new Error('Chiffrement indisponible sur cet ordinateur : la liaison ne peut pas être enregistrée.');
@@ -432,6 +457,7 @@ function installer({app, ipcMain, shell, safeStorage, net}) {
   ipcMain.handle('carnet:gsEcrirePlaces', sur((o) => GS.ecrirePlaces(o)));
   ipcMain.handle('carnet:gsEnvoyerMail', sur((o) => GS.envoyerMail(o)));
   ipcMain.handle('carnet:gsDeposer', sur((o) => GS.deposerFichier(o)));
+  ipcMain.handle('carnet:gsDeposerVideo', sur((o) => GS.deposerVideo(o)));
   ipcMain.handle('carnet:gsReponsesMail', sur((o) => GS.reponsesMail(o)));
   ipcMain.handle('carnet:gsGaProprietes', sur(() => GS.gaProprietes()));
   ipcMain.handle('carnet:gsGaRapport', sur((o) => GS.gaRapport(o)));

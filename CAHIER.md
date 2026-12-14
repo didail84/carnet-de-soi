@@ -59,6 +59,26 @@ Un seul calendrier. 1 calendrier jour / semaine / mois (cours, stages, accompagn
 
 Didier a choisi les trois usages : Sarah le contacte (« Besoin d’aide ? » par WhatsApp), Sarah écrit à ses adhérents (bouton sur chaque fiche, et WhatsApp dans tous les messages prêts : déplacement, annulation, place libérée, rappels, communication, disponibilités), et « Contacter le créateur » dans le socle commun (socle 3.2.0) pour toute la gamme.
 
+## Version 1.23.0 (14 décembre 2026 : « vidéothèque et photothèque dans les profils, photo d'identité, vidéos pour expliquer les exercices et les diffuser »)
+
+Liste validée (« Je valide tout ») :
+1. Photo d'identité (fichier ou webcam, recadrage carré) avec la case « accord pour la photo dans le fichier » ; remplace les initiales partout (fiche, liste, pointage, inscrits des stages) ; retirée à tout moment, partie avec la fiche.
+2. Photothèque de l'adhérent (photos par date, légende posture / progrès / stage / document, comparaison côte à côte ; envoi à la personne seule, ou à d'autres seulement avec le droit à l'image).
+3. Vidéothèque générale (« Fiches et séances › Vidéothèque ») : import MP4/MOV/M4V/WebM, catégorie, postures, niveau, mots-clés, favorites, recherche ; lecteur ralenti ×0,5/×0,75, miroir, boucle d'un passage, plein écran ; lien avec une fiche.
+4. Créer des vidéos : webcam (compte à rebours, chrono, titre, micro) ; vidéo automatique à partir d'une fiche (postures dessinées, consigne, minuteur, respiration animée, voix au micro en option) ; retouches (couper, titre, texte en bas, logo) ; MP4.
+5. Vidéothèque de l'adhérent : vidéos envoyées (date, moyen) et vidéos où il apparaît.
+6. Diffusion : Google Drive (envoi téléversé « reprenable », lien lecture seule), site WordPress (médiathèque), YouTube préparé (titre/description, non répertoriée, YouTube Studio ouvert : pas d'envoi automatique), code QR sur la fiche PDF ; garde-fou du droit à l'image.
+7. Stockage : vidéos dans Documents › Un chemin vers Soi › Vidéos (hors sauvegarde), « Copier les vidéos », place libre et alerte sous 5 Go. Photos : dans les documents-photos de l'ordinateur (export « documents-photos »), la petite photo d'identité dans les données.
+8. Page Claude : liste et photos seulement.
+
+Choix techniques :
+- `videos-main.js` (processus principal) : copie, écriture, suppression, infos disque (`statfs`), copie vers un dossier, envoi WordPress ; noms de fichiers générés `v-<base36><hex>.ext` et vérifiés ; service `app://…/__videos/<fichier>` avec lecture par morceaux (Range : 206/416). Dossier remplaçable par `CARNET_VIDEOS_DOSSIER` (tests).
+- `gsheet-main.js` : `deposerVideo` par envoi reprenable Google Drive (POST puis PUT vers `www.googleapis.com/upload/drive/v3/files?…` seulement), puis partage « lecture pour qui a le lien ».
+- Enregistrement : `MediaRecorder` sur un canevas (`captureStream(30)`), MP4 H.264 si disponible (Electron 43 : oui), sinon WebM. Les vidéos créées le sont en temps réel.
+- `app/metier123.js` (testé sous Node) : photos, vidéos, droits, plan de la vidéo de fiche (`planVideoFiche`, `segmentA`, `phaseSouffle`), coupe, durées, tailles, texte YouTube, bloc « Vidéo » (QR) des fiches, Excel, migration (données version 16 inchangée).
+- `app/v123.js` : interface (photo, photothèque, vidéothèque, lecteur, studio webcam / fiche / retouche, diffusion).
+- Permission « media » (caméra, micro) accordée à la fenêtre de l'application seulement.
+
 ## Version 1.22.0 (14 décembre 2026 : « renommer le logiciel en "Un chemin vers Soi" au lieu de "Carnet de Soi", partout et sur les PDF »)
 
 - Nom affiché partout : « Un chemin vers Soi » (fenêtre, `productName`, raccourci, installateur `UnCheminVersSoi-x.y.z-win-x64.exe`, kit `UnCheminVersSoi-installation`, en-têtes et pieds des PDF, exports `un-chemin-vers-soi-…json`, bienvenue « sur ton application « Un chemin vers Soi » », manuels).
@@ -241,6 +261,7 @@ Recentrage d’après la page « Sarah Paquet, professeur de Hatha Yoga » du si
 
 ## Historique
 
+- **1.23.0** (2026-12-14) — photo d'identité, photothèque, vidéothèque (import, webcam, vidéo de fiche, retouche, diffusion avec droit à l'image).
 - **1.22.0** (2026-12-14) — nouveau nom : « Un chemin vers Soi » (données, sauvegardes et mises à jour gardées).
 - **1.21.0** (2026-12-14) — créateur de fiches d’exercice en blocs, récupération de pages et PDF sur Internet, images libres, favorites, recherche plein texte.
 - **1.20.0** (2026-12-14) — ouverture agrandie (réglage : agrandie, plein écran total, réduite), F11, fenêtre de bienvenue.
