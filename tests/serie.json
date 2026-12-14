@@ -24,6 +24,7 @@
     "app/metier117.js",
     "app/metier118.js",
     "app/metier119.js",
+    "app/metier120.js",
     "app/qualite/journal.js",
     "app/qualite/qualite.js",
     "app/qualite/cas-reels.js",
@@ -53,7 +54,8 @@
       "app/metier115.js",
       "app/metier117.js",
       "app/metier118.js",
-      "app/metier119.js"
+      "app/metier119.js",
+      "app/metier120.js"
     ],
     "commande": "node tests/banc-noeud.js",
     "mutants": 240,

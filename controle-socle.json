@@ -1,8 +1,10 @@
 {
-  "ok": true,
+  "ok": false,
   "socle": "3.2.0",
   "reussis": 95,
-  "echecs": 0,
-  "details": [],
-  "date": "2026-12-12T19:24:56.459Z"
+  "echecs": 1,
+  "details": [
+    "Z1 cas faussé exprès → obtenu : \"apt\""
+  ],
+  "date": "2026-12-14T04:53:34.331Z"
 }

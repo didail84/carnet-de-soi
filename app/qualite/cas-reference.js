@@ -1524,6 +1524,7 @@
     o.taches[0].fait = true;
     C.ajouterDepense(d, {date: '2027-07-09', libelle: 'Gîte', categorie: 'stage', montant: 450}).stageId = st.id; C.ajouterDepense(d, {date: '2027-07-09', libelle: 'Repas', categorie: 'stage', montant: 321.5}).stageId = st.id;
     t.egal(C.bilanStage(d, st).depensesEnregistrees, 771.5, 'bilan : dépenses enregistrées pour ce stage');
+    var bs = C.bilanStage(d, st); t.egal(bs.resultatReel, C.arrondi(bs.budget.encaisse - 771.5), 'bilan : résultat réel = encaissé − dépenses');
     var dm = C.vide(); C.ajouterMateriel(dm, {type: 'tapis', quantite: 1, etat: 'remplacer'}); var af = C.accueil(dm, '2027-01-01').aFaire.filter(function (x) { return x.cle === 'materiel'; })[0];
     t.egal(af.n + ' ' + af.libelle, '1 pièce de matériel à changer', 'accueil : une pièce (singulier)');
     C.ajouterMateriel(dm, {type: 'tapis', quantite: 1, etat: 'remplacer'}); t.egal(C.accueil(dm, '2027-01-01').aFaire.filter(function (x) { return x.cle === 'materiel'; })[0].libelle, 'pièces de matériel à changer', 'accueil : pluriel');
@@ -2320,6 +2321,7 @@
     t.egal(r.croisements.age.map(function (x) { return x.cle + ':' + x.parMois; }).join(), '30-44:1,75plus:3', 'venues par mois et par âge (1 mois)');
     t.egal(r.fidelite.essais + ' ' + r.fidelite.convertis, '1 1', 'essai du dernier jour compté (carte le même jour)');
     t.egal(r.argent.recettes + ' ' + r.argent.depenses + ' ' + r.argent.resultat, '45 5 40', 'résultat = recettes − dépenses');
+    t.egal(r.argent.payeurs + ' ' + r.argent.parPayeur, r.argent.payeurs + ' ' + C.arrondi(45 / r.argent.payeurs), 'recettes par payeur = recettes ÷ payeurs');
     t.egal(r.argent.parAge.map(function (x) { return x.cle + ':' + x.montant; }).join(), '30-44:15,75plus:30', 'recettes par âge');
     t.egal(r.argent.accompagnements.nombre + ' ' + r.argent.accompagnements.montant, '1 40', 'accompagnement du premier jour compté, celui de la veille non');
     t.egal(r.communication.revenusApresRelance, 1, 'revenu 21 jours après la relance : compté');
@@ -2914,6 +2916,9 @@
     C.majDemande(d, a.id, {statut: 'oui', reponse: '2027-01-22'}); C.majDemande(d, b.id, {statut: 'non', reponse: '2027-01-11'});
     t.egal(C.bilanDemandes(d).delaiMoyen, 16, 'délai moyen sur deux réponses');
     t.vrai(!C.supprimerGite(d, 'inconnu'), 'supprimer un gîte inconnu : rien');
+    var lim = C.vide(); C.etatLettres(lim); for (var q = 0; q < 2000; q++) lim.demandesLieux.push({id: 'q' + q, cible: {type: 'mairie', insee: '26340'}, date: '2026-01-01', statut: 'sans', relances: []});
+    C.nouvelleDemande(lim, {cible: {type: 'mairie', insee: '26340'}, modele: 'cours'}, '2027-01-01');
+    t.egal(lim.demandesLieux.length + ' ' + lim.demandesLieux[0].id, '2000 q1', '2 000 demandes au plus : la plus ancienne part');
     /* Relance à exactement 365 jours : affichée ; à 366 : pas encore */
     var e = C.vide(), f1 = C.nouvelleDemande(e, {cible: {type: 'mairie', insee: '26340'}, modele: 'cours'}, C.ajouterJours(A, 350)), f2 = C.nouvelleDemande(e, {cible: {type: 'mairie', insee: '26200'}, modele: 'cours'}, C.ajouterJours(A, 351));
     var l = C.echeances(e, A).filter(function (x) { return x.type === 'demande'; });
@@ -2956,6 +2961,49 @@
     t.egal([JSON.stringify(w.lettres.centres), Object.keys(w.lettres.textes).join(), w.lettres.communesAjoutees.length, Object.keys(w.mairies).join(), w.mairies['26340'].mail + '|' + w.mairies['26340'].tel, w.gitesPrives.length, w.demandesLieux.length, w.demandesLieux[0].statut].join(' / '), '["26340"] / cours / 1 / 26340 / |01 / 1 / 1 / envoyee', 'données abîmées réparées sans perte du reste');
     var e = C.exemple(); t.egal(e.demandesLieux.length + ' ' + e.gitesPrives.length + ' ' + e.demandesLieux.filter(function (x) { return x.statut === 'oui'; }).length, '3 1 1', 'exemple fictif : 3 demandes');
   }, {groupe: 'C. Cohérence', etat: true});
+
+  /* ---------------- 1.20 : ouverture (taille de la fenêtre, bienvenue) ---------------- */
+  Q.cas('1.20 : réglages de la fenêtre et de la bienvenue', function (t) {
+    if (!C.bienvenue) return t.vrai(false, 'module 1.20 absent');
+    var d = C.vide(), r = C.reglages(d);
+    t.egal(r.fenetre.mode + ' ' + r.bienvenue.afficher + ' ' + r.bienvenue.fermeture + ' [' + r.bienvenue.prenom + ']', 'agrandie true 0 []', 'par défaut : agrandie, bienvenue affichée, sans fermeture automatique');
+    t.egal(Object.keys(C.CHOIX_REGLAGES['fenetre.mode']).join(), 'agrandie,plein,reduite', 'trois tailles');
+    C.regler(d, 'fenetre.mode', 'reduite'); t.egal(C.reglages(d).fenetre.mode, 'reduite', 'taille enregistrée');
+    leve(t, function () { C.regler(d, 'fenetre.mode', 'geante'); }, 'taille inconnue refusée');
+    C.regler(d, 'bienvenue.fermeture', 60); t.egal(C.reglages(d).bienvenue.fermeture, 60, '60 s accepté');
+    C.regler(d, 'bienvenue.fermeture', 0); t.egal(C.reglages(d).bienvenue.fermeture, 0, '0 s accepté');
+    leve(t, function () { C.regler(d, 'bienvenue.fermeture', 61); }, '61 s refusé');
+    leve(t, function () { C.regler(d, 'bienvenue.fermeture', -1); }, 'négatif refusé');
+    leve(t, function () { C.regler(d, 'bienvenue.fermeture', 'Infinity'); }, 'infini refusé');
+    C.regler(d, 'bienvenue.afficher', false); t.egal(C.reglages(d).bienvenue.afficher, false, 'bienvenue coupée');
+  }, {groupe: 'C. Cohérence'});
+  Q.cas('1.20 : texte de la bienvenue (prénom, salutation, date, journée)', function (t) {
+    if (!C.bienvenue) return t.vrai(false, 'module 1.20 absent');
+    var d = C.vide();
+    t.egal(C.prenomBienvenue(d), 'Sarah', 'prénom de la responsable (Sarah Paquet → Sarah)');
+    C.regler(d, 'bienvenue.prenom', '  Sarah-Lou  '); t.egal(C.prenomBienvenue(d), 'Sarah-Lou', 'prénom choisi');
+    C.regler(d, 'bienvenue.prenom', '<b>X</b>'); t.vrai(C.prenomBienvenue(d).indexOf('<') < 0, 'pas de balise');
+    C.regler(d, 'bienvenue.prenom', ''); d.asso.responsable = ''; t.egal(C.bienvenue(d, '2026-12-14', 9).titre, 'Bienvenue', 'sans prénom : « Bienvenue »');
+    t.egal([4, 5, 17, 18, 21, 22, 23].map(C.salutation).join(','), 'Bonne nuit,Bonjour,Bonjour,Bonsoir,Bonsoir,Bonne nuit,Bonne nuit', 'salutation selon l’heure (bornes 5 h, 18 h, 22 h)');
+    /* Calendrier : le 14 décembre 2026 est un lundi ; le 1er janvier 2027 un vendredi ; le 29 février 2028 un mardi */
+    t.egal(C.dateBienvenue('2026-12-14') + ' | ' + C.dateBienvenue('2027-01-01') + ' | ' + C.dateBienvenue('2028-02-29'), 'lundi 14 décembre 2026 | vendredi 1er janvier 2027 | mardi 29 février 2028', 'date en toutes lettres');
+    t.egal(C.dateBienvenue('n’importe quoi'), '', 'date illisible');
+    var e = C.exemple(), b = C.bienvenue(e, '2026-10-15', 19);
+    t.egal(b.titre + ' | ' + b.sousTitre + ' | ' + b.salut, 'Bienvenue Sarah | dans ton Carnet de Soi | Bonsoir Sarah, nous sommes jeudi 15 octobre 2026.', 'textes');
+    t.egal(b.lignes[0], '1 séance aujourd’hui à 18 h (Hatha doux)', 'séance du jour (exemple)');
+    /* Double calcul : nombre de séances non annulées de la date, compté ici à part */
+    var jours = {}; e.seances.forEach(function (s) { if (!s.annulee) jours[s.date] = (jours[s.date] || 0) + 1; });
+    var j2 = Object.keys(jours).filter(function (k) { return jours[k] >= 2; })[0];
+    if (j2) t.vrai(C.bienvenue(e, j2, 9).lignes[0].indexOf(jours[j2] + ' séances aujourd’hui, la première à ') === 0, 'plusieurs séances : ' + C.bienvenue(e, j2, 9).lignes[0]);
+    var s0 = e.seances.filter(function (s) { return s.date === '2026-10-15'; })[0]; s0.annulee = true;
+    t.egal(C.bienvenue(e, '2026-10-15', 9).lignes[0], 'Pas de séance aujourd’hui', 'séance annulée non comptée');
+    t.egal(C.bienvenue(e, '2026-10-15', 9).phrase, C.phraseDuJour(e, '2026-10-15'), 'phrase du jour de l’accueil');
+    t.vrai(!/Paquet|@/.test(JSON.stringify(C.bienvenue(e, '2026-10-15', 9))), 'aucun nom de famille ni adresse');
+    C.regler(e, 'bienvenue.fermeture', 8); t.egal(C.bienvenue(e, '2026-10-15', 9).fermeture, 8, 'durée transmise');
+    var n = C.accueil(e, '2026-10-15').aFaire.reduce(function (t2, x) { return t2 + (+x.n || 0); }, 0);
+    t.vrai(n > 1 && C.bienvenue(e, '2026-10-15', 9).lignes.indexOf(n + ' choses à faire') >= 0, 'choses à faire : total de l’accueil (' + n + ')');
+    var v0 = C.vide(); t.egal(C.bienvenue(v0, '2026-10-15', 9).lignes.join(' | '), 'Pas de séance aujourd’hui', 'carnet vide : rien d’autre');
+  }, {groupe: 'A. Valeurs de référence'});
 
   /* ================================================================
      D. CAS RÉELS

@@ -22,6 +22,12 @@ ipcRenderer.on('carnet:avantFermeture', () => {
   Promise.resolve().then(() => (surFermeture ? surFermeture() : null)).catch(() => null).then(() => ipcRenderer.send('carnet:fermetureOk'));
 });
 contextBridge.exposeInMainWorld('carnetFermeture', {surFermeture: (fn) => { if (typeof fn === 'function') surFermeture = fn; }});
+contextBridge.exposeInMainWorld('carnetFenetre', {
+  banc: process.argv.includes('--carnet-banc'),
+  mode: (m) => ipcRenderer.invoke('carnet:modeFenetre', m),
+  pleinEcran: (x) => ipcRenderer.invoke('carnet:pleinEcran', x),
+  surPleinEcran: (f) => { ipcRenderer.removeAllListeners('carnet:etatPleinEcran'); ipcRenderer.on('carnet:etatPleinEcran', (_e, v) => f(!!v)); }
+});
 contextBridge.exposeInMainWorld('carnetAnnuaire', {
   communes: (dep) => ipcRenderer.invoke('carnet:annuaireCommunes', dep),
   mairie: (o) => ipcRenderer.invoke('carnet:annuaireMairie', o)

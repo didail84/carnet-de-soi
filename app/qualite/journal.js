@@ -1,5 +1,12 @@
 /* Le Carnet de Soi — historique des versions (affiché dans 🛡 › Versions). Le plus récent en premier. */
 window.QUALITE_JOURNAL = [
+  {version: '1.20.0', date: '2026-12-14', lignes: [
+    'Fenêtre de bienvenue à chaque ouverture : « Bienvenue Sarah dans ton Carnet de Soi », la date, la journée en bref (séances, choses à faire, échéances) et la phrase du jour ; Entrée ou « Commencer » pour la fermer.',
+    'Réglages › Accueil : afficher ou non la bienvenue, prénom, fermeture automatique (0 à 60 s) ; « Revoir la bienvenue » (aussi dans le menu Affichage).',
+    'Le logiciel s’ouvre agrandi par défaut, sur l’écran où se trouve la souris. Réglages › Apparence › Taille de la fenêtre au lancement : agrandie, plein écran total, ou fenêtre réduite à sa dernière place.',
+    'F11 (ou menu Affichage › Plein écran) passe en plein écran et en sort ; en plein écran, un bouton « Quitter le plein écran » apparaît en haut quand on y approche la souris.',
+    'Une fenêtre réduite restée sur un écran débranché ou hors de vue est remise sur l’écran principal.'
+  ]},
   {version: '1.19.0', date: '2026-12-12', lignes: [
     'Nouvelle rubrique « Lettres aux mairies » pour demander une salle ou un gîte : Mairies, Écrire, Suivi, Gîtes privés, Réglages.',
     'Mairies : les 158 communes à moins de 30 km de Châteauneuf-Miravail, Montfroc et Séderon (04, 05, 26, 84), triées par distance ; rayon et communes de départ réglables ; liste fournie, utilisable sans Internet.',

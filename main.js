@@ -95,8 +95,39 @@ async function checkUpdate() {
 /* Taille et position de la fenêtre gardées d'une fois sur l'autre */
 const fsSync = require('node:fs');
 const FENETRE = () => path.join(app.getPath('userData'), 'fenetre.json');
-function lireFenetre() { try { const b = JSON.parse(fsSync.readFileSync(FENETRE(), 'utf8')); if (b && b.width > 300 && b.height > 300) return b; } catch (e) { /* première ouverture */ } return {width: 1400, height: 900}; }
-function garderFenetre() { try { if (win && !win.isDestroyed() && !win.isMinimized()) fsSync.writeFileSync(FENETRE(), JSON.stringify(Object.assign(win.getNormalBounds(), {max: win.isMaximized()}))); } catch (e) { /* lecture seule */ } }
+/* 1.20 : taille au lancement (agrandie par défaut, plein écran total, ou fenêtre réduite à sa dernière place) */
+const MODES_FENETRE = ['agrandie', 'plein', 'reduite'];
+function lireFichierFenetre() { try { const b = JSON.parse(fsSync.readFileSync(FENETRE(), 'utf8')); return b && typeof b === 'object' ? b : {}; } catch (e) { return {}; } }
+function lireFenetre() {
+  const f = lireFichierFenetre(), mode = MODES_FENETRE.includes(f.mode) ? f.mode : 'agrandie';
+  const b = {mode, width: 1400, height: 900};
+  if (f.width > 300 && f.height > 300 && isFinite(f.width) && isFinite(f.height)) Object.assign(b, {width: Math.round(f.width), height: Math.round(f.height)});
+  if (isFinite(f.x) && isFinite(f.y)) Object.assign(b, {x: Math.round(f.x), y: Math.round(f.y)});
+  return placerSurEcran(b);
+}
+/* Fenêtre réduite : remise sur un écran présent (écran débranché, fenêtre hors de vue ou plus grande que l'écran).
+   Agrandie ou plein écran : sur l'écran où se trouve la souris. */
+function placerSurEcran(b) {
+  try {
+    const {screen} = require('electron');
+    if (b.mode !== 'reduite' || b.x === undefined) {
+      const z = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
+      const w = Math.min(b.width, z.width), h = Math.min(b.height, z.height);
+      return Object.assign(b, {width: w, height: h, x: z.x + Math.round((z.width - w) / 2), y: z.y + Math.round((z.height - h) / 2)});
+    }
+    const visible = screen.getAllDisplays().some((d) => { const z = d.workArea; const lx = Math.min(b.x + b.width, z.x + z.width) - Math.max(b.x, z.x), ly = Math.min(b.y + b.height, z.y + z.height) - Math.max(b.y, z.y); return lx >= 200 && ly >= 100 && b.y >= z.y - 10; });
+    const z = visible ? screen.getDisplayMatching({x: b.x, y: b.y, width: b.width, height: b.height}).workArea : screen.getPrimaryDisplay().workArea;
+    const w = Math.min(b.width, z.width), h = Math.min(b.height, z.height);
+    if (!visible || w !== b.width || h !== b.height) Object.assign(b, {width: w, height: h, x: z.x + Math.round((z.width - w) / 2), y: z.y + Math.round((z.height - h) / 2)});
+  } catch (e) { /* écran inconnu : taille par défaut */ }
+  return b;
+}
+function garderFenetre() { try { if (win && !win.isDestroyed() && !win.isMinimized()) { const f = lireFichierFenetre(); fsSync.writeFileSync(FENETRE(), JSON.stringify(Object.assign({mode: MODES_FENETRE.includes(f.mode) ? f.mode : 'agrandie'}, win.isFullScreen() ? {x: f.x, y: f.y, width: f.width, height: f.height} : win.getNormalBounds(), {max: win.isMaximized()}))); } } catch (e) { /* lecture seule */ } }
+function changerModeFenetre(m) {
+  if (!MODES_FENETRE.includes(m)) return {ok: false, erreur: 'Choix inconnu'};
+  try { const f = lireFichierFenetre(); f.mode = m; fsSync.writeFileSync(FENETRE(), JSON.stringify(f)); return {ok: true}; } catch (e) { return {ok: false, erreur: e.message}; }
+}
+function basculerPleinEcran() { if (win && !win.isDestroyed()) win.setFullScreen(!win.isFullScreen()); }
 
 /* 1.16 : sauvegarde automatique à la fermeture (fenêtre fermée ou logiciel quitté).
    La fenêtre attend que la page ait fini sa sauvegarde (8 secondes au plus), puis se ferme pour de bon. */
@@ -121,9 +152,12 @@ function fermerAvecSauvegarde(e) {
   try { win.webContents.send('carnet:avantFermeture'); } catch (x) { terminer(); }
 }
 
+ipcMain.handle('carnet:modeFenetre', (_e, m) => changerModeFenetre(String(m || '')));
+ipcMain.handle('carnet:pleinEcran', (_e, x) => { if (x === 'etat') return !!(win && !win.isDestroyed() && win.isFullScreen()); if (win && !win.isDestroyed()) win.setFullScreen(x === undefined ? !win.isFullScreen() : !!x); return true; });
+
 function createWindow() {
   sauvegardeFermetureFaite = false; fermetureEnCours = false;
-  const args = [];
+  const args = BANC ? ['--carnet-banc'] : [];
   const b = BANC ? {width: 1400, height: 900} : lireFenetre();
   win = new BrowserWindow({
     x: b.x, y: b.y, width: b.width, height: b.height, minWidth: 380, minHeight: 500,
@@ -132,7 +166,15 @@ function createWindow() {
     webPreferences: {preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, additionalArguments: args, spellcheck: true, plugins: true}
   });
   guardWindow(win);
-  if (!BANC) win.once('ready-to-show', () => { if (b.max) win.maximize(); win.show(); });
+  if (!BANC) win.once('ready-to-show', () => {
+    if (b.mode === 'plein') win.setFullScreen(true); else if (b.mode === 'agrandie' || b.max) win.maximize();
+    win.show();
+    /* Sans gestionnaire de fenêtres (rare), « agrandir » ne fait rien : on prend alors toute la zone de l'écran */
+    if (b.mode === 'agrandie') setTimeout(() => { try { if (win && !win.isDestroyed() && !win.isMaximized() && !win.isFullScreen()) { const {screen} = require('electron'); win.setBounds(screen.getDisplayMatching(win.getBounds()).workArea); } } catch (e) { /* rien */ } }, 400);
+  });
+  const etatPlein = () => { try { win.webContents.send('carnet:etatPleinEcran', win.isFullScreen()); } catch (e) { /* fenêtre fermée */ } };
+  win.on('enter-full-screen', etatPlein); win.on('leave-full-screen', etatPlein);
+  win.webContents.on('before-input-event', (ev, i) => { if (i.type === 'keyDown' && i.key === 'F11' && !i.control && !i.alt && !i.meta) { ev.preventDefault(); basculerPleinEcran(); } });
   if (!BANC || process.env.CARNET_ESSAI_FERMETURE) win.on('close', fermerAvecSauvegarde);
   win.on('page-title-updated', (e) => e.preventDefault());
   if (BANC) require('./tests/banc-essai.js')(win, PKG);

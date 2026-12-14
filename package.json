@@ -1,7 +1,7 @@
 {
   "name": "carnet-de-soi",
   "productName": "Le Carnet de Soi",
-  "version": "1.19.0",
+  "version": "1.20.0",
   "description": "Gestion d'une association de yoga et de bien-être : adhérents, planning et présences, cartes de séances, paiements, accompagnements, stages, comptabilité, communication.",
   "author": {
     "name": "Didier Beltran"

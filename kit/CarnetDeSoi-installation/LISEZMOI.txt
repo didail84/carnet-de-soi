@@ -2,7 +2,7 @@ LE CARNET DE SOI - mode d'emploi rapide
 ========================================
 
 INSTALLER (Windows)
-1. Le plus simple : telecharger CarnetDeSoi-1.19.0-win-x64.exe sur
+1. Le plus simple : telecharger CarnetDeSoi-1.20.0-win-x64.exe sur
    https://github.com/didail84/carnet-de-soi/releases et double-cliquer dessus.
    Si Windows affiche "Windows a protege votre ordinateur" : cliquer sur
    "Informations complementaires" puis "Executer quand meme" (logiciel non signe).
@@ -53,6 +53,13 @@ BIBLIOTHEQUE (version 1.3)
   (les couvertures s'affichent quand l'ordinateur est connecte a Internet).
 - Onglet Ressources gratuites : fiches d'autres organismes a ouvrir ; pour les
   distribuer aux adherents, demander l'accord de l'organisme.
+
+NOUVEAUTES 1.20 (bienvenue et plein ecran)
+- A chaque ouverture : une fenetre de bienvenue (Reglages > Accueil pour
+  la couper, changer le prenom ou la fermer toute seule).
+- Le logiciel s'ouvre agrandi. Reglages > Apparence > Taille de la fenetre
+  au lancement : agrandie, plein ecran total ou fenetre reduite.
+- F11 : entrer ou sortir du plein ecran.
 
 NOUVEAUTES 1.19 (lettres aux mairies)
 - Plus d'outils > Lettres aux mairies : les communes a moins de 30 km de

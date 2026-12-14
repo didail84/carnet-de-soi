@@ -59,6 +59,14 @@ Un seul calendrier. 1 calendrier jour / semaine / mois (cours, stages, accompagn
 
 Didier a choisi les trois usages : Sarah le contacte (« Besoin d’aide ? » par WhatsApp), Sarah écrit à ses adhérents (bouton sur chaque fiche, et WhatsApp dans tous les messages prêts : déplacement, annulation, place libérée, rappels, communication, disponibilités), et « Contacter le créateur » dans le socle commun (socle 3.2.0) pour toute la gamme.
 
+## Version 1.20.0 (14 décembre 2026 : « que l’application s’ouvre en plein écran, avec dans les réglages une option plein écran ou écran réduit » + « à l’ouverture, une fenêtre “Bienvenue Sarah sur ton application” » — liste 1 à 6 validée par l’ajout de Didier ; « Agrandie » retenue par défaut)
+
+- `main.js` : `fenetre.json` garde désormais `mode` (agrandie / plein / reduite) en plus de la taille ; `lireFenetre` + `placerSurEcran` : agrandie et plein écran sur l’écran de la souris ; fenêtre réduite remise sur l’écran principal si elle n’est plus visible (écran débranché, ≥ 200 × 100 px visibles exigés) ou trop grande ; repli sur toute la zone de l’écran si « agrandir » ne prend pas (sans gestionnaire de fenêtres). F11 par `before-input-event` ; canaux `carnet:modeFenetre` (choix contrôlé) et `carnet:pleinEcran` ; événement `carnet:etatPleinEcran`. `preload` → `carnetFenetre` (`banc` vrai pendant le banc d’essai).
+- `metier120.js` : réglages `fenetre.mode` (choix `MODES_FENETRE`) et `bienvenue {afficher, prenom, fermeture 0–60 s}` ; `prenomBienvenue` (réglage, sinon premier mot de la responsable), `salutation` (bonjour 5 h–17 h 59, bonsoir 18 h–21 h 59, bonne nuit sinon), `dateBienvenue`, `bienvenue` (séances non annulées du jour avec l’heure de `heureSeance`, choses à faire de l’accueil, échéances, phrase du jour ; aucun nom de famille).
+- `v120.js` : fenêtre de bienvenue une fois par ouverture (sessionStorage), pas pendant les tests automatiques ; Entrée / Échap / clic à côté / « Commencer » ; « Ne plus afficher » ; réglages ajoutés à Apparence et Accueil avec boutons « Plein écran maintenant » et « Revoir la bienvenue » ; la page transmet le choix de taille à l’application à chaque application des réglages ; bouton « Quitter le plein écran » en haut (zone de survol). Menu Affichage : Plein écran (F11), Revoir la bienvenue.
+- Page Claude : la taille est décidée par le navigateur (F11) ; la bienvenue s’affiche aussi.
+- Pas de changement de format des données (version 16).
+
 ## Version 1.19.0 (12 décembre 2026 : « des lettres types pour demander des locations de salle et/ou de gîtes aux maires des localités autour de Séderon, 30 km autour » — liste 1 à 6 validée ; précisions : communes de départ Châteauneuf-Miravail, Montfroc (26) et Séderon, « 30 km autour de chacune », tous départements)
 
 - `metier119.js` : 202 communes embarquées (geo.api.gouv.fr, décembre 2026 : centre, code INSEE, code postal) couvrant ~40 km autour des 3 centres (04, 05, 26, 84) ; `distanceKm` (haversine, vérifiée par projection plane), `communesProches` (≤ rayon d’au moins un centre, arrondi au dixième, tri par distance, filtres département/demandes/recherche sans accents), `choisirCentres` (1 à 6), élargissement par département (`lireGeoCommunes`, `ajouterCommunesAnnuaire`, 2 000 au plus). Réglages `lettres.rayon` 30 [1–60] et `lettres.relanceJours` 15 [3–120].
@@ -214,6 +222,7 @@ Recentrage d’après la page « Sarah Paquet, professeur de Hatha Yoga » du si
 
 ## Historique
 
+- **1.20.0** (2026-12-14) — ouverture agrandie (réglage : agrandie, plein écran total, réduite), F11, fenêtre de bienvenue.
 - **1.19.0** (2026-12-12) — lettres aux mairies : communes à 30 km de Châteauneuf-Miravail, Montfroc et Séderon, coordonnées depuis l’annuaire officiel, 8 lettres types, PDF/mail, suivi et relances, création du lieu.
 - **1.18.0** (2026-12-12) — statistiques du site internet (Koko Analytics ou Google Analytics), croisements avec les publications, envois, stages et adhésions.
 - **1.17.0** (2026-12-12) — alertes d’échéances : péremption du matériel, abonnements et contrats (reconduction, préavis, renouvellement), adhésions de fin de saison, notification Windows, agenda.
