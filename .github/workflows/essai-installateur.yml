@@ -1,0 +1,83 @@
+# Essai du vrai installateur sur un Windows de GitHub, à chaque envoi :
+#   1. fabrique le .exe de cette version ;
+#   2. installe la dernière version publiée (si elle existe), puis cette version PAR-DESSUS, sans rien cliquer (/S) ;
+#   3. lance l'application installée : banc d'essai interne + visite de chaque rubrique (--controle-demarrage) ;
+#   4. vérifie le numéro de version dans Windows, puis désinstalle.
+name: Essai de l'installateur Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Fabriquer l'installateur de cette version
+        shell: bash
+        run: |
+          node -e "require('fs').writeFileSync('app/createur.json', JSON.stringify({whatsapp: '', communaute: ''}))"
+          npm run dist:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Télécharger la dernière version publiée (mise à jour par-dessus)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ancienne
+          gh release download -R "${{ github.repository }}" --pattern "*.exe" -D ancienne || echo "Pas encore de version publiée avec installateur"
+          ls -la ancienne
+      - name: Installer, mettre à jour, lancer, désinstaller
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          $nouveau = Get-ChildItem dist -Filter *.exe | Where-Object { $_.Name -notmatch 'blockmap' } | Select-Object -First 1
+          $ancien = Get-ChildItem ancienne -Filter *.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          function Trouver { Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter "Un chemin vers Soi.exe" -ErrorAction SilentlyContinue | Select-Object -First 1 }
+          function Cle { Get-ChildItem HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall | ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object { $_.DisplayName -like 'Un chemin vers Soi*' } }
+          if ($ancien) {
+            Write-Host "Installation de l'ancienne version : $($ancien.Name)"
+            Start-Process $ancien.FullName -ArgumentList '/S' -Wait
+            $c = Cle; Write-Host "Version installée : $($c.DisplayVersion)"
+          }
+          Write-Host "Installation par-dessus : $($nouveau.Name)"
+          Start-Process $nouveau.FullName -ArgumentList '/S' -Wait
+          $exe = Trouver
+          if (-not $exe) { throw "Application introuvable après l'installation" }
+          $c = @(Cle)
+          Write-Host "Inscrite dans Windows : $($c.Count) fois, version $($c[0].DisplayVersion)"
+          if ($c.Count -ne 1) { throw "L'application est inscrite $($c.Count) fois (attendu : 1)" }
+          if ($c[0].DisplayVersion -ne $version) { throw "Version inscrite $($c[0].DisplayVersion) au lieu de $version" }
+          $res = Join-Path $env:RUNNER_TEMP 'controle-demarrage.json'
+          $p = Start-Process $exe.FullName -ArgumentList "--controle-demarrage=$res" -PassThru
+          if (-not $p.WaitForExit(240000)) { $p.Kill(); throw "L'application ne s'est pas arrêtée en 4 minutes" }
+          if (-not (Test-Path $res)) { throw "Aucun résultat écrit par l'application" }
+          Get-Content $res
+          $r = Get-Content $res | ConvertFrom-Json
+          if (-not $r.ok) { throw "Contrôle de démarrage en échec" }
+          if ($r.version -ne $version) { throw "L'application lancée est la $($r.version)" }
+          Write-Host "Banc interne : $($r.banc.reussis)/$($r.banc.total) cas, $($r.vues.Count) rubriques visitées"
+          $u = Get-ChildItem $exe.DirectoryName -Filter 'Uninstall*.exe' | Select-Object -First 1
+          Start-Process $u.FullName -ArgumentList '/S' -Wait
+          Start-Sleep -Seconds 5
+          if (Cle) { throw "Toujours inscrite après la désinstallation" }
+          Write-Host "Désinstallation propre."
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: essai-installateur-windows
+          path: ${{ runner.temp }}/controle-demarrage.json
+          if-no-files-found: ignore

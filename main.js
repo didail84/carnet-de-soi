@@ -183,6 +183,28 @@ function createWindow() {
   if (!BANC || process.env.CARNET_ESSAI_FERMETURE) win.on('close', fermerAvecSauvegarde);
   win.on('page-title-updated', (e) => e.preventDefault());
   if (BANC) require('./tests/banc-essai.js')(win, PKG);
+  /* 1.25 : contrôle de démarrage de l'application installée (utilisé par GitHub après l'installation sur Windows) :
+     --controle-demarrage=<fichier.json> ouvre la fenêtre, lance le banc interne, visite chaque rubrique, écrit le résultat et quitte. */
+  const ctrl = (process.argv.find((a) => a.startsWith('--controle-demarrage=')) || '').slice(21);
+  if (ctrl && path.isAbsolute(ctrl) && /\.json$/i.test(ctrl)) {
+    win.webContents.once('did-finish-load', () => setTimeout(async () => {
+      let r;
+      try {
+        r = await win.webContents.executeJavaScript(`(async () => {
+          const erreurs = []; window.addEventListener('error', (e) => erreurs.push(String(e.message)));
+          const att = (ms) => new Promise((ok) => setTimeout(ok, ms));
+          const b = window.Qualite ? Qualite.lancer({complet: true}) : null;
+          const vues = [...document.querySelectorAll('[data-vue]')].map((x) => x.dataset.vue).filter((v, i, t) => v && t.indexOf(v) === i);
+          const vues2 = [];
+          for (const v of vues) { try { CarnetUI.aller(v, true); CarnetUI.rendre(); await att(150); vues2.push(v + ':' + (document.getElementById('vue').textContent.length > 20 ? 'ok' : 'vide')); } catch (e) { erreurs.push(v + ' : ' + e.message); } }
+          return {ok: !!(b && b.ok) && !erreurs.length, version: ${JSON.stringify(PKG.version)}, banc: b ? {total: b.total, reussis: b.reussis, controles: b.controles, echecs: b.resultats.filter((x) => x.statut === 'echec').map((x) => x.nom + ' : ' + x.message)} : null, vues: vues2, erreurs, donnees: !!CarnetUI.donnees()};
+        })()`);
+      } catch (e) { r = {ok: false, erreur: String(e && e.message || e)}; }
+      r.dossierDonnees = app.getPath('userData');
+      try { fsSync.writeFileSync(ctrl, JSON.stringify(r, null, 1)); } catch (e) { /* rien */ }
+      app.exit(r.ok ? 0 : 1);
+    }, 6000));
+  }
   win.loadURL(START_URL);
 }
 

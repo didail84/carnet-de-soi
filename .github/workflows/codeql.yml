@@ -30,4 +30,16 @@ jobs:
             **/lib/**
             **/vendor/**
             **/*.min.js
+      # « Code scanning » n'est pas activé sur le dépôt : les résultats ne sont pas envoyés à GitHub,
+      # ils sont lus ici (une alerte de niveau « erreur » fait échouer l'analyse) et gardés en pièce jointe.
       - uses: github/codeql-action/analyze@v3
+        with:
+          upload: never
+          output: sarif-resultats
+      - name: Lire les résultats
+        run: node tests/sarif.js sarif-resultats
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: codeql-resultats
+          path: sarif-resultats
