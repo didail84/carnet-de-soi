@@ -1047,3 +1047,8 @@ input.erreur { border-color: var(--bad) !important; }
 #v127-lecteur .v127-voix { display: flex; gap: 6px; align-items: center; margin-top: 8px; font-size: .92rem; }
 #v127-lecteur .v127-voix select { flex: 1; padding: 4px 6px; }
 html[data-theme="dark"] #v127-lecteur.v127-fete { background: linear-gradient(160deg, #2b2a26 0%, #24231f 100%); border-color: #5b4b2e; }
+
+/* ---------- 1.30 : rubriques affichées ---------- */
+.v127-rubs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 16px; margin: 4px 0 10px; }
+.v127-rub { display: flex; align-items: center; gap: 6px; padding: 4px 0; }
+#btn-visite { white-space: nowrap; }

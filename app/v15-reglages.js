@@ -13,7 +13,7 @@
   var R = function () { return CDS.reglages(D()); };
   function val(chemin) { var p = chemin.split('.'); return R()[p[0]][p[1]]; }
 
-  V.ONGLETS = [['general', 'Association et tarifs'], ['apparence', 'Apparence'], ['accueil', 'Accueil'], ['impression', 'Impression et scan'], ['cours', 'Cours et cartes'], ['rappels', 'Rappels'], ['documents', 'Documents PDF'], ['encours', 'Mode « en cours »'], ['calendrier', 'Calendrier et agenda'], ['sauvegarde', 'Sauvegarde et sécurité'], ['raccourcis', 'Raccourcis clavier'], ['remise', 'Remise à zéro']];
+  V.ONGLETS = [['general', 'Association et tarifs'], ['apparence', 'Apparence'], ['accueil', 'Accueil'], ['impression', 'Impression et scan'], ['cours', 'Cours et cartes'], ['rappels', 'Rappels'], ['documents', 'Documents PDF'], ['encours', 'Mode « en cours »'], ['calendrier', 'Calendrier et agenda'], ['sauvegarde', 'Sauvegarde et sécurité'], ['raccourcis', 'Raccourcis clavier'], ['rubriques', 'Rubriques affichées'], ['remise', 'Remise à zéro']];
   /* [onglet, chemin, libellé, aide, type particulier] */
   var SPEC = [
     ['apparence', 'apparence.theme', 'Thème', 'Clair, sombre, ou comme l’ordinateur.'],
@@ -142,7 +142,7 @@
     return '<div class="carte"><h3>Exporter ou importer les réglages</h3><p class="compte">Pour retrouver les mêmes réglages sur un autre ordinateur. Les données (adhérents, paiements…) ne sont pas dans ce fichier.</p><div class="btns"><button class="btn" data-act="v15r-exporter">Enregistrer mes réglages dans un fichier</button><label class="btn">Reprendre des réglages depuis un fichier<input type="file" accept=".json,application/json" id="rg-import" hidden></label></div></div>' +
       '<div class="carte"><h3>Remettre les réglages d’origine</h3><div class="form"><div class="champ"><label for="rg-section">Quels réglages</label><select id="rg-section"><option value="">Tous les réglages</option>' + V.ONGLETS.filter(function (o) { return ['general', 'remise'].indexOf(o[0]) < 0; }).map(function (o) { return '<option value="' + o[0] + '">' + esc(o[1]) + '</option>'; }).join('') + '</select></div><button class="btn dang" data-act="v15r-reinit">Remettre d’origine</button><p class="compte">Les données ne sont pas touchées. Les sections repliées sont toutes dépliées.</p></div></div>';
   }
-  var SECTIONS = {apparence: ['apparence'], accueil: ['accueil'], impression: ['impression', 'scan'], cours: ['cours'], rappels: ['rappels'], documents: ['documents'], encours: ['enCours'], calendrier: ['calendrier', 'agenda'], sauvegarde: ['sauvegarde'], raccourcis: ['raccourcis'], dispositions: ['dispositions']};
+  var SECTIONS = {apparence: ['apparence'], accueil: ['accueil'], impression: ['impression', 'scan'], cours: ['cours'], rappels: ['rappels'], documents: ['documents'], encours: ['enCours'], calendrier: ['calendrier', 'agenda'], sauvegarde: ['sauvegarde'], raccourcis: ['raccourcis'], dispositions: ['dispositions'], rubriques: ['rubriques']};
 
   V.vueReglages = function (onglet) {
     var q = V._recherche || '';
@@ -154,6 +154,7 @@
     }
     if (onglet === 'sauvegarde') return h + '<div class="grille g2"><div class="carte"><h3>Sauvegarde automatique</h3>' + lignesDe('sauvegarde') + '<p class="compte">Le logiciel garde aussi une sauvegarde par jour, et une avant chaque mise à jour.</p></div>' + blocSauvegarde() + '</div>';
     if (onglet === 'raccourcis') return h + '<div class="grille g2">' + blocRaccourcis() + '</div>';
+    if (onglet === 'rubriques') return h + (window.CarnetV127 && CarnetV127.blocRubriques ? CarnetV127.blocRubriques() : '');
     if (onglet === 'remise') return h + '<div class="grille g2">' + blocRemise() + '</div>';
     var titres = {apparence: 'Apparence', accueil: 'Page d’accueil', impression: 'Impression et numérisation', cours: 'Cours et cartes', rappels: 'Rappels à envoyer', documents: 'Documents PDF', encours: 'Mode « en cours »', calendrier: 'Calendrier'};
     var corps = '<div class="carte sans-repli"><h3>' + esc(titres[onglet] || '') + '</h3>' + lignesDe(onglet) + '</div>';

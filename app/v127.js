@@ -78,7 +78,7 @@
   function caseDemarrage() { return '<label class="v127-coche"><input type="checkbox" data-v127="demarrage"' + (R().auDemarrage ? ' checked' : '') + '> Proposer la visite à chaque démarrage</label>'; }
   function commandes(lecture) {
     var r = R();
-    return '<div class="v127-cmd"><button class="btn petit" data-v127="prec" aria-label="Étape précédente">⏮</button><button class="btn petit prim" data-v127="pause" aria-label="' + (lecture ? 'Pause' : 'Lecture') + '">' + (lecture ? '⏸ Pause' : '▶ Lire') + '</button><button class="btn petit" data-v127="suiv" aria-label="Étape suivante">⏭</button>' +
+    return '<div class="v127-cmd"><button class="btn petit" data-v127="prec" aria-label="Étape précédente">⏮</button><button class="btn petit prim" data-v127="pause" aria-label="' + (lecture ? 'Pause' : 'Lecture') + '">' + (lecture ? '⏸ Pause' : '▶ Lire') + '</button><button class="btn petit" data-v127="suiv" aria-label="Étape suivante">⏭</button><button class="btn petit" data-v127="passer-ch" title="Ne pas écouter la fin de cette partie">Passer la partie</button>' +
       '<button class="btn petit" data-v127="son" aria-label="Son">' + (r.son !== false ? '🔊' : '🔇') + '</button>' +
       '<select data-v127="vitesse" aria-label="Vitesse de la voix">' + [[0.8, 'Lente'], [1, 'Normale'], [1.2, 'Rapide']].map(function (x) { return '<option value="' + x[0] + '"' + (Math.abs((+r.vitesse || 1) - x[0]) < 0.05 ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' +
       '<select data-v127="chapitre" aria-label="Chapitre"><option value="">Chapitres…</option>' + C.VISITE_CHAPITRES.map(function (c) { return '<option value="' + c.id + '">' + esc(c.titre) + '</option>'; }).join('') + '</select></div>';
@@ -97,16 +97,16 @@
     if (E.mode === 'transition') {
       var f = E.fini, n = E.suivant, vit = R().vitesse;
       p.classList.toggle('v127-fete', !!(f && f.fete));
-      p.innerHTML = '<button class="v127-x" data-v127="fermer" aria-label="Fermer">✕</button><h3>✓ ' + esc(f ? f.titre : 'Fin') + '</h3>' +
+      p.innerHTML = '<button class="v127-x" data-v127="fermer" aria-label="Fermer">✕</button><h3>' + (E.passe ? '⏭ Passé : ' + esc(E.passe.titre) : '✓ ' + esc(f ? f.titre : 'Fin')) + '</h3>' +
         (n ? '<p>Ensuite : <b>' + esc(n.titre) + '</b> — ' + esc(n.resume) + ' <span class="compte">(' + C.texteDureeVisite(C.dureeAnnonceeVisite(n, vit)) + ')</span></p>' : '<p>La visite est terminée. Elle reste dans Aide › Visite parlée.</p>') +
-        '<div class="btns">' + (n ? '<button class="btn prim" data-v127="suite" data-id="' + n.id + '">▶ Suivant : ' + esc(n.titre) + '</button>' : '<button class="btn prim" data-v127="suite" data-id="">Terminer</button>') + '<button class="btn" data-v127="menu">Choisir un chapitre</button>' + (n ? '<button class="btn" data-v127="fermer">Terminer</button>' : '') + '</div>' + caseDemarrage();
+        '<div class="btns">' + (n ? '<button class="btn prim" data-v127="suite" data-id="' + n.id + '">▶ Suivant : ' + esc(n.titre) + '</button><button class="btn" data-v127="passer" data-id="' + n.id + '" title="Ne pas écouter « ' + esc(n.titre) + ' » et proposer la partie d’après">⏭ Passer</button>' : '<button class="btn prim" data-v127="suite" data-id="">Terminer</button>') + '<button class="btn" data-v127="menu">Choisir un chapitre</button>' + (n ? '<button class="btn" data-v127="fermer">Terminer</button>' : '') + '</div>' + caseDemarrage();
       setTimeout(function () { var b = p.querySelector('[data-v127="suite"]'); if (b) try { b.focus(); } catch (e) { /* rien */ } }, 50);
       return;
     }
     if (E.mode === 'menu' || !ch) {
       p.classList.remove('v127-fete');
       var vx = SY ? (SY.getVoices() || []).filter(function (v) { return C.scoreVoix(v) >= 0; }).sort(function (a, b) { return C.scoreVoix(b) - C.scoreVoix(a) || String(a.name).localeCompare(String(b.name)); }) : [], vc = voixFr();
-      p.innerHTML = '<button class="v127-x" data-v127="fermer" aria-label="Fermer">✕</button><h3>🔊 La visite parlée</h3>' + (C.hiverFetes(O.auj()) ? '<button class="v127-ch v127-ch-fete" data-v127="mot"><b>🎄 Le mot de Noël</b><small>De la part de Didier</small></button>' : '') + '<div class="v127-menu">' + C.VISITE_CHAPITRES.map(function (c, k) { return '<button class="v127-ch" data-v127="ch" data-k="' + k + '"><b>' + esc(c.titre) + '</b><small>' + esc(c.resume) + ' · ' + C.texteDureeVisite(C.dureeAnnonceeVisite(c, R().vitesse)) + '</small></button>'; }).join('') + '</div><div class="btns"><button class="btn prim" data-v127="tout">▶ Depuis le début</button></div>' +
+      p.innerHTML = '<button class="v127-x" data-v127="fermer" aria-label="Fermer">✕</button><h3>🔊 La visite parlée</h3>' + (C.hiverFetes(O.auj()) ? '<button class="v127-ch v127-ch-fete" data-v127="mot"><b>🎄 Le mot de Noël</b><small>De la part de Didier</small></button>' : '') + '<div class="v127-menu">' + C.VISITE_CHAPITRES.map(function (c, k) { if (!C.etapesVisibles(U.donnees(), c).length) return ''; return '<button class="v127-ch" data-v127="ch" data-k="' + k + '"><b>' + esc(c.titre) + '</b><small>' + esc(c.resume) + ' · ' + C.texteDureeVisite(C.dureeAnnonceeVisite(c, R().vitesse)) + '</small></button>'; }).join('') + '</div><div class="btns"><button class="btn prim" data-v127="tout">▶ Depuis le début</button></div>' +
         (vx.length ? '<div class="v127-voix"><label for="v127-voix">Voix</label><select id="v127-voix" data-v127="voix">' + vx.map(function (v) { return '<option value="' + esc(v.name) + '"' + (vc && vc.name === v.name ? ' selected' : '') + '>' + esc(v.name.replace(/^Microsoft /, '').replace(/ - French.*$/, '')) + (C.scoreVoix(v) >= 100 ? ' — naturelle' : '') + '</option>'; }).join('') + '</select><button class="btn petit" data-v127="essai-voix">Essayer</button></div>' : '<p class="compte">Pas de voix française sur cet ordinateur : la visite s’affiche en texte.</p>') + caseDemarrage();
       return;
     }
@@ -135,13 +135,27 @@
     taire(); eteindre(); E.lecture = false;
     var ch = E.chapitres[E.ch]; stock('visite-parlee-vue', 'oui'); if (!stock('visite-parlee-version')) stock('visite-parlee-version', version());
     if (ch && ch.id === 'nouveautes') return V.fermer();
-    var nxId = ch ? C.chapitreSuivantVisite(ch.id) : null, nx = nxId ? C.chapitreVisite(nxId) : null;
-    E.mode = 'transition'; E.fini = ch; E.suivant = nx;
+    var nxId = ch ? C.chapitreSuivantVisible(U.donnees(), ch.id) : null, nx = nxId ? C.chapitreVisite(nxId) : null;
+    E.mode = 'transition'; E.fini = ch; E.suivant = nx; E.passe = null;
     dessiner();
   }
+  /* « Passer » : on saute la partie proposée, sans l'écouter, et on propose celle d'après */
+  function passer(id) {
+    taire(); eteindre(); E.lecture = false;
+    var c = C.chapitreVisite(id), n = C.chapitreSuivantVisible(U.donnees(), id);
+    E.mode = 'transition'; E.passe = c; E.suivant = n ? C.chapitreVisite(n) : null;
+    dessiner();
+  }
+  V.passer = passer;
   V.lancer = function (ids) {
     taire();
-    var l = (ids && ids.length ? ids : ['presentation']).map(function (id) { if (id === 'mot') { stock('mot-fetes', C.hiverFetes(O.auj()) || 'oui'); return C.chapitreMotFetes(U.donnees()); } return id === 'nouveautes' ? {id: 'nouveautes', titre: 'Les nouveautés', etapes: C.etapesNouveautes(window.QUALITE_JOURNAL || [], version())} : C.chapitreVisite(id); }).filter(function (c) { return c && c.etapes.length; });
+    var l = (ids && ids.length ? ids : ['presentation']).map(function (id) {
+      var c0 = C.chapitreVisite(id);
+      if (c0 && !C.etapesVisibles(U.donnees(), c0).length) id = C.chapitreSuivantVisible(U.donnees(), id) || id;
+      if (id === 'mot') { stock('mot-fetes', C.hiverFetes(O.auj()) || 'oui'); return C.chapitreMotFetes(U.donnees()); }
+      if (id === 'nouveautes') return {id: 'nouveautes', titre: 'Les nouveautés', etapes: C.etapesNouveautes(window.QUALITE_JOURNAL || [], version())};
+      var c = C.chapitreVisite(id); return c ? Object.assign({}, c, {etapes: C.etapesVisibles(U.donnees(), c)}) : null;
+    }).filter(function (c) { return c && c.etapes.length; });
     if (!l.length) return;
     if (window.CarnetV120 && CarnetV120.fermerBienvenue) CarnetV120.fermerBienvenue();
     E.chapitres = l; E.ch = 0; E.i = 0; E.lecture = true; E.mode = 'lecture';
@@ -166,6 +180,8 @@
     if (a === 'ch') return V.lancer([C.VISITE_CHAPITRES[+b.dataset.k].id]);
     if (a === 'pause') { E.lecture = !E.lecture; if (E.lecture) jouer(); else { taire(); dessiner(); } return; }
     if (a === 'suiv' && ch) { taire(); E.i++; if (E.i >= ch.etapes.length) return transition(); return jouer(); }
+    if (a === 'passer') return passer(b.dataset.id);
+    if (a === 'passer-ch') return transition();
     if (a === 'suite') { var nx = b.dataset.id; return nx ? V.lancer([nx]) : V.fermer(); }
     if (a === 'prec' && ch) { taire(); if (E.i > 0) E.i--; else if (E.ch > 0) { E.ch--; E.i = E.chapitres[E.ch].etapes.length - 1; } return jouer(); }
     if (a === 'son') { var s = R().son === false; O.modifier(function (d) { C.regler(d, 'visite.son', s); }); if (!s) taire(); if (E.lecture) jouer(); else dessiner(); }
@@ -189,6 +205,61 @@
   /* L'ancienne visite en bulles du socle est remplacée par celle-ci */
   function marquerAncienne() { try { var m = String(version() || '1').split('.')[0] || '1'; [m, '1'].forEach(function (k) { S.stock.ecrire('visite-faite-' + k, true); }); } catch (e) { /* rien */ } }
   if (S && S.aide) { S.aide.lancerVisite = function () { V.ouvrir('menu'); }; marquerAncienne(); setTimeout(marquerAncienne, 0); }
+
+
+  /* =========================================================== 1.30 : bouton « Visite » et rubriques affichées */
+  function boutonVisite() {
+    var r = document.getElementById('btn-recherche'); if (!r || document.getElementById('btn-visite')) return;
+    var b = document.createElement('button'); b.className = 'btn'; b.id = 'btn-visite'; b.type = 'button'; b.title = 'Visite parlée : une voix présente le logiciel'; b.innerHTML = '🔊 Visite';
+    b.addEventListener('click', function () { V.ouvrir('menu'); });
+    r.parentNode.insertBefore(b, r);
+  }
+  /* Cache les rubriques décochées : menu complet, menu simple, tuiles « Plus d’outils » */
+  var dernierStyle = null;
+  function appliquerMasque() {
+    var d = U.donnees(); if (!d) return;
+    var mq = C.rubriquesMasquees(d), regles = [];
+    mq.forEach(function (v) { regles.push('#nav [data-vue="' + v + '"]', '.tuile[data-v="' + v + '"]'); });
+    (C.MENU_SIMPLE || []).forEach(function (m) { if (!C.rubriqueSimpleVisible(d, m.cle)) regles.push('#nav-simple [data-rub="' + m.cle + '"]'); });
+    var css = regles.length ? regles.join(',\n') + ' { display: none !important; }' : '';
+    if (css === dernierStyle) return; dernierStyle = css;
+    var st = document.getElementById('v127-masque'); if (!st) { st = document.createElement('style'); st.id = 'v127-masque'; document.head.appendChild(st); }
+    st.textContent = css;
+  }
+  V.appliquerMasque = appliquerMasque;
+  function libellesRubriques() {
+    var out = [], groupe = 'Principal';
+    var nav = document.getElementById('nav'); if (!nav) return out;
+    Array.prototype.forEach.call(nav.children, function (el) {
+      if (el.tagName === 'H6') groupe = el.textContent.trim();
+      else if (el.dataset && el.dataset.vue) out.push({vue: el.dataset.vue, titre: (el.querySelector('.txt') || el).textContent.trim(), groupe: groupe});
+    });
+    return out;
+  }
+  V.blocRubriques = function () {
+    var d = U.donnees(), mq = C.rubriquesMasquees(d), l = libellesRubriques(), groupes = [];
+    l.forEach(function (r) { if (groupes.indexOf(r.groupe) < 0) groupes.push(r.groupe); });
+    var case_ = function (r) {
+      var fixe = C.RUBRIQUES_FIXES.indexOf(r.vue) >= 0;
+      return '<label class="coche v127-rub"><input type="checkbox" data-v127-rub="' + esc(r.vue) + '"' + (mq.indexOf(r.vue) < 0 ? ' checked' : '') + (fixe ? ' disabled title="Toujours affichée"' : '') + '> ' + esc(r.titre) + (fixe ? ' <small class="compte">(toujours)</small>' : '') + '</label>';
+    };
+    return '<div class="carte"><h3>Rubriques affichées</h3><p class="compte">Décochez les rubriques dont vous ne vous servez pas pour l’instant : elles disparaissent du menu. Rien n’est effacé, et on les retrouve en les recochant. La visite parlée n’en parle plus non plus.</p>' +
+      '<div class="btns"><button class="btn" data-act="v127-tout-afficher"' + (mq.length ? '' : ' disabled') + '>Tout réafficher</button><span class="compte">' + (mq.length ? mq.length + ' rubrique(s) cachée(s)' : 'Toutes les rubriques sont affichées') + '</span></div>' +
+      groupes.map(function (g) { return '<div class="section-titre">' + esc(g) + '</div><div class="v127-rubs">' + l.filter(function (r) { return r.groupe === g; }).map(case_).join('') + '</div>'; }).join('') +
+      '<p class="compte">Accueil, Sauvegarde, Réglages et Aide restent toujours là. Une rubrique cachée reste accessible par « Rechercher partout ».</p></div>';
+  };
+  document.addEventListener('change', function (e) {
+    var t = e.target; if (!t || !t.dataset || !t.dataset.v127Rub) return;
+    var vue = t.dataset.v127Rub, montrer = t.checked;
+    if (O.modifier(function (d) { C.masquerRubrique(d, vue, !montrer); }, montrer ? 'Rubrique de nouveau affichée' : 'Rubrique cachée (recochez pour la retrouver)')) appliquerMasque();
+  }, true);
+  U.ajouterActions({'v127-tout-afficher': function () { if (O.modifier(function (d) { C.toutAfficher(d); }, 'Toutes les rubriques sont de nouveau affichées')) appliquerMasque(); }});
+  function brancher130() {
+    boutonVisite(); appliquerMasque();
+    var vue = document.getElementById('vue');
+    if (vue) new MutationObserver(function () { appliquerMasque(); }).observe(vue, {childList: true});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', brancher130); else setTimeout(brancher130, 0);
 
   /* Réglages › Accueil */
   if (window.CarnetV15 && CarnetV15.SPEC) CarnetV15.SPEC.push(

@@ -2,7 +2,7 @@ UN CHEMIN VERS SOI - mode d'emploi rapide
 ========================================
 
 INSTALLER (Windows)
-1. Le plus simple : telecharger UnCheminVersSoi-1.29.0-win-x64.exe sur
+1. Le plus simple : telecharger UnCheminVersSoi-1.30.0-win-x64.exe sur
    https://github.com/didail84/carnet-de-soi/releases et double-cliquer dessus.
    Si Windows affiche "Windows a protege votre ordinateur" : cliquer sur
    "Informations complementaires" puis "Executer quand meme" (logiciel non signe).
@@ -53,6 +53,12 @@ BIBLIOTHEQUE (version 1.3)
   (les couvertures s'affichent quand l'ordinateur est connecte a Internet).
 - Onglet Ressources gratuites : fiches d'autres organismes a ouvrir ; pour les
   distribuer aux adherents, demander l'accord de l'organisme.
+
+NOUVEAUTES 1.30
+- Visite parlee : bouton "Passer" a cote de "Suivant", et bouton
+  "Visite" en haut de l'ecran pour l'ecouter quand on veut.
+- Reglages > Rubriques affichees : decocher ce qu'on n'utilise pas
+  pour l'instant (rien n'est efface, on recoche pour le retrouver).
 
 NOUVEAUTES 1.29
 - Visite parlee : un bouton "Suivant" apres le mot de Noel, apres la

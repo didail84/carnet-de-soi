@@ -184,6 +184,45 @@
     var t = Math.round(sec / 30) * 30, m = Math.floor(t / 60), r = t % 60;
     return m + ' min' + (r ? ' ' + r : '');
   };
+  /* =================================================================== 1.30 : rubriques affichées (cacher pour l'instant ce qu'on n'utilise pas) */
+  C.REGLAGES_DEFAUT.rubriques = {masquees: ''};
+  /* Toujours visibles, pour ne jamais se retrouver bloqué */
+  C.RUBRIQUES_FIXES = ['tableau', 'accueil', 'reglages', 'aide', 'sauvegarde', 'outils'];
+  C.rubriquesMasquees = function (d) {
+    var t = String(((C.reglages(d || {}).rubriques) || {}).masquees || ''), vu = {};
+    return t.split(',').map(function (x) { return x.trim(); }).filter(function (x) {
+      if (!/^[a-z0-9]{2,30}$/.test(x) || C.RUBRIQUES_FIXES.indexOf(x) >= 0 || vu[x]) return false; vu[x] = 1; return true;
+    });
+  };
+  C.rubriqueMasquee = function (d, vue) { return C.rubriquesMasquees(d).indexOf(vue) >= 0; };
+  C.masquerRubrique = function (d, vue, masquer) {
+    if (!/^[a-z0-9]{2,30}$/.test(String(vue || ''))) throw new Error('Rubrique inconnue');
+    if (masquer && C.RUBRIQUES_FIXES.indexOf(vue) >= 0) throw new Error('Cette rubrique reste toujours affichée');
+    var avant = C.rubriquesMasquees(d);
+    if (masquer && avant.indexOf(vue) >= 0) return avant;
+    var l = avant.filter(function (x) { return x !== vue; });
+    if (masquer) { if (l.length >= 60) throw new Error('Trop de rubriques cachées'); l.push(vue); }
+    C.regler(d, 'rubriques.masquees', l.join(','));
+    return l;
+  };
+  C.toutAfficher = function (d) { C.regler(d, 'rubriques.masquees', ''); return []; };
+  /* Mode simple : une grande rubrique disparaît seulement si toutes ses parties sont cachées */
+  C.rubriqueSimpleVisible = function (d, cle) {
+    var m = (C.MENU_SIMPLE || []).filter(function (x) { return x.cle === cle; })[0];
+    if (!m || !m.vues.length || cle === 'accueil') return true;
+    var mq = C.rubriquesMasquees(d);
+    return m.vues.some(function (v) { return mq.indexOf(v) < 0; });
+  };
+  /* Visite parlée : on ne parle pas des rubriques cachées */
+  C.etapesVisibles = function (d, ch) {
+    var mq = C.rubriquesMasquees(d);
+    return ((ch && ch.etapes) || []).filter(function (e) { return !e.vue || mq.indexOf(e.vue) < 0; });
+  };
+  C.chapitreSuivantVisible = function (d, id) {
+    var n = C.chapitreSuivantVisite(id), garde = 0;
+    while (n && garde++ < 20) { if (C.etapesVisibles(d, C.chapitreVisite(n)).length) return n; n = C.chapitreSuivantVisite(n); }
+    return null;
+  };
   if (C.GUIDES && !C.GUIDES.some(function (g) { return g.id === 'visite-parlee'; })) C.GUIDES.splice(C.GUIDES.length - 1, 0,
     {id: 'visite-parlee', q: 'Comment revoir la visite parlée ?', mots: 'visite parlee voix presentation decouvrir tutoriel apprendre demarrage', etapes: ['Aide › carte « Visite parlée » : « La présentation » ou « Choisir un chapitre ».', 'Cochez « Proposer la visite à chaque démarrage » pour la retrouver à chaque ouverture.'], aller: {vue: 'aide'}});
 })(typeof window !== 'undefined' ? window : globalThis);

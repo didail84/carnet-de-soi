@@ -1,5 +1,10 @@
 /* Un chemin vers Soi — historique des versions (affiché dans 🛡 › Versions). Le plus récent en premier. */
 window.QUALITE_JOURNAL = [
+  {version: '1.30.0', date: '2026-12-15', lignes: [
+    'Visite parlée : à côté de « Suivant », un bouton « Passer » saute la partie proposée sans l’écouter. Pendant la lecture, « Passer la partie » arrête la partie en cours.',
+    'Un bouton « Visite », toujours en haut de l’écran, ouvre la visite quand on veut.',
+    'Réglages › Rubriques affichées : on décoche les rubriques dont on ne se sert pas pour l’instant, elles disparaissent du menu. Rien n’est effacé, on les retrouve en les recochant.'
+  ]},
   {version: '1.29.0', date: '2026-12-14', lignes: [
     'Visite parlée : après le mot de Noël, après la présentation et après chaque chapitre, la visite s’arrête avec un bouton « Suivant ». On avance à son rythme.',
     'Les durées affichées sont plus justes : le mot de Noël dure environ 1 minute, la présentation 1 minute 30, chaque chapitre 30 à 50 secondes.'

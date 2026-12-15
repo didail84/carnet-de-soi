@@ -3942,6 +3942,28 @@
     t.egal([0, 7, 22, 54, 55, 75, 89, 151].map(C.texteDureeVisite).join(' | '), '5 s | 5 s | 20 s | 55 s | 1 min | 1 min 30 | 1 min 30 | 2 min 30', 'durée écrite : par 5 s sous la minute, par 30 s au-delà');
   }, {groupe: 'A. Valeurs de référence'});
 
+  Q.cas('1.30 : rubriques affichées et « Passer » dans la visite', function (t) {
+    if (!C.masquerRubrique) return t.vrai(false, 'module 1.30 absent');
+    var e = function (f) { try { f(); return ''; } catch (x) { return x.message; } };
+    var d = C.migrer({version: 16});
+    t.egal(C.rubriquesMasquees(d), [], 'au départ : tout est affiché');
+    C.masquerRubrique(d, 'stats', true); C.masquerRubrique(d, 'flyers', true); C.masquerRubrique(d, 'stats', true);
+    t.egal(C.rubriquesMasquees(d).join(), 'stats,flyers', 'cacher deux rubriques (pas de doublon)');
+    C.masquerRubrique(d, 'stats', false); t.egal(C.rubriquesMasquees(d).join(), 'flyers', 'recocher : de nouveau affichée');
+    t.vrai(/toujours/.test(e(function () { C.masquerRubrique(d, 'reglages', true); })) && /toujours/.test(e(function () { C.masquerRubrique(d, 'tableau', true); })), 'Accueil et Réglages ne se cachent pas');
+    t.vrai(/inconnue/.test(e(function () { C.masquerRubrique(d, '<script>', true); })), 'nom de rubrique impossible refusé');
+    d.reglages.rubriques = {masquees: 'stats, aide, x, stats,<b>,flyers'}; t.egal(C.rubriquesMasquees(d).join(), 'stats,flyers', 'réglage abîmé : on garde seulement ce qui est valable');
+    C.toutAfficher(d); t.egal(C.rubriquesMasquees(d), [], 'tout réafficher');
+    C.masquerRubrique(d, 'yoga', true);
+    t.egal([C.rubriqueSimpleVisible(d, 'yoga'), C.rubriqueSimpleVisible(d, 'accueil')].join(), 'true,true', 'mode simple : « Le yoga » reste tant qu’une de ses parties est affichée');
+    C.masquerRubrique(d, 'bibliotheque', true); t.egal(C.rubriqueSimpleVisible(d, 'yoga'), false, 'toutes ses parties cachées : la grande rubrique disparaît');
+    var y = C.chapitreVisite('yoga');
+    t.egal([C.etapesVisibles(d, y).length, C.chapitreSuivantVisible(d, 'prevenir'), C.chapitreSuivantVisible(d, 'sauvegarde'), C.chapitreSuivantVisible(d, 'aide')].join(), '0,sauvegarde,aide,', 'visite : le chapitre du yoga caché est sauté');
+    C.masquerRubrique(d, 'planning', true);
+    t.egal(C.etapesVisibles(d, C.chapitreVisite('calendrier')).map(function (x) { return x.vue; }).join(), 'calendrier,stages', 'les étapes d’une rubrique cachée ne sont pas lues');
+    t.egal(C.chapitreSuivantVisible(C.migrer({version: 16}), 'mot'), 'presentation', 'rien de caché : la suite normale');
+  }, {groupe: 'A. Valeurs de référence'});
+
   /* ================================================================
      D. CAS RÉELS
      ================================================================ */
