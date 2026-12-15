@@ -1,0 +1,37 @@
+# Page « Appel » pour l'iPhone de Sarah (1.32) : publiée sur GitHub Pages
+# https://didail84.github.io/carnet-de-soi/appel/  — du code seulement, aucune donnée (tout reste chiffré sur l'iPhone)
+name: Page Appel (iPhone)
+on:
+  push:
+    branches: [main]
+    paths: ['appel/**', '.github/workflows/page-appel.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}appel/
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier la page (copies identiques, fichiers hors ligne, chiffrement)
+        run: node tests/banc-appel.js
+      - name: Préparer le site
+        run: |
+          mkdir -p _site/appel
+          cp -r appel/. _site/appel/
+          printf '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=appel/"><title>Un chemin vers Soi</title><a href="appel/">Page Appel</a>\n' > _site/index.html
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploiement
+        uses: actions/deploy-pages@v4

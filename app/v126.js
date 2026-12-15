@@ -51,10 +51,18 @@
   }
   function pdfPiece(f) {
     var d = D(), c = C.contenuPiece(d, f), p = nouveauPDF((d.asso.nom || '') + ' — ' + c.titre), doc = p.doc, M = p.M, L = p.L;
-    var yLogo = 18;
-    if (LOGO) { try { doc.addImage(LOGO.data, 'JPEG', M, yLogo, 26, 26 * LOGO.r); } catch (e) { /* logo illisible */ } }
-    p.y(20); c.emetteur.forEach(function (l, i) { p.texte(l, {x: LOGO ? M + 32 : M, gras: i === 0, taille: i === 0 ? 12 : 9.5, largeur: 90}); });
-    var yG = p.y(); p.y(22); doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(36, 48, 45); doc.text(pdfTxt(c.titre), M + L, 22, {align: 'right'});
+    var yLogo = 18, yG;
+    if (window.CarnetV132 && C.coordonneesImprimes(d).actif) {
+      /* 1.32 : en-tête commun (logo + coordonnées réglées), puis les numéros légaux */
+      yG = CarnetV132.entetePDF(doc, {x: M, y: 12, largeur: 104, grand: true, sansTrait: true}); p.y(yG);
+      c.emetteur.filter(function (l) { return /SIRET|RNA|APE|TVA|Association loi/i.test(l); }).forEach(function (l) { p.texte(l, {taille: 8.5, gris: true, largeur: 100}); });
+      yG = p.y(); LOGO = null;
+    } else {
+      if (LOGO) { try { doc.addImage(LOGO.data, 'JPEG', M, yLogo, 26, 26 * LOGO.r); } catch (e) { /* logo illisible */ } }
+      p.y(20); c.emetteur.forEach(function (l, i) { p.texte(l, {x: LOGO ? M + 32 : M, gras: i === 0, taille: i === 0 ? 12 : 9.5, largeur: 90}); });
+      yG = p.y();
+    }
+    p.y(22); doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(36, 48, 45); doc.text(pdfTxt(c.titre), M + L, 22, {align: 'right'});
     p.y(29); p.texte('Date : ' + c.date, {x: M + L, droite: true, taille: 10});
     p.y(Math.max(yG, LOGO ? yLogo + 26 * LOGO.r : 0, 40) + 6);
     var yC = p.y(); doc.setDrawColor(210, 210, 210); doc.roundedRect(M + 92, yC - 5, 82, 8 + c.client.length * 4.6, 2, 2);
@@ -78,6 +86,7 @@
   function pdfEtatFrais(dep) {
     var d = D(), v = C.parId(d.vehicules, dep.vehiculeId), tr = (d.trajets || []).filter(function (t) { return (dep.trajetIds || []).indexOf(t.id) >= 0; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
     var p = nouveauPDF((d.asso.nom || '') + ' — état de frais kilométriques');
+    if (window.CarnetV132) p.y(CarnetV132.entetePDF(p.doc, {x: p.M, y: 10, largeur: p.L, date: true}) + 4);
     p.texte('État de frais kilométriques', {gras: true, taille: 15}); p.saut(2);
     p.texte((d.asso.nom || '') + ' · ' + (d.asso.responsable || '')); p.texte('Voiture : ' + (v ? v.nom + (v.immat ? ' (' + v.immat + ')' : '') + ' · ' + v.cv + ' CV · ' + C.ENERGIES[v.energie] : '—'), {taille: 9.5}); p.saut(3);
     tr.forEach(function (t) { p.texte(dfr(t.date) + '   ' + t.motif + (t.arrivee && t.motif.indexOf(t.arrivee) < 0 ? ' — ' + t.arrivee : '') + '   ' + String(t.km).replace('.', ',') + ' km', {taille: 9.5}); });

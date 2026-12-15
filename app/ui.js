@@ -236,8 +236,10 @@
     });
   }
   function vueAdherents() {
-    var oA = window.CarnetV126 ? onglets('adherents', [['liste', 'Adhérents'], ['prestataires', 'Intervenants et prestataires']]) : '';
+    var oA = window.CarnetV126 ? onglets('adherents', [['liste', 'Adhérents'], ['prestataires', 'Intervenants et prestataires']].concat(window.CarnetV132 ? [['cartes', 'Cartes d’adhérent'], ['reinscription', 'Réinscriptions']] : [])) : '';
     if (oA && sous('adherents', 'liste') === 'prestataires') return oA + CarnetV126.vuePrestataires();
+    if (oA && window.CarnetV132 && sous('adherents', 'liste') === 'cartes') return oA + CarnetV132.vueCartes();
+    if (oA && window.CarnetV132 && sous('adherents', 'liste') === 'reinscription') return oA + CarnetV132.vueReinscription();
     return oA + vueAdherentsListe();
   }
   function vueAdherentsListe() {
@@ -343,7 +345,7 @@
     if (s === 'vacances') return o + vueVacances();
     var lun = etat.semaine, dim = CDS.ajouterJours(lun, 6);
     if (D.cours.length) CDS.genererSeances(D, lun, dim);
-    var h = o + '<div class="semaine-nav"><button class="btn petit" data-act="semaine" data-n="-7">◀</button><b>Semaine du ' + dfr(lun) + ' au ' + dfr(dim) + '</b><button class="btn petit" data-act="semaine" data-n="7">▶</button><button class="btn petit" data-act="semaine" data-n="0">Aujourd’hui</button><span class="esp" style="flex:1"></span><button class="btn petit" data-act="form-generer">Préparer les séances de la saison</button></div>';
+    var h = o + '<div class="semaine-nav"><button class="btn petit" data-act="semaine" data-n="-7">◀</button><b>Semaine du ' + dfr(lun) + ' au ' + dfr(dim) + '</b><button class="btn petit" data-act="semaine" data-n="7">▶</button><button class="btn petit" data-act="semaine" data-n="0">Aujourd’hui</button><span class="esp" style="flex:1"></span>' + (window.CarnetV132 ? '<button class="btn petit" data-act="v132-appel" title="Faire l’appel sur l’iPhone, même sans réseau">📱 Appel iPhone</button><button class="btn petit" data-act="v132-scan" title="Scanner les cartes d’adhérent (webcam ou douchette)">▦ Cartes</button>' : '') + '<button class="btn petit" data-act="form-generer">Préparer les séances de la saison</button></div>';
     if (!D.cours.length) return h + '<div class="carte vide"><div class="gros">🗓</div><p>Aucun cours enregistré. Ajoutez d’abord les lieux, puis les cours de la semaine (jour, heure, lieu, nombre de places).</p><button class="btn prim" data-act="sous" data-v="planning" data-s="lieux">Ajouter les lieux</button></div>';
     h += '<div class="jours">';
     for (var i = 0; i < 7; i++) {
@@ -525,8 +527,9 @@
 
   /* ================== 7. Association et comptabilité ================== */
   function vueAssociation() {
-    var o = onglets('association', [['compta', 'Comptabilité'], ['depenses', 'Dépenses'], ['ag', 'Assemblée générale'], ['bureau', 'Bureau et échéances'], ['subventions', 'Subventions']].concat(window.CarnetV126 ? [['voiture', 'Voiture']] : []));
+    var o = onglets('association', [['compta', 'Comptabilité'], ['depenses', 'Dépenses'], ['ag', 'Assemblée générale'], ['bureau', 'Bureau et échéances'], ['subventions', 'Subventions']].concat(window.CarnetV132 ? [['budget', 'Budget et trésorerie']] : [], window.CarnetV126 ? [['voiture', 'Voiture']] : []));
     var s = sous('association', 'compta'), sa = etat.saison;
+    if (s === 'budget' && window.CarnetV132) return o + CarnetV132.vueBudget();
     if (s === 'subventions') return o + (window.CarnetV125 ? CarnetV125.vueSubventions() : '');
     if (s === 'voiture') return o + (window.CarnetV126 ? CarnetV126.vueVoiture() : '');
     if (s === 'depenses') {

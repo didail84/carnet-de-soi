@@ -129,7 +129,8 @@
     if (!O.horsCadre() || !window.jspdf) return;
     var doc = new window.jspdf.jsPDF({unit: 'mm', format: 'a4'}), y = 30, ph = '';
     function tete() { doc.setFillColor.apply(doc, acc()); doc.rect(0, 0, 210, 14, 'F'); doc.setTextColor(255); doc.setFontSize(9); doc.text(D().asso.nom || '', 15, 9); doc.text('Séance', 195, 9, {align: 'right'}); }
-    tete(); doc.setTextColor.apply(doc, TXT); doc.setFont('times', 'bold'); doc.setFontSize(20); doc.text(doc.splitTextToSize(titre, 175), 18, y); y += 9;
+    if (window.CarnetV132 && CDS.coordonneesImprimes(D()).actif) y = CarnetV132.entetePDF(doc, {x: 15, y: 8, largeur: 180, compact: true, date: 'Séance'}) + 6; else tete();
+    doc.setTextColor.apply(doc, TXT); doc.setFont('times', 'bold'); doc.setFontSize(20); doc.text(doc.splitTextToSize(titre, 175), 18, y); y += 9;
     doc.setFont(pol(), 'normal'); doc.setFontSize(9.5); doc.setTextColor(110); doc.text(r.etapes.reduce(function (m, e) { return m + e.minutes; }, 0) + ' minutes · ' + SEQUENCES.niveaux[r.niveau] + ' · ' + SEQUENCES.zones[r.zone], 18, y); y += 8;
     r.etapes.forEach(function (e) {
       var lignes = doc.splitTextToSize(e.consigne, 128), haut = Math.max(18, lignes.length * 4.6 + 9);
@@ -247,7 +248,7 @@
   function defiPDF(k) {
     if (!O.horsCadre() || !window.jspdf) return;
     var x = CDS.DEFIS[k], doc = new window.jspdf.jsPDF({unit: 'mm', format: 'a4'}), a = D().asso;
-    doc.setFillColor.apply(doc, acc()); doc.rect(0, 0, 210, 40, 'F'); doc.setTextColor(255); doc.setFont('times', 'bold'); doc.setFontSize(24); doc.text(x.titre, 105, 20, {align: 'center'});
+    doc.setFillColor.apply(doc, acc()); doc.rect(0, 0, 210, 40, 'F'); if (window.CarnetV132) CarnetV132.logoBandeau(doc, 8, 7, 26); doc.setTextColor(255); doc.setFont('times', 'bold'); doc.setFontSize(24); doc.text(x.titre, 105, 20, {align: 'center'});
     doc.setFont(pol(), 'normal'); doc.setFontSize(10.5); doc.text(doc.splitTextToSize(x.intro, 170), 105, 29, {align: 'center'});
     doc.setTextColor.apply(doc, TXT); doc.setFontSize(10); doc.text('Prénom : ………………………………………      Début du défi : ……/……/………', 18, 50);
     var L = 56, H = 30, X0 = 12, Y0 = 56;

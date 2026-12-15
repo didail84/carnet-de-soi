@@ -207,11 +207,17 @@
     liste.forEach(function (L, n) {
       if (n) doc.addPage();
       var y = 18;
+      if (window.CarnetV132 && CDS.coordonneesImprimes(CarnetUI.donnees()).actif) {
+        y = CarnetV132.entetePDF(doc, {x: M, y: 14, largeur: 82, sansTrait: true});
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(11); L.destinataire.forEach(function (t, i) { doc.text(t, 110, 52 + i * 5.2); });
+        y = Math.max(y, 52 + L.destinataire.length * 5.2) + 10;
+      } else {
       if (LOGO.url) { var h = 22, w = Math.min(40, h * LOGO.ratio); doc.addImage(LOGO.url, 'JPEG', M, y, w, w / LOGO.ratio); y += w / LOGO.ratio + 4; }
       doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(46, 90, 70); doc.text(L.expediteur[0], M, y); doc.setTextColor(0);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(9); L.expediteur.slice(1).forEach(function (t, i) { doc.text(t, M, y + 5 + i * 4.3); });
       doc.setFontSize(11); L.destinataire.forEach(function (t, i) { doc.text(t, 110, 52 + i * 5.2); });
       y = Math.max(y + 5 + L.expediteur.length * 4.3, 52 + L.destinataire.length * 5.2) + 10;
+      }
       doc.text(L.lieuDate, 210 - M, y, {align: 'right'}); y += 10;
       doc.setFont('helvetica', 'bold'); doc.splitTextToSize('Objet : ' + L.objet, W).forEach(function (t) { doc.text(t, M, y); y += 5.5; }); doc.setFont('helvetica', 'normal'); y += 4;
       var lignes = [L.appel, ''].concat(L.corps.split('\n')).concat(['', L.formule]);

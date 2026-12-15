@@ -1071,3 +1071,33 @@ html[data-theme="dark"] #v127-lecteur.v127-fete { background: linear-gradient(16
 .v131-v details li { margin: 3px 0; }
 .v131-ici .v131-titre { color: var(--accent, #1F7A52); }
 @media print { .v131-v details { display: none; } }
+
+/* ===== 1.32 : en-tête des imprimés, appel sur l'iPhone, cartes, réinscriptions, budget ===== */
+.v132-apercu { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border: 1px solid var(--bord, #dfe4e1); border-radius: 10px; background: #fff; color: #24302D; border-bottom: 3px solid var(--accent, #4A7C6F); }
+.v132-ap-logo img { max-height: 64px; max-width: 150px; display: block; }
+.v132-ap-txt { display: flex; flex-direction: column; font-size: 12.5px; color: #5f6964; line-height: 1.45; }
+.v132-ap-txt b { font-size: 15px; color: #24302D; }
+.v132-qr-petit { width: 150px; background: #fff; padding: 6px; border-radius: 8px; margin: 8px 0; }
+.v132-qr-petit svg { width: 100%; height: auto; display: block; }
+.v132-diff { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; margin-top: 12px; }
+.v132-qr-grand { width: min(380px, 100%); background: #fff; padding: 10px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+.v132-qr-grand svg { width: 100%; height: auto; display: block; }
+.v132-diff-txt { flex: 1; min-width: 160px; }
+.v132-diff-txt b { font-size: 18px; }
+.v132-video { width: 100%; max-width: 460px; border-radius: 10px; background: #000; display: block; margin: 8px 0; }
+.v132-journal { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+.v132-scan-ligne { padding: 6px 10px; border-radius: 8px; font-size: 13.5px; background: var(--surface-2, #eef2f0); }
+.v132-scan-ligne.ok { border-left: 4px solid #2E7D4F; } .v132-scan-ligne.warn { border-left: 4px solid #B7791F; } .v132-scan-ligne.bad { border-left: 4px solid #B83A3A; }
+.v132-ok { border-left: 4px solid #2E7D4F; }
+.v132-alerte { border-left: 4px solid #B7791F; background: color-mix(in srgb, #B7791F 8%, var(--surface, #fff)); }
+.v132-graphe { width: 100%; height: auto; max-height: 260px; }
+.v132-graphe .axe { stroke: var(--bord, #c9d3cf); stroke-width: 1; }
+.v132-graphe .seuil { stroke: #B83A3A; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.v132-graphe polyline { fill: none; stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+.v132-graphe polyline.reel { stroke: var(--accent, #4A7C6F); }
+.v132-graphe polyline.prev { stroke: var(--accent, #4A7C6F); stroke-dasharray: 6 5; opacity: .75; }
+.v132-graphe circle.reel { fill: var(--accent, #4A7C6F); } .v132-graphe circle.prev { fill: var(--surface, #fff); stroke: var(--accent, #4A7C6F); stroke-width: 2; }
+.v132-graphe circle.bas { stroke: #B83A3A; fill: #B83A3A; }
+.v132-graphe .lib { font-size: 11px; fill: var(--texte-2, #6b7470); }
+.v132-pos { color: #2E7D4F; } .v132-neg { color: #B83A3A; }
+html[data-theme="dark"] .v132-apercu { background: #fff; }

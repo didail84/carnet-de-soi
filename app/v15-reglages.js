@@ -161,6 +161,7 @@
     if (onglet === 'cours') corps += (window.CarnetV14 ? CarnetV14.carteReglages() : '') + '<div class="carte"><h3>Vacances et agenda</h3><p class="compte">La zone de vacances scolaires et les jours sans cours se règlent dans Planning › Vacances.</p><div class="btns"><button class="btn" data-act="v15-aller" data-v="planning" data-s="vacances">Ouvrir les vacances</button><button class="btn" data-act="v15-ics">Mettre le planning dans mon agenda</button></div></div>';
     if (onglet === 'impression') corps += '<div class="carte"><h3>Essayer</h3><div class="btns"><button class="btn" data-act="v15-imprimer">Aperçu avant impression</button><button class="btn" data-act="v15-numeriser">Numériser un document</button></div><p class="compte">' + (M ? 'Le scanner passe par l’outil de numérisation de Windows : il marche avec la plupart des scanners et imprimantes multifonctions déjà installés dans Windows.' : 'Le scan direct n’existe que dans l’application ; ici, utilisez un fichier ou une photo.') + '</p></div>';
     if (onglet === 'calendrier' && window.CarnetV17) corps += CarnetV17.blocReglages();
+    if (onglet === 'documents' && window.CarnetV132) corps += CarnetV132.blocEntete();
     if (onglet === 'accueil') corps += '<div class="carte"><h3>Aperçu</h3><button class="btn" data-act="v15-aller" data-v="accueil">Voir l’accueil</button></div>';
     if (onglet === 'apparence') corps += '<div class="carte"><h3>Tailles des panneaux</h3><p class="compte">Faites glisser le bord gauche du panneau de détail (ou du panneau des réglages de l’éditeur) pour l’élargir ; double-cliquez pour revenir à la taille d’origine.</p><div class="btns"><button class="btn" data-act="v15r-dispositions">Remettre les tailles d’origine</button><button class="btn" data-act="v15r-deplier">Déplier toutes les sections</button></div></div>';
     return h + '<div class="grille g2 rg-grille">' + corps + '</div>';
@@ -301,16 +302,18 @@
     var lid = r.documents.logoId || 'logo-association';
     if (lid !== logo.id) { logo = {id: lid, url: '', ratio: 1}; (lid === 'logo-association' ? new Promise(function (ok) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = 'logo-association.png'; }) : window.MEDIA ? MEDIA.image(lid) : Promise.resolve(null)).then(function (im) { if (!im || logo.id !== lid) return; var c = document.createElement('canvas'), k = Math.min(1, 400 / Math.max(im.width, im.height)); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); logo.url = c.toDataURL('image/jpeg', 0.9); logo.ratio = c.width / c.height; }); }
   };
+  /* 1.32 : le logo choisi sert aussi à l'en-tête des imprimés (CarnetV132.entetePDF) */
+  V.logoPDF = function () { return logo.url ? logo : null; };
   /* Logo en haut à droite et mentions en bas de chaque page d'un PDF jsPDF */
   V.piedPDF = function (doc) {
     var r = R().documents, n = doc.getNumberOfPages();
     for (var p = 1; p <= n; p++) {
       doc.setPage(p); var L = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
-      if (logo.url) { var h = 9, w = Math.min(28, h * logo.ratio); try { doc.addImage(logo.url, 'JPEG', L - 12 - w, H - 21, w, w / logo.ratio); } catch (e) { /* image illisible */ } }
+      if (logo.url && !doc.__ucvsEntete) { var h = 9, w = Math.min(28, h * logo.ratio); try { doc.addImage(logo.url, 'JPEG', L - 12 - w, H - 21, w, w / logo.ratio); } catch (e) { /* image illisible */ } }
       if (r.mentions) { doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(120); doc.splitTextToSize(r.mentions.replace(/\s*\n\s*/g, ' · '), L - 90).slice(0, 2).forEach(function (l, i) { doc.text(l, L / 2, H - 14 + i * 3.4, {align: 'center'}); }); doc.setTextColor(0); }
     }
     return doc;
   };
   /* Les PDF simples du socle (relevés, listes) reçoivent aussi logo et mentions */
-  if (S && S.exports && S.exports.pdf && !S.exports.pdf.__v15) { var base = S.exports.pdf; S.exports.pdf = function () { var doc = base.apply(this, arguments); if (doc && doc.getNumberOfPages) V.piedPDF(doc); return doc; }; S.exports.pdf.__v15 = true; }
+  if (S && S.exports && S.exports.pdf && !S.exports.pdf.__v15) { var base = S.exports.pdf; S.exports.pdf = function () { var doc = base.apply(this, arguments); if (doc && doc.getNumberOfPages) { if (window.CarnetV132 && CarnetV132.enteteActive()) doc.__ucvsEntete = true; V.piedPDF(doc); } return doc; }; S.exports.pdf.__v15 = true; }
 })();

@@ -3978,6 +3978,182 @@
     t.egal(C.listeVersions(null), [], 'pas de journal : liste vide');
   }, {groupe: 'C. Cohérence'});
 
+  /* ---------- 1.32 : jeu d'essai commun (valeurs calculées à la main) ---------- */
+  function d132() {
+    var d = C.vide(); d.asso.nom = 'Asso Test'; d.asso.adresse = '1 rue Haute'; d.asso.cp = '04200'; d.asso.ville = 'Sisteron'; d.asso.tel = '06 11 22 33 44'; d.asso.mail = 'asso@exemple.fr'; d.asso.responsable = 'Sarah P.'; d.asso.sousTitre = ''; d.asso.rna = 'W041000000';
+    d.asso.tarifs = {unite: 15, carte5: 60, carte10: 100, adhesion: 20, indivAdulte: 40, indivReduit: 25, kmTarif: 0.4, kmGratuits: 10};
+    [['a1', 'Anne', 'Martin'], ['a2', 'Anne', 'Morel'], ['a3', 'Bob', 'Durand'], ['a4', 'Chloé', 'Petit']].forEach(function (x) { d.adherents.push({id: x[0], prenom: x[1], nom: x[2], statut: 'actif', tel: '', mail: x[0] + '@exemple.fr'}); });
+    d.cours.push({id: 'c1', nom: 'Hatha', lieuId: '', jour: 2, debut: '10:00', duree: 75, capacite: 12, actif: true});
+    ['2026-12-01', '2026-12-08'].forEach(function (j, i) { d.seances.push({id: 's' + (i + 1), coursId: 'c1', date: j, annulee: false, motif: '', presents: [], essais: [], note: '', reserves: i ? [] : ['a3'], attente: [], desistements: []}); });
+    return C.migrer(d) || d;
+  }
+  Q.cas('1.32 : en-tête des imprimés (coordonnées réglées, sinon celles de l’association)', function (t) {
+    if (!C.coordonneesImprimes) return t.vrai(false, 'module 1.32 absent');
+    var d = d132(), k = C.coordonneesImprimes(d);
+    t.egal([k.nom, k.ligne2, k.adresse, k.contact, k.complet].join('|'), 'Asso Test|Sarah P.|1 rue Haute, 04200 Sisteron|Tél. 06 11 22 33 44 · asso@exemple.fr|true', 'cases vides : fiche de l’association');
+    C.regler(d, 'documents.enteteTel', '07 00 00 00 01'); C.regler(d, 'documents.enteteMail', ' sarah@exemple.fr '); C.regler(d, 'documents.enteteLigne2', 'Sarah Paquet — Hatha yoga');
+    k = C.coordonneesImprimes(d);
+    t.egal([k.ligne2, k.contact].join('|'), 'Sarah Paquet — Hatha yoga|Tél. 07 00 00 00 01 · sarah@exemple.fr', 'réglages de l’en-tête prioritaires (espaces retirés)');
+    C.regler(d, 'documents.enteteTel', ''); t.egal(C.coordonneesImprimes(d).tel, '06 11 22 33 44', 'case vidée : retour au numéro de l’association');
+    var refus = 0; [['documents.enteteMail', 'sarah@'], ['documents.enteteTel', '12'], ['documents.enteteTel', '06 12 ab 56 78'], ['documents.enteteCp', '4200'], ['documents.enteteSite', 'pas un site']].forEach(function (x) { try { C.regler(d, x[0], x[1]); } catch (e) { refus++; } });
+    t.egal(refus, 5, 'e-mail, téléphone, code postal et site impossibles refusés');
+    t.egal(C.regler(d, 'documents.enteteSite', 'https://yoga-therapie-04.fr/'), 'https://yoga-therapie-04.fr/', 'site accepté'); t.egal(C.coordonneesImprimes(d).site, 'yoga-therapie-04.fr', 'site affiché sans https ni barre finale');
+    C.regler(d, 'documents.enteteActif', false); t.egal(C.coordonneesImprimes(d).actif, false, 'en-tête désactivable');
+  }, {groupe: 'C. Cohérence'});
+  Q.cas('1.32 : facture — l’émetteur suit l’en-tête, numéros légaux gardés', function (t) {
+    if (!C.coordonneesImprimes || !C.nouvellePiece) return t.vrai(false, 'modules absents');
+    var d = d132(); d.asso.adresse = ''; d.asso.ville = '';
+    var f = C.nouvellePiece(d, {type: 'facture', date: '2026-12-10', client: {nom: 'Mairie', adresse: '1 place', pro: true}, lignesTexte: 'Séance ; 2 ; 45'}, '2026-12-10');
+    t.vrai(C.contenuPiece(d, f).alertes.some(function (a) { return /Adresse de l’association manquante/.test(a); }), 'sans adresse nulle part : alerte gardée');
+    C.regler(d, 'documents.enteteAdresse', '12 chemin des Oliviers'); C.regler(d, 'documents.enteteVille', 'Noyers-sur-Jabron'); C.regler(d, 'documents.enteteCp', '04200');
+    var c = C.contenuPiece(d, f);
+    t.egal(c.emetteur.join(' / '), 'Asso Test / Sarah P. / 12 chemin des Oliviers / 04200 Noyers-sur-Jabron / Tél. 06 11 22 33 44 / asso@exemple.fr / Association loi 1901 / RNA W041000000', 'émetteur : en-tête puis mentions légales');
+    t.vrai(!c.alertes.some(function (a) { return /Adresse de l’association/.test(a); }), 'adresse de l’en-tête : plus d’alerte');
+    t.egal(c.total, 90, 'total inchangé (2 × 45)');
+  }, {groupe: 'C. Cohérence'});
+  Q.cas('1.32 : cartes d’adhérent (code anonyme, carte perdue, scan)', function (t) {
+    if (!C.codeCarte) return t.vrai(false, 'module 1.32 absent');
+    var d = d132(), c1 = C.codeCarte(d, 'a1');
+    t.vrai(C.codeCarteValide(c1) && !/[IO01]/.test(c1), 'code de 8 caractères sans I, O, 0, 1');
+    t.egal(C.codeCarte(d, 'a1'), c1, 'même code au deuxième appel');
+    t.egal([C.lireCodeCarte(' ucvs-c:abcd-efgh '), C.lireCodeCarte('ABCDEFG1'), C.lireCodeCarte('ABCDEFGO'), C.lireCodeCarte(''), C.lireCodeCarte('ABCDEFGHJ')].join('|'), 'ABCDEFGH||||', 'lecture tolérante (minuscules, tiret) ; caractères interdits et longueur refusés');
+    t.egal(C.texteQRCarte('ABCDEFGH'), 'UCVS-C:ABCDEFGH', 'texte du QR : préfixe + code, rien d’autre');
+    var info = C.contenuCarteAdherent(d, 'a1', '2026-12-01'); t.egal([info.nom, info.saison, info.version, info.qr === 'UCVS-C:' + c1].join('|'), 'Anne Martin|2026–2027|1|true', 'contenu imprimé');
+    t.vrai(JSON.stringify(info).indexOf('a1@exemple.fr') < 0, 'pas d’e-mail sur la carte');
+    var c2 = C.codeCarte(d, 'a1', true);
+    t.vrai(c2 !== c1 && d.cartesPerdues.indexOf(c1) >= 0, 'carte perdue : nouveau code, l’ancien noté');
+    t.egal(C.adherentParCarte(d, c1), null, 'ancienne carte inconnue'); t.egal(C.adherentParCarte(d, c2).id, 'a1', 'nouvelle carte reconnue'); t.egal(C.parId(d.adherents, 'a1').carteVersion, 2, 'carte n° 2');
+    t.vrai(/perdue/.test(C.scannerCarte(d, c1, {date: '2026-12-01', heure: '10:00'}).message), 'scan de l’ancienne : « carte déclarée perdue »');
+    t.egal(C.scannerCarte(d, 'bonjour', {date: '2026-12-01', heure: '10:00'}).ok, false, 'texte quelconque refusé');
+    var codes = {}; for (var i = 0; i < 40; i++) { d.adherents.push({id: 'z' + i, prenom: 'Z', nom: String(i), statut: 'actif'}); codes[C.codeCarte(d, 'z' + i)] = 1; } t.egal(Object.keys(codes).length, 40, '40 cartes : 40 codes différents');
+  }, {groupe: 'C. Cohérence'});
+  Q.cas('1.32 : séance en cours et scan à l’arrivée (bornes à la main)', function (t) {
+    if (!C.seanceEnCours) return t.vrai(false, 'module 1.32 absent');
+    var d = d132();
+    /* cours de 10 h, 75 min : de 9 h 15 (45 min avant) à 11 h 15 (fin) */
+    t.egal(['09:14', '09:15', '10:40', '11:15', '11:16'].map(function (h) { var s = C.seanceEnCours(d, '2026-12-01', h); return s ? s.id : '-'; }).join(' '), '- s1 s1 s1 -', 'fenêtre du cours en cours');
+    t.egal(C.seanceEnCours(d, '2026-12-02', '10:00'), null, 'pas de cours ce jour-là');
+    C.enregistrerAdhesion(d, 'a1', {date: '2026-09-05', mode: 'especes'}); C.vendreCarte(d, 'a1', 'carte10', {date: '2026-09-05', mode: 'especes'}); C.enregistrerAdhesion(d, 'a2', {date: '2026-09-05', mode: 'especes'});
+    var r1 = C.scannerCarte(d, C.texteQRCarte(C.codeCarte(d, 'a1')), {date: '2026-12-01', heure: '10:05'});
+    t.egal([r1.ok, r1.niveau, r1.solde, r1.message].join('|'), 'true|ok|9|Anne Martin : présent(e) — Hatha', 'carte 10 séances : présente, il en reste 9');
+    var r1b = C.scannerCarte(d, C.codeCarte(d, 'a1'), {date: '2026-12-01', heure: '10:06'});
+    t.egal([r1b.deja, r1b.solde, C.parId(d.seances, 's1').presents.length].join('|'), 'true|9|1', 'deuxième passage : déjà pointée, rien compté deux fois');
+    var r2 = C.scannerCarte(d, C.codeCarte(d, 'a2'), {date: '2026-12-01', heure: '10:05'});
+    t.egal([r2.niveau, r2.avertissements.join(' ; ')].join('|'), 'warn|carte de séances vide (-1)', 'sans carte : présente mais alerte (-1)');
+    var r4 = C.scannerCarte(d, C.codeCarte(d, 'a4'), {date: '2026-12-01', heure: '10:05'});
+    t.egal(r4.avertissements.join(' ; '), 'adhésion 2026–2027 non payée ; carte de séances vide (-1)', 'ni adhésion ni carte : deux alertes');
+    var r0 = C.scannerCarte(d, C.codeCarte(d, 'a3'), {date: '2026-12-01', heure: '14:00'});
+    t.egal([r0.ok, r0.niveau].join('|'), 'false|warn', 'hors des heures de cours : on demande la séance');
+    t.egal(C.scannerCarte(d, C.codeCarte(d, 'a3'), {date: '2026-12-01', heure: '14:00', seanceId: 's2'}).seance.id, 's2', 'séance choisie à la main');
+  }, {groupe: 'A. Valeurs de référence'});
+  Q.cas('1.32 : appel sur l’iPhone — paquet, retour, sans doublon', function (t) {
+    if (!C.paquetAppel) return t.vrai(false, 'module 1.32 absent');
+    var d = d132();
+    var n = C.nomsCourts(d.adherents.concat([{id: 'a5', prenom: 'Li', nom: 'Wu'}]));
+    t.egal([n.a1, n.a2, n.a3, n.a5].join('|'), 'Anne Ma.|Anne Mo.|Bob Du.|Li Wu', 'homonymes départagés : prénom + début du nom');
+    var p = C.paquetAppel(d, {debut: '2026-12-01', jours: 7, maintenant: '2026-11-30T20:00'});
+    t.egal([p.s.length, p.fin, p.g.length, p.g.map(function (g) { return g[0]; }).join(',')].join('|'), '1|2026-12-07|4|Anne Ma.,Anne Mo.,Bob Du.,Chloé Pe.', '7 jours : la séance du 8 n’y est pas');
+    t.egal(JSON.stringify(p.s[0].slice(1)), '["Hatha","2026-12-01","10:00",[],[2]]', 'séance : nom, date, heure, présents, réservés (rang de Bob)');
+    t.vrai(JSON.stringify(p).indexOf('Martin') < 0 && JSON.stringify(p).indexOf('@') < 0, 'ni nom de famille complet ni e-mail dans le paquet');
+    t.egal(C.paquetAppel(d, {debut: '2026-12-01', jours: 8}).s.length, 2, '8 jours : les deux séances');
+    var e = 0; try { C.paquetAppel(d, {debut: '2027-03-01', jours: 3}); } catch (x) { e++; } t.egal(e, 1, 'aucune séance : message clair');
+    var r = C.appliquerRetourAppel(d, {v: 1, p: p.id, r: [['s1', [0, 1], ['Zoé Nouvelle'], []]]}, {maintenant: '2026-12-01T12:00'});
+    t.egal([r.pointes, r.deja, r.seances, r.libres.length, r.libres[0].nom, C.parId(d.seances, 's1').presents.join(',')].join('|'), '2|0|1|1|Zoé Nouvelle|a1,a2', 'retour : 2 présences, 1 personne hors liste');
+    var r2 = C.appliquerRetourAppel(d, {v: 1, p: p.id, r: [['s1', [0, 1], [], []]]});
+    t.egal([r2.pointes, r2.deja, r2.dejaImporte, C.parId(d.seances, 's1').presents.length].join('|'), '0|2|true|2', 'même appel reçu deux fois : rien compté deux fois');
+    var r3 = C.appliquerRetourAppel(d, {v: 1, p: p.id, r: [['s1', [1], [], [0, 1]], ['s2', [3], [], []], ['inconnue', [0], [], []]]}, {retirer: true});
+    t.egal([r3.retires, r3.inconnus, C.parId(d.seances, 's1').presents.join(',')].join('|'), '1|2|a2', 'décochée sur l’iPhone : retirée ; séance hors envoi ignorée');
+    var e2 = 0; try { C.appliquerRetourAppel(d, {v: 1, p: 'autre', r: []}); } catch (x) { e2++; } try { C.appliquerRetourAppel(d, {v: 2, r: []}); } catch (x) { e2++; } t.egal(e2, 2, 'envoi inconnu ou autre format refusé');
+  }, {groupe: 'C. Cohérence'});
+  Q.cas('1.32 : QR codes découpés puis recomposés dans le désordre', function (t) {
+    if (!C.decouperQR) return t.vrai(false, 'module 1.32 absent');
+    var txt = ''; for (var i = 0; i < 2001; i++) txt += String.fromCharCode(65 + i % 26);
+    var m = C.decouperQR(txt, 900, 'ab|c');
+    t.egal(m.map(function (x) { return x.length; }).join(','), '914,914,215', '2 001 caractères en 900 : 900 + 900 + 201, plus 14 caractères d’en-tête chacun');
+    t.egal(m[0].slice(0, 14), 'UCVS1|1/3|abc|', 'en-tête : version, rang/total, identifiant sans « | »');
+    var r = C.recomposerQR(m.slice().reverse()); t.vrai(r.complet && r.texte === txt, 'recomposé dans le désordre');
+    var r2 = C.recomposerQR([m[0], m[2]]); t.egal([r2.complet, r2.manque.join(',')].join('|'), 'false|2', 'morceau manquant signalé');
+    var e = 0; try { C.decouperQR(txt + txt + txt + txt + txt + txt, 200); } catch (x) { e++; } t.egal(e, 1, 'plus de 12 QR : refusé');
+    if (typeof window !== 'undefined' && window.AppelCommun) { var col = AppelCommun.collecteur(); m.slice().reverse().forEach(function (x) { col.ajouter(x); }); t.vrai(col.complet() && col.texte() === txt, 'même format que la page de l’iPhone'); }
+  }, {groupe: 'B. Double calcul'});
+  Q.cas('1.32 : campagne de réinscription (dates et relances à la main)', function (t) {
+    if (!C.campagneReinscription) return t.vrai(false, 'module 1.32 absent');
+    var d = d132();
+    ['a1', 'a2', 'a3'].forEach(function (id) { C.enregistrerAdhesion(d, id, {date: '2026-09-05', mode: 'especes'}); });
+    C.enregistrerAdhesion(d, 'a3', {saison: '2027-2028', date: '2027-06-18', mode: 'cheque'});
+    var c = C.campagneReinscription(d, '2027-06-10');
+    t.egal([c.saison, c.suivante, c.debut, c.ouverte, c.compte.total, c.compte.aRelancer].join('|'), '2026-2027|2027-2028|2027-06-15|false|3|0', 'avant le 15 juin : campagne pas encore ouverte');
+    c = C.campagneReinscription(d, '2027-06-20');
+    t.egal([c.compte.reinscrits, c.compte.relancer, c.compte.aRelancer, c.taux].join('|'), '1|2|2|33', 'Bob réinscrit ; 2 à relancer ; 1 sur 3 = 33 %');
+    t.egal(C.noterRelanceReinscription(d, ['a1', 'a2', 'a3'], '2027-06-20', 'mail', '2027-06-20'), 2, 'relance notée pour 2 (pas pour le réinscrit)');
+    var l = function (dt) { return C.campagneReinscription(d, dt).lignes.filter(function (x) { return x.id === 'a1'; })[0]; };
+    t.egal([l('2027-06-29').aRelancer, l('2027-06-30').aRelancer, l('2027-06-29').prochaine].join('|'), 'false|true|2027-06-30', 'deuxième relance 10 jours après (le 30 juin)');
+    C.noterRelanceReinscription(d, ['a1'], '2027-06-30', 'mail', '2027-06-30'); C.noterRelanceReinscription(d, ['a1'], '2027-07-10', 'mail', '2027-07-10');
+    t.egal(C.noterRelanceReinscription(d, ['a1'], '2027-07-20', 'mail', '2027-07-20'), 0, 'pas de quatrième relance');
+    t.egal([l('2027-07-25').relances, l('2027-07-25').aRelancer, l('2027-07-25').prochaine].join('|'), '3|false|', 'trois relances : plus rien de proposé');
+    var e = 0; try { C.marquerReinscription(d, 'a2', 'parti', 'malade', '2027-06-20'); } catch (x) { e++; } t.egal(e, 1, 'motif hors liste refusé (rien sur la santé)');
+    C.marquerReinscription(d, 'a2', 'parti', 'tarif', '2027-06-20');
+    var b = C.bilanReinscription(d, '2027-06-20');
+    t.egal([b.membres, b.reinscrits, b.enAttente, b.partis, b.taux, JSON.stringify(b.motifs)].join('|'), '3|1|1|1|33|[{"motif":"Tarif","nombre":1}]', 'bilan d’AG');
+    t.vrai(JSON.stringify(b).indexOf('Morel') < 0 && JSON.stringify(b).indexOf('Anne') < 0, 'bilan sans aucun nom');
+    C.marquerReinscription(d, 'a2', 'relancer', '', '2027-06-20'); t.egal(C.campagneReinscription(d, '2027-06-20').compte.partis, 0, 'remise à relancer');
+    C.marquerReinscription(d, 'a2', 'stop', '', '2027-06-20'); t.egal(l('2027-06-20') && C.campagneReinscription(d, '2027-06-30').lignes.filter(function (x) { return x.id === 'a2'; })[0].aRelancer, false, '« ne plus relancer » respecté');
+    t.egal(C.tauxReinscription(d, '2025-2026'), null, 'saison sans adhérent : pas de taux');
+    t.egal(C.tauxReinscription(d, '2026-2027'), 33, 'taux d’une saison (1 sur 3)');
+    var m = C.messageReinscription(d, 2, '2027-06-20');
+    t.egal(m.sujet, 'Petit rappel : réinscription pour la saison 2027–2028', 'sujet de la 2e relance');
+    t.vrai(/\{prénom\}/.test(m.texte) && /adhésion 20 €/.test(m.texte) && /mardi 10:00 — Hatha/.test(m.texte), 'message : {prénom}, tarifs et planning');
+  }, {groupe: 'A. Valeurs de référence'});
+  Q.cas('1.32 : budget prévisionnel, suivi et trésorerie (calcul à la main)', function (t) {
+    if (!C.tresoreriePrevue) return t.vrai(false, 'module 1.32 absent');
+    var d = d132(), sa = '2026-2027';
+    ['a1', 'a2', 'a3'].forEach(function (id) { C.enregistrerAdhesion(d, id, {date: '2026-09-05', mode: 'especes'}); });   /* sept. : + 60 */
+    C.vendreCarte(d, 'a1', 'carte10', {date: '2026-10-02', mode: 'cheque'}); C.vendreCarte(d, 'a2', 'carte5', {date: '2026-10-02', mode: 'cheque'});   /* oct. : + 160 */
+    C.ajouterDepense(d, {date: '2026-09-10', libelle: 'Salle', montant: 123, categorie: 'salle'}); C.ajouterDepense(d, {date: '2026-10-03', libelle: 'Assurance', montant: 145, categorie: 'assurance'});
+    C.ajouterDepense(d, {date: '2026-10-10', libelle: 'Salle trimestre', montant: 200, categorie: 'salle', aPayer: true, echeance: '2026-12-20'});
+    t.egal(C.suiviBudget(d, sa, '2026-10-15'), null, 'pas de budget : rien');
+    var e = 0; [{recettes: {adhesion: -5}}, {recettes: {adhesion: 'abc'}}, {depenses: {salle: 2e6}}].forEach(function (b) { try { C.enregistrerBudget(d, sa, b); } catch (x) { e++; } }); t.egal(e, 3, 'montant négatif, illisible ou démesuré refusé');
+    t.egal(C.enregistrerBudget(d, sa, {recettes: {adhesion: '1 200,50'}}).recettes.adhesion, 1200.5, 'saisie « 1 200,50 » comprise');
+    C.enregistrerBudget(d, sa, {recettes: {adhesion: 600, carte: 1200}, depenses: {salle: 600}, soldeDebut: 1000, seuil: 900});
+    var s = C.suiviBudget(d, sa, '2026-10-15'), lr = function (l, k) { return l.filter(function (x) { return x.cle === k; })[0]; };
+    t.egal([s.totalPrevuRecettes, s.totalPrevuDepenses, s.resultatPrevu, s.totalRealiseRecettes, s.totalRealiseDepenses, s.resultatRealise].join('|'), '1800|600|1200|220|468|-248', 'totaux prévus et réalisés (la facture à payer compte dans la saison)');
+    t.egal([lr(s.recettes, 'adhesion').pct, lr(s.recettes, 'carte').pct, lr(s.depenses, 'salle').realise, lr(s.depenses, 'salle').pct, lr(s.depenses, 'assurance').pct].join('|'), '10|13|323|54|', 'pourcentages (60/600, 160/1200, 323/600) ; poste non prévu : pas de %');
+    t.egal([s.parMois[0].prevuCumule, s.parMois[11].prevuCumule, s.parMois[0].realiseCumule, s.parMois[1].realiseCumule, s.parMois[2].realiseCumule].join('|'), '100|1200|-63|-248|', 'cumuls : prévu 100 €/mois, réel −63 puis −248, futur vide');
+    var tr = C.tresoreriePrevue(d, sa, '2026-10-15');
+    t.egal(tr.mois.map(function (m) { return m.solde; }).join(' '), '937 952 1096.8 1041.6 1186.4 1331.2 1476 1620.8 1765.6 1910.4 2055.2 2200', 'trésorerie : réel puis prévu (facture de 200 € en décembre)');
+    t.egal([tr.soldeActuel, tr.soldeFin, tr.aPayer, tr.alerte].join('|'), '952|2200|200|', 'solde actuel, fin de saison = 1000 + 1800 − 600, pas d’alerte');
+    C.enregistrerBudget(d, sa, {recettes: {adhesion: 600, carte: 1200}, depenses: {salle: 600}, soldeDebut: 1000, seuil: 1050});
+    t.egal(JSON.stringify(C.tresoreriePrevue(d, sa, '2026-10-15').alerte), '{"mois":"2026-12","solde":1041.6,"seuil":1050}', 'seuil à 1 050 € : alerte en décembre');
+    t.vrai(C.echeances(d, '2026-10-15').some(function (x) { return x.cle === 'treso-2026-12'; }), 'alerte reprise dans les échéances');
+    C.payerDepense(d, d.depenses[2].id, '2026-10-14', 'virement');
+    t.egal(C.tresoreriePrevue(d, sa, '2026-10-15').mois[1].solde, 752, 'facture payée le 14 octobre : sortie en octobre (952 − 200)');
+    var p = C.propositionBudget(d, '2027-2028');
+    t.egal([p.origine, p.recettes.adhesion, p.recettes.carte, p.depenses.salle, p.depenses.assurance].join('|'), 'saison 2026–2027|60|160|320|150', 'proposition : saison passée arrondie à 10 €');
+    var p2 = C.propositionBudget(d132(), '2026-2027'); t.egal([p2.origine, p2.recettes.adhesion, p2.recettes.carte].join('|'), 'estimation|80|400', 'sans historique : 4 actifs × tarifs');
+  }, {groupe: 'A. Valeurs de référence'});
+  Q.cas('1.32 : simulation « Si je fais ce stage » (double calcul)', function (t) {
+    if (!C.simulationStage) return t.vrai(false, 'module 1.32 absent');
+    var r = C.simulationStage({prix: 80, participants: 10, salle: 300, intervenant: 200, parPersonne: 20});
+    t.egal([r.recette, r.cout, r.resultat, r.equilibre, r.margeParPersonne].join('|'), '800|700|100|9|60', '10 × 80 − (500 + 10 × 20) ; équilibre 500 / 60 → 9');
+    var b = 0; for (var n = 0; n <= 30; n++) { var x = C.simulationStage({prix: 45, participants: n, salle: 180, autresFixes: 20, parPersonne: 12}); if (x.resultat >= 0) { b = n; break; } }
+    t.egal(C.simulationStage({prix: 45, participants: 1, salle: 180, autresFixes: 20, parPersonne: 12}).equilibre, b, 'équilibre = premier nombre de participants sans perte (recherche pas à pas)');
+    t.egal(C.simulationStage({prix: 60, participants: 5, salle: 300, parPersonne: 60}).equilibre, null, 'prix ≤ frais par personne : jamais à l’équilibre');
+    t.egal(C.simulationStage({prix: 50, participants: 4, salle: 200}).equilibre, 4, 'équilibre pile (4 × 50 = 200)');
+    var e = 0; [{prix: -1}, {prix: 'abc'}, {participants: 1e9}, {salle: Infinity}].forEach(function (o) { try { C.simulationStage(o); } catch (x) { e++; } }); t.egal(e, 4, 'valeurs impossibles refusées');
+  }, {groupe: 'B. Double calcul'});
+  Q.cas('1.32 : limites — séances, saisons et migration', function (t) {
+    if (!C.moisDeSaison) return t.vrai(false, 'module 1.32 absent');
+    t.egal(C.moisDeSaison('2026-2027').join(','), '2026-09,2026-10,2026-11,2026-12,2027-01,2027-02,2027-03,2027-04,2027-05,2027-06,2027-07,2027-08', 'douze mois de septembre à août');
+    t.egal(C.saisonSuivante('2026-2027'), '2027-2028', 'saison suivante');
+    var d = d132(); d.appelsTel = 'x'; d.reinscription = []; d.budgets = null; d.adherents[0].carteCode = 'abc';
+    C.migrer(d);
+    t.egal([Array.isArray(d.appelsTel), typeof d.reinscription, typeof d.budgets, d.adherents[0].carteCode === undefined].join('|'), 'true|object|object|true', 'données abîmées réparées à l’ouverture');
+    var d2 = d132(); C.regler(d2, 'reinscription.debut', '05-01'); t.egal(C.campagneReinscription(d2, '2027-05-01').ouverte, true, 'début réglable (1er mai, jour compris)');
+    var e = 0; ['13-01', '6-15', '06-32', ''].forEach(function (v) { try { C.regler(d2, 'reinscription.debut', v); } catch (x) { e++; } }); t.egal(e, 4, 'date de début impossible refusée');
+    e = 0; [2, 61].forEach(function (v) { try { C.regler(d2, 'reinscription.delaiRelance', v); } catch (x) { e++; } }); t.egal(e, 2, 'délai entre relances : 3 à 60 jours');
+    t.egal(C.paquetAppel(d132(), {debut: '2026-12-01', jours: 99}).fin, '2026-12-14', 'au plus 14 jours emportés');
+  }, {groupe: 'C. Cohérence'});
+
   /* ================================================================
      D. CAS RÉELS
      ================================================================ */

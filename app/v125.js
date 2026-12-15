@@ -23,6 +23,7 @@
     var doc = new window.jspdf.jsPDF({unit: 'mm', format: 'a4'}), y = 20, M = 18, L = 174, a = D().asso || {};
     var page = function () { doc.setFontSize(8); doc.setTextColor(140, 140, 140); doc.text(pdfTxt((a.nom || 'Un chemin vers Soi') + ' — ' + titre), M, 289); doc.text(String(doc.getNumberOfPages()), 192, 289, {align: 'right'}); };
     var place = function (h) { if (y + h > 280) { page(); doc.addPage(); y = 20; } };
+    if (window.CarnetV132) y = CarnetV132.entetePDF(doc, {x: M, y: 10, largeur: L, date: true}) + 4;
     var o = {doc: doc, M: M, L: L,
       titre: function (t, taille) { place(14); doc.setFont('helvetica', 'bold'); doc.setFontSize(taille || 13); doc.setTextColor(36, 48, 45); doc.splitTextToSize(pdfTxt(t), L).forEach(function (l) { place(7); doc.text(l, M, y); y += 7; }); y += 1; },
       texte: function (t, taille, gris) { doc.setFont('helvetica', 'normal'); doc.setFontSize(taille || 10.5); doc.setTextColor(gris ? 110 : 40, gris ? 110 : 40, gris ? 110 : 40); String(t).split('\n').forEach(function (p) { doc.splitTextToSize(pdfTxt(p) || ' ', L).forEach(function (l) { place(5.4); doc.text(l, M, y); y += 5.2; }); }); y += 1.5; },

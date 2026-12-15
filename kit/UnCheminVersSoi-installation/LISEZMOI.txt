@@ -2,7 +2,7 @@ UN CHEMIN VERS SOI - mode d'emploi rapide
 ========================================
 
 INSTALLER (Windows)
-1. Le plus simple : telecharger UnCheminVersSoi-1.31.0-win-x64.exe sur
+1. Le plus simple : telecharger UnCheminVersSoi-1.32.0-win-x64.exe sur
    https://github.com/didail84/carnet-de-soi/releases et double-cliquer dessus.
    Si Windows affiche "Windows a protege votre ordinateur" : cliquer sur
    "Informations complementaires" puis "Executer quand meme" (logiciel non signe).
@@ -53,6 +53,18 @@ BIBLIOTHEQUE (version 1.3)
   (les couvertures s'affichent quand l'ordinateur est connecte a Internet).
 - Onglet Ressources gratuites : fiches d'autres organismes a ouvrir ; pour les
   distribuer aux adherents, demander l'accord de l'organisme.
+
+NOUVEAUTES 1.32
+- En-tete des imprimes : logo et coordonnees de Sarah (adresse,
+  telephone, e-mail) en haut des factures, devis, attestations,
+  lettres. Reglages > Documents PDF > "En-tete des imprimes".
+- Appel sur l'iPhone, meme sans reseau : Planning > "Appel iPhone".
+  Page a installer une fois : https://didail84.github.io/carnet-de-soi/appel/
+  (Safari, bouton Partager, "Sur l'ecran d'accueil").
+- Cartes d'adherent a QR code, scan a l'arrivee (iPhone, webcam,
+  douchette USB).
+- Reinscriptions : listes, messages et relances, taux de l'annee.
+- Budget previsionnel et tresorerie mois par mois, avec alerte.
 
 NOUVEAUTES 1.31
 - Page "Les versions" a la fin du menu : toutes les versions du

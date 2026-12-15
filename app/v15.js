@@ -162,7 +162,7 @@
     var extra = 'html, body { background: #fff !important; height: auto !important; overflow: visible !important; } body { margin: 0; font-size: 10.5pt; color: #222; } .impression #vue, .impression > div { padding: 0 !important; overflow: visible !important; }' +
       ' .imp-titre { font: 600 17pt Georgia, serif; color: ' + (o.couleur ? R().documents.couleur : '#222') + '; margin: 0 0 10px; } .carte, .kpi, tr, li { break-inside: avoid; } .carte { box-shadow: none !important; } .tableau-wrap { overflow: visible !important; box-shadow: none !important; } a { color: inherit; text-decoration: none; }' +
       (o.couleur ? ' * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }' : ' html { filter: grayscale(1); }');
-    return '<!DOCTYPE html><html lang="fr" data-theme="light"><head><meta charset="utf-8"><title>' + esc(titre) + '</title><style>' + cssDuLogiciel() + '\n' + page + '\n' + extra + '</style></head><body class="impression"><h1 class="imp-titre">' + esc(titre) + '</h1>' + clone.outerHTML + '</body></html>';
+    return '<!DOCTYPE html><html lang="fr" data-theme="light"><head><meta charset="utf-8"><title>' + esc(titre) + '</title><style>' + cssDuLogiciel() + '\n' + page + '\n' + extra + '</style></head><body class="impression">' + (o.entete && window.CarnetV132 ? CarnetV132.enteteHtml() : '') + '<h1 class="imp-titre">' + esc(titre) + '</h1>' + clone.outerHTML + '</body></html>';
   };
   var IMP = {quoi: 'ecran'};
   V.imprimer = function (quoi, force) {

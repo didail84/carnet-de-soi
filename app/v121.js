@@ -63,7 +63,7 @@
   V.ecrirePDF = function (doc, f) {
     var W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), a5 = W < 160, M = a5 ? 12 : 18, L = W - 2 * M, k = a5 ? 0.85 : 1, y;
     var cat = pdfTxt(CATS()[f.cat] || '');
-    function entete(suite) { doc.setFillColor.apply(doc, ACC); doc.rect(0, 0, W, 12 * k, 'F'); doc.setTextColor(255); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5 * k); doc.text(pdfTxt((D().asso || {}).nom || 'Un chemin vers Soi'), M, 8 * k); doc.text(cat + (suite ? ' — suite' : ''), W - M, 8 * k, {align: 'right'}); y = suite ? 22 * k : 26 * k; }
+    function entete(suite) { doc.setFillColor.apply(doc, ACC); doc.rect(0, 0, W, 12 * k, 'F'); var lx = window.CarnetV132 ? CarnetV132.logoBandeau(doc, M - 3, 1.2 * k, 9.6 * k) : 0; doc.setTextColor(255); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5 * k); doc.text(pdfTxt((D().asso || {}).nom || 'Un chemin vers Soi'), lx ? M - 3 + lx + 3 : M, 8 * k); doc.text(cat + (suite ? ' — suite' : ''), W - M, 8 * k, {align: 'right'}); y = suite ? 22 * k : 26 * k; }
     function place(h) { if (y + h > H - 14) { doc.addPage(); entete(true); } }
     function lignesTexte(t, taille, style, couleur, retrait) {
       doc.setFont('helvetica', style || 'normal'); doc.setFontSize(taille * k); doc.setTextColor.apply(doc, couleur || TXT);

@@ -83,8 +83,9 @@
   function nouveauPDF() { return new window.jspdf.jsPDF({unit: 'mm', format: 'a4'}); }
   function enTete(doc, titrePage) {
     doc.setFillColor.apply(doc, ACC); doc.rect(0, 0, 210, 14, 'F');
+    var lx = window.CarnetV132 ? CarnetV132.logoBandeau(doc, 6, 1.5, 11) : 0;
     doc.setTextColor(255); doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
-    doc.text(D().asso.nom || 'Un chemin vers Soi', 15, 9); doc.text(titrePage || '', 195, 9, {align: 'right'});
+    doc.text(D().asso.nom || 'Un chemin vers Soi', lx ? 6 + lx + 4 : 15, 9); doc.text(titrePage || '', 195, 9, {align: 'right'});
   }
   function piedsDePage(doc) {
     var n = doc.getNumberOfPages();

@@ -225,6 +225,7 @@
   };
   /* =================================================================== 1.31 : la page « Les versions » (résumé court de chaque version) */
   C.RESUME_VERSIONS = {
+    '1.32.0': ['Appel sur l’iPhone et budget', 'en-tête avec logo et coordonnées, appel sur l’iPhone, cartes à QR code, réinscriptions, budget et trésorerie'],
     '1.31.0': ['Les versions', 'cette page : toutes les versions du logiciel, en bref'],
     '1.30.0': ['Visite à la carte', 'bouton « Passer » dans la visite, bouton « Visite » toujours en haut, rubriques à afficher ou cacher'],
     '1.29.0': ['Visite à son rythme', 'bouton « Suivant » entre les parties de la visite, durées justes'],

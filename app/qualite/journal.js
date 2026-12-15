@@ -1,5 +1,12 @@
 /* Un chemin vers Soi — historique des versions (affiché dans 🛡 › Versions). Le plus récent en premier. */
 window.QUALITE_JOURNAL = [
+  {version: '1.32.0', date: '2026-12-15', lignes: [
+    'En-tête des imprimés : le logo et les coordonnées de Sarah (adresse, téléphone, e-mail, site) en haut des factures, devis, attestations, lettres, relevés, états de frais, cartes et budgets. Réglages › Documents PDF › « En-tête des imprimés », avec un aperçu ; une case vide reprend la fiche de l’association.',
+    'L’appel sur l’iPhone : Planning › « 📱 Appel iPhone ». Le PC affiche des QR codes, l’iPhone les lit et garde la semaine, chiffrée avec votre code. À la salle, même sans réseau, on coche les présents ou on scanne les cartes ; au retour, l’iPhone renvoie l’appel au PC (QR code à la webcam, ou code collé reçu par mail).',
+    'Cartes d’adhérent à QR code (Adhérents › Cartes d’adhérent) : 10 par feuille A4, ou une carte envoyée par mail à la personne. Le QR ne contient qu’un numéro au hasard. Carte perdue : la nouvelle remplace l’ancienne. Scan à l’arrivée avec l’iPhone, la webcam ou une douchette : la présence est cochée au cours en cours, avec une alerte si l’adhésion ou la carte de séances est à renouveler.',
+    'Campagne de réinscription (Adhérents › Réinscriptions) : à relancer, réinscrits, ne reviennent pas ; message prêt (lien HelloAsso, tarifs, planning) ; trois relances au plus ; motifs choisis dans une liste (rien sur la santé) ; taux comparé à l’an dernier ; bilan d’AG sans nom.',
+    'Budget prévisionnel et trésorerie (Association › Budget et trésorerie) : budget proposé d’après la saison passée, prévu et réel poste par poste, solde mois par mois avec les dépenses à payer et les factures à recevoir, alerte sous un seuil, simulation « Si je fais ce stage ». PDF pour l’AG et Excel.'
+  ]},
   {version: '1.31.0', date: '2026-12-15', lignes: [
     'Nouvelle page « Les versions », à la fin du menu (Outils), et dans Plus d’outils en mode simple : chaque version du logiciel en une ligne, de la plus récente à la plus ancienne.',
     '« Voir le détail » sous une version donne la liste complète de ce qui a changé. La version installée est signalée.'

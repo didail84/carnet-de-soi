@@ -473,9 +473,14 @@
       if (i) doc.addPage();
       var a = CDS.attestation(d, f, p), y = 26;
       doc.setFillColor(c[0], c[1], c[2]); doc.rect(0, 0, 210, 4, 'F');
+      if (window.CarnetV132 && CDS.coordonneesImprimes(d).actif) {
+        y = CarnetV132.entetePDF(doc, {x: 20, y: 12, largeur: 170, grand: true});
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(90); [asso.rna ? 'RNA ' + asso.rna : '', asso.siret ? 'SIRET ' + asso.siret : ''].filter(Boolean).forEach(function (l) { doc.text(l, 20, y); y += 4.5; });
+      } else {
       doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.text(asso.nom || '', 20, y); doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(90);
       [asso.sousTitre, [asso.adresse, [asso.cp, asso.ville].filter(Boolean).join(' ')].filter(Boolean).join(', '), [asso.tel, asso.mail].filter(Boolean).join(' · '), asso.rna ? 'RNA ' + asso.rna : '', asso.siret ? 'SIRET ' + asso.siret : ''].filter(Boolean).forEach(function (l) { y += 5; doc.text(l, 20, y); });
-      doc.setTextColor(0); y = 72;
+      }
+      doc.setTextColor(0); y = Math.max(72, y + 14);
       doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.setTextColor(c[0], c[1], c[2]); doc.text('Attestation de fin de formation', 105, y, {align: 'center'}); doc.setTextColor(0); y += 18;
       doc.setFont('helvetica', 'normal'); doc.setFontSize(11.5);
       doc.splitTextToSize(a.texte, 170).forEach(function (l) { doc.text(l, 20, y); y += 7; }); y += 6;
@@ -494,6 +499,7 @@
       if (debut) doc.addPage();
       var ses = f.sessions.slice(debut, debut + parPage), y = 20;
       doc.setFillColor(c[0], c[1], c[2]); doc.rect(0, 0, W, 3, 'F');
+      if (window.CarnetV132) y = CarnetV132.entetePDF(doc, {x: M, y: 7, largeur: W - 2 * M, compact: true, sansTrait: true}) + 5;
       doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text('Feuille d’émargement — ' + f.titre, M, y); y += 7;
       doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.text([(d.asso || {}).nom, f.lieu ? 'Lieu : ' + f.lieu : '', f.formateur ? 'Formatrice : ' + f.formateur : ''].filter(Boolean).join('   ·   '), M, y); y += 8;
       var colNom = 70, w = (W - 2 * M - colNom) / Math.max(1, ses.length), hl = 14;

@@ -31,6 +31,7 @@
     "app/metier125.js",
     "app/metier126.js",
     "app/metier127.js",
+    "app/metier132.js",
     "app/qualite/journal.js",
     "app/qualite/qualite.js",
     "app/qualite/cas-reels.js",
