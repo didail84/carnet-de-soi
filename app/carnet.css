@@ -1052,3 +1052,22 @@ html[data-theme="dark"] #v127-lecteur.v127-fete { background: linear-gradient(16
 .v127-rubs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 16px; margin: 4px 0 10px; }
 .v127-rub { display: flex; align-items: center; gap: 6px; padding: 4px 0; }
 #btn-visite { white-space: nowrap; }
+
+/* ---------- 1.31 : les versions ---------- */
+.v131-liste { list-style: none; margin: 14px 0 0; padding: 0 0 0 4px; position: relative; }
+.v131-liste::before { content: ''; position: absolute; left: 86px; top: 6px; bottom: 6px; width: 2px; background: var(--bord, rgba(0,0,0,.1)); }
+.v131-v { display: flex; gap: 22px; padding: 10px 0; position: relative; }
+.v131-v::before { content: ''; position: absolute; left: 78px; top: 16px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent, #1F7A52); box-shadow: 0 0 0 3px var(--fond, #faf8f3); }
+.v131-v.v131-petite::before { width: 8px; height: 8px; left: 80px; top: 18px; opacity: .6; }
+.v131-num { width: 64px; flex: none; text-align: right; line-height: 1.25; }
+.v131-num b { display: block; font-size: 1rem; }
+.v131-num small { opacity: .6; font-size: .8rem; }
+.v131-corps { flex: 1; padding-left: 14px; min-width: 0; }
+.v131-titre { font-weight: 650; font-size: 1.05rem; }
+.v131-resume { margin-top: 2px; opacity: .85; }
+.v131-v details { margin-top: 4px; font-size: .9rem; }
+.v131-v details summary { cursor: pointer; color: var(--accent, #1F7A52); }
+.v131-v details ul { margin: 6px 0 0 18px; padding: 0; }
+.v131-v details li { margin: 3px 0; }
+.v131-ici .v131-titre { color: var(--accent, #1F7A52); }
+@media print { .v131-v details { display: none; } }

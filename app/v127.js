@@ -261,6 +261,26 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', brancher130); else setTimeout(brancher130, 0);
 
+
+  /* =========================================================== 1.31 : la page « Les versions » */
+  function dfrV(s) { return s ? String(s).slice(0, 10).split('-').reverse().join('/') : ''; }
+  function vueVersions() {
+    var l = C.listeVersions(window.QUALITE_JOURNAL || []), v = version(), nbMaj = l.filter(function (x) { return x.majeure; }).length;
+    var premier = l.length ? l[l.length - 1].date : '';
+    return '<div class="carte v131-intro"><p>Toutes les versions du logiciel, de la plus récente à la plus ancienne. Une ligne par version ; « Voir le détail » donne la liste complète de ce qui a changé.</p>' +
+      '<p class="compte">' + l.length + ' versions depuis le ' + esc(dfrV(premier)) + (v ? ' · version installée : <b>' + esc(v) + '</b>' : '') + '</p></div>' +
+      '<ol class="v131-liste">' + l.map(function (x) {
+        var ici = x.version === v;
+        return '<li class="v131-v' + (ici ? ' v131-ici' : '') + (x.majeure ? '' : ' v131-petite') + '"><div class="v131-num"><b>' + esc(x.version) + '</b><small>' + esc(dfrV(x.date)) + '</small></div>' +
+          '<div class="v131-corps"><div class="v131-titre">' + esc(x.titre) + (ici ? ' ' + tag('installée', 'ok') : '') + '</div>' + (x.resume ? '<div class="v131-resume">' + esc(x.resume.charAt(0).toUpperCase() + x.resume.slice(1)) + '.</div>' : '') +
+          (x.lignes.length ? '<details><summary>Voir le détail (' + x.lignes.length + ')</summary><ul>' + x.lignes.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></details>' : '') + '</div></li>';
+      }).join('') + '</ol>';
+  }
+  var tag = O.tag;
+  U.ajouterVue('versions', 'Les versions', vueVersions);
+  V.vueVersions = vueVersions;
+  if (C.OUTILS_SIMPLES && !C.OUTILS_SIMPLES.some(function (o) { return o[0] === 'versions'; })) C.OUTILS_SIMPLES.push(['versions', 'Les versions', 'Ce qui a changé, version après version']);
+
   /* Réglages › Accueil */
   if (window.CarnetV15 && CarnetV15.SPEC) CarnetV15.SPEC.push(
     ['accueil', 'visite.auDemarrage', 'Proposer la visite parlée à chaque démarrage', 'Elle est proposée au premier démarrage seulement ; cochez pour la retrouver à chaque ouverture.'],

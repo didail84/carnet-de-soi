@@ -1,5 +1,9 @@
 /* Un chemin vers Soi — historique des versions (affiché dans 🛡 › Versions). Le plus récent en premier. */
 window.QUALITE_JOURNAL = [
+  {version: '1.31.0', date: '2026-12-15', lignes: [
+    'Nouvelle page « Les versions », à la fin du menu (Outils), et dans Plus d’outils en mode simple : chaque version du logiciel en une ligne, de la plus récente à la plus ancienne.',
+    '« Voir le détail » sous une version donne la liste complète de ce qui a changé. La version installée est signalée.'
+  ]},
   {version: '1.30.0', date: '2026-12-15', lignes: [
     'Visite parlée : à côté de « Suivant », un bouton « Passer » saute la partie proposée sans l’écouter. Pendant la lecture, « Passer la partie » arrête la partie en cours.',
     'Un bouton « Visite », toujours en haut de l’écran, ouvre la visite quand on veut.',

@@ -865,7 +865,7 @@
     vues.forEach(function (v) { t.egal(C.rubriqueSimple(v), attendu[v], v + ' → ' + attendu[v]); });
     t.egal(C.rubriqueSimple('reglages'), 'reglages', 'réglages à part');
     var ids = {}, assistants = {adherent: 1, encaisser: 1, stage: 1, rentree: 1}, actes = {'v17-dispos': 1, 'v16-pointer-jour': 1, 'v15-imprimer': 1, 'v15-numeriser': 1, 'v15-ics': 1, 'v16-mode': 1, 'v16-entrainement': 1, 'v16-besoin-aide': 1}, okG = 0;
-    C.GUIDES.forEach(function (g) { var a = g.aller || {}; if (!ids[g.id] && g.etapes.length >= 2 && /\?$/.test(g.q) && (assistants[a.assistant] || actes[a.act] || vues.concat(['reglages', 'sauvegarde', 'calendrier', 'formations', 'gsheet', 'contacter', 'echeances', 'stats', 'lettres', 'aide']).indexOf(a.vue) >= 0)) okG++; ids[g.id] = 1; });
+    C.GUIDES.forEach(function (g) { var a = g.aller || {}; if (!ids[g.id] && g.etapes.length >= 2 && /\?$/.test(g.q) && (assistants[a.assistant] || actes[a.act] || vues.concat(['reglages', 'sauvegarde', 'calendrier', 'formations', 'gsheet', 'contacter', 'echeances', 'stats', 'lettres', 'aide', 'versions']).indexOf(a.vue) >= 0)) okG++; ids[g.id] = 1; });
     t.egal(okG, C.GUIDES.length, 'chaque guide : question, au moins 2 étapes, un « Y aller » qui existe');
     t.vrai(C.GUIDES.length >= 25, 'au moins 25 questions');
     [['encaisser un chèque', 'encaisser'], ['ENCAISSER UN CHEQUE', 'encaisser'], ['inscrire une nouvelle adhérente', 'inscrire'], ['déposer les chèques à la banque', 'cheques'], ['annuler le cours, je suis malade', 'annuler-cours'], ['agrandir le texte', 'texte'], ['carte de 10 séances', 'carte'], ['agenda du téléphone', 'agenda'], ['copie sur clé usb', 'copie'], ['j’ai effacé une fiche', 'retrouver'], ['préparer la rentrée', 'rentree'], ['flyer', 'flyer'], ['je suis bloquée', 'aide']].forEach(function (x) { var r = C.chercherGuides(x[0], 3); t.egal(r[0] && r[0].id, x[1], '« ' + x[0] + ' » → ' + x[1]); });
@@ -3963,6 +3963,20 @@
     t.egal(C.etapesVisibles(d, C.chapitreVisite('calendrier')).map(function (x) { return x.vue; }).join(), 'calendrier,stages', 'les étapes d’une rubrique cachée ne sont pas lues');
     t.egal(C.chapitreSuivantVisible(C.migrer({version: 16}), 'mot'), 'presentation', 'rien de caché : la suite normale');
   }, {groupe: 'A. Valeurs de référence'});
+
+  Q.cas('1.31 : la page « Les versions »', function (t) {
+    if (!C.listeVersions) return t.vrai(false, 'module 1.31 absent');
+    var J = (typeof window !== 'undefined' && window.QUALITE_JOURNAL) || [];
+    var l = C.listeVersions(J);
+    t.vrai(l.length === J.length && l.length >= 34, 'une ligne par version du journal (' + l.length + ')');
+    t.egal([l[l.length - 1].version, l[l.length - 1].titre].join(' '), '1.0.0 Première version', 'la plus ancienne en bas');
+    var sans = J.filter(function (e) { return !C.RESUME_VERSIONS[e.version]; }).map(function (e) { return e.version; });
+    t.egal(sans, [], 'chaque version a son résumé court');
+    t.vrai(Object.keys(C.RESUME_VERSIONS).every(function (k) { var r = C.RESUME_VERSIONS[k]; return r[0] && r[0].length <= 40 && r[1] && r[1].length <= 190; }), 'résumés courts : titre ≤ 40 caractères, une ligne ≤ 190');
+    var x = C.listeVersions([{version: '9.1.0', date: '2030-01-02', lignes: ['Nouvelle rubrique « Essai » : des choses. Et encore.']}, {version: '9.0.1', lignes: []}]);
+    t.egal([x[0].titre, x[0].resume, x[0].majeure, x[1].majeure, x[1].titre].join('|'), 'Nouvelle rubrique « Essai »||true|false|Version 9.0.1', 'version sans résumé : début de la première ligne ; petite version repérée');
+    t.egal(C.listeVersions(null), [], 'pas de journal : liste vide');
+  }, {groupe: 'C. Cohérence'});
 
   /* ================================================================
      D. CAS RÉELS

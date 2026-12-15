@@ -59,6 +59,10 @@ Un seul calendrier. 1 calendrier jour / semaine / mois (cours, stages, accompagn
 
 Didier a choisi les trois usages : Sarah le contacte (« Besoin d’aide ? » par WhatsApp), Sarah écrit à ses adhérents (bouton sur chaque fiche, et WhatsApp dans tous les messages prêts : déplacement, annulation, place libérée, rappels, communication, disponibilités), et « Contacter le créateur » dans le socle commun (socle 3.2.0) pour toute la gamme.
 
+## Version 1.31.0 (15 décembre 2026 : la page « Les versions »)
+
+Demande de Didier : à la fin du logiciel, une page qui relate toutes les versions avec les principaux ajouts, sans détailler. Rubrique `versions` en dernier dans le menu (groupe Outils), tuile dans « Plus d'outils » en mode simple, masquable dans « Rubriques affichées ». Une ligne par version (numéro, date, titre, résumé court tiré de `C.RESUME_VERSIONS`), version installée signalée, « Voir le détail » replié (lignes de `journal.js`). À chaque nouvelle version : ajouter son résumé dans `C.RESUME_VERSIONS` (le banc le vérifie).
+
 ## Version 1.30.0 (15 décembre 2026 : « Passer », bouton Visite, rubriques affichées)
 
 Demandes de Didier :
@@ -342,6 +346,7 @@ Recentrage d’après la page « Sarah Paquet, professeur de Hatha Yoga » du si
 
 ## Historique
 
+- **1.31.0** (2026-12-15) — page « Les versions » : toutes les versions en une ligne chacune, détail repliable.
 - **1.30.0** (2026-12-15) — visite : « Passer » à côté de « Suivant », bouton « Visite » en haut ; Réglages › Rubriques affichées.
 - **1.29.0** (2026-12-14) — visite parlée : bouton « Suivant » entre le mot de Noël, la présentation et chaque chapitre ; durées justes.
 - **1.28.0** (2026-12-14) — mot de Noël de Didier avant la visite (jusqu'au 6 janvier), voix la plus naturelle et lecture phrase par phrase, choix de la voix.

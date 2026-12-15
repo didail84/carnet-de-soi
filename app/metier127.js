@@ -223,6 +223,52 @@
     while (n && garde++ < 20) { if (C.etapesVisibles(d, C.chapitreVisite(n)).length) return n; n = C.chapitreSuivantVisite(n); }
     return null;
   };
+  /* =================================================================== 1.31 : la page « Les versions » (résumé court de chaque version) */
+  C.RESUME_VERSIONS = {
+    '1.31.0': ['Les versions', 'cette page : toutes les versions du logiciel, en bref'],
+    '1.30.0': ['Visite à la carte', 'bouton « Passer » dans la visite, bouton « Visite » toujours en haut, rubriques à afficher ou cacher'],
+    '1.29.0': ['Visite à son rythme', 'bouton « Suivant » entre les parties de la visite, durées justes'],
+    '1.28.0': ['Le mot de Noël', 'message de Didier avant la visite, voix plus naturelle, choix de la voix'],
+    '1.27.0': ['La visite parlée', 'une voix présente le logiciel en 9 chapitres, proposée au premier démarrage'],
+    '1.26.0': ['Prestataires, factures et voiture', 'dossier des sauvegardes au choix, intervenants et prestataires, factures et devis, dépenses à payer, trajets et indemnités kilométriques'],
+    '1.25.0': ['Subventions et grand contrôle', 'dossiers de subvention, lettre du mois, parrainage, Chèques-Vacances et Pass’Sport, météo des cours en plein air, musique des séances'],
+    '1.24.0': ['Les visios', 'visios Google Meet ou par lien, envoi et rappels, essai de la caméra et du micro'],
+    '1.23.0': ['Photos et vidéos', 'photo d’identité des adhérents, photothèque, vidéothèque et vidéos filmées à la webcam'],
+    '1.22.0': ['Un nouveau nom', 'le logiciel s’appelle « Un chemin vers Soi » (avant : Le Carnet de Soi)'],
+    '1.21.0': ['Créer ses fiches', 'créateur de fiches d’exercice, documents récupérés sur Internet, images libres, favoris'],
+    '1.20.0': ['Bienvenue', 'fenêtre de bienvenue à l’ouverture, fenêtre agrandie, plein écran'],
+    '1.19.0': ['Lettres aux mairies', 'demander une salle ou un gîte, 8 lettres types, suivi des demandes'],
+    '1.18.0': ['Statistiques du site', 'visiteurs et pages vues du site internet, croisés avec les inscriptions'],
+    '1.17.0': ['Les échéances', 'tout ce qui arrive à échéance au même endroit : matériel, abonnements, adhésions'],
+    '1.16.0': ['Sauvegarde à la fermeture', 'sauvegarde automatique en fermant le logiciel ou une fiche'],
+    '1.15.0': ['Suivi des envois', 'envois groupés et sondages suivis, réponses pointées, bilan des messages'],
+    '1.14.0': ['Contacter', 'mail, SMS et WhatsApp depuis le logiciel, sondages, carnet d’adresses'],
+    '1.13.0': ['Inscriptions par Google Sheet', 'les inscriptions d’une feuille Google lues toutes seules, places restantes'],
+    '1.12.1': ['Le logo', 'le logo de l’association sur l’accueil et les PDF'],
+    '1.12.0': ['Les options', 'paiement HelloAsso, yoga thérapie et assistant à cocher ou non'],
+    '1.11.0': ['Organiser un stage', 'organisation des stages, prix conseillé, repas, usure du matériel'],
+    '1.10.0': ['Le matériel', 'le matériel du Hatha yoga et l’inventaire de l’association'],
+    '1.9.0': ['Recentré sur le yoga', 'rubrique « Le yoga », le Hatha yoga, nouvelles fiches'],
+    '1.8.0': ['WhatsApp', 'bouton WhatsApp sur chaque fiche, messages prêts, « Besoin d’aide ? »'],
+    '1.7.1': ['Calendrier peaufiné', 'séances déplacées, glisser-déposer, impression, agenda relié'],
+    '1.7.0': ['Un seul calendrier', 'cours, accompagnements, stages et formations ensemble, Google Agenda ou Outlook'],
+    '1.6.0': ['Le mode simple', 'grandes rubriques, assistants pas à pas, bouton Annuler, mode entraînement'],
+    '1.5.0': ['Un nouvel accueil', 'accueil dans le style du site, impression et numérisation, réglages complets'],
+    '1.4.0': ['Réservations', 'liste d’attente des cours, rappels, import HelloAsso, relevé bancaire, mode « en cours »'],
+    '1.3.0': ['La bibliothèque', 'fiches illustrées, livres, ressources gratuites'],
+    '1.2.0': ['Éditeur et publication', 'éditeur de flyers enrichi, Studio PDF, publication sur le site et les réseaux'],
+    '1.1.0': ['Les flyers', 'modèles de flyers, impression, distribution'],
+    '1.0.0': ['Première version', 'adhérents, planning, cartes et paiements, accompagnements, stages, association']
+  };
+  /* Liste des versions, de la plus récente à la plus ancienne : numéro, date, titre, résumé court, détail du journal */
+  C.listeVersions = function (journal) {
+    return (journal || []).filter(function (e) { return e && e.version; }).map(function (e) {
+      var r = C.RESUME_VERSIONS[e.version];
+      var premiere = String((e.lignes || [])[0] || '').split(/[.:(]/)[0].trim();
+      return {version: e.version, date: e.date || '', titre: r ? r[0] : premiere || 'Version ' + e.version, resume: r ? r[1] : '', lignes: (e.lignes || []).slice(), majeure: /\.0$/.test(e.version)};
+    });
+  };
   if (C.GUIDES && !C.GUIDES.some(function (g) { return g.id === 'visite-parlee'; })) C.GUIDES.splice(C.GUIDES.length - 1, 0,
+    {id: 'versions', q: 'Qu’est-ce qui a changé dans le logiciel ?', mots: 'versions nouveautes historique mise a jour changements journal', etapes: ['Outils › « Les versions » (ou Plus d’outils › Les versions en mode simple) : chaque version en une ligne, la plus récente en haut.', '« Voir le détail » sous une version donne la liste complète de ce qui a changé.'], aller: {vue: 'versions'}},
     {id: 'visite-parlee', q: 'Comment revoir la visite parlée ?', mots: 'visite parlee voix presentation decouvrir tutoriel apprendre demarrage', etapes: ['Aide › carte « Visite parlée » : « La présentation » ou « Choisir un chapitre ».', 'Cochez « Proposer la visite à chaque démarrage » pour la retrouver à chaque ouverture.'], aller: {vue: 'aide'}});
 })(typeof window !== 'undefined' ? window : globalThis);
