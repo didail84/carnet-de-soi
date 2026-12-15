@@ -20,6 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag || github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -44,8 +46,13 @@ jobs:
           - os: macos-latest
             cmd: dist:mac
     runs-on: ${{ matrix.os }}
+    # GitHub manque parfois de Mac : leur échec ne doit pas empêcher de publier l'installateur Windows
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag || github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -70,14 +77,20 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: build
-    if: github.event_name == 'release' || inputs.tag != ''
+    needs: [banc-essai, build]
+    # publié dès que le banc d'essai est juste et que l'installateur Windows existe, même si le Mac a manqué
+    if: always() && needs.banc-essai.result == 'success' && (github.event_name == 'release' || inputs.tag != '')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: out
           merge-multiple: true
+      - name: Installateur Windows présent ?
+        run: |
+          ls -la out
+          ls out/*.exe > /dev/null 2>&1 || { echo "Pas d'installateur Windows : rien n'est publié."; exit 1; }
+          ls out/*.dmg > /dev/null 2>&1 || echo "::warning::Pas d'installateur Mac cette fois (GitHub manquait de Mac). Relancer Installateurs avec la version pour l'ajouter."
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.release.tag_name || inputs.tag }}
