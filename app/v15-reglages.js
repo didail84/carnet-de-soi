@@ -162,6 +162,7 @@
     if (onglet === 'impression') corps += '<div class="carte"><h3>Essayer</h3><div class="btns"><button class="btn" data-act="v15-imprimer">Aperçu avant impression</button><button class="btn" data-act="v15-numeriser">Numériser un document</button></div><p class="compte">' + (M ? 'Le scanner passe par l’outil de numérisation de Windows : il marche avec la plupart des scanners et imprimantes multifonctions déjà installés dans Windows.' : 'Le scan direct n’existe que dans l’application ; ici, utilisez un fichier ou une photo.') + '</p></div>';
     if (onglet === 'calendrier' && window.CarnetV17) corps += CarnetV17.blocReglages();
     if (onglet === 'documents' && window.CarnetV132) corps += CarnetV132.blocEntete();
+    if (onglet === 'apparence' && window.CarnetV133) corps += CarnetV133.blocRaccourcis();
     if (onglet === 'accueil') corps += '<div class="carte"><h3>Aperçu</h3><button class="btn" data-act="v15-aller" data-v="accueil">Voir l’accueil</button></div>';
     if (onglet === 'apparence') corps += '<div class="carte"><h3>Tailles des panneaux</h3><p class="compte">Faites glisser le bord gauche du panneau de détail (ou du panneau des réglages de l’éditeur) pour l’élargir ; double-cliquez pour revenir à la taille d’origine.</p><div class="btns"><button class="btn" data-act="v15r-dispositions">Remettre les tailles d’origine</button><button class="btn" data-act="v15r-deplier">Déplier toutes les sections</button></div></div>';
     return h + '<div class="grille g2 rg-grille">' + corps + '</div>';

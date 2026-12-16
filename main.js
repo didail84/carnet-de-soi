@@ -160,6 +160,37 @@ function fermerAvecSauvegarde(e) {
 ipcMain.handle('carnet:modeFenetre', (_e, m) => changerModeFenetre(String(m || '')));
 ipcMain.handle('carnet:pleinEcran', (_e, x) => { if (x === 'etat') return !!(win && !win.isDestroyed() && win.isFullScreen()); if (win && !win.isDestroyed()) win.setFullScreen(x === undefined ? !win.isFullScreen() : !!x); return true; });
 
+/* 1.33 : icône sur le Bureau et dans le menu Démarrer (Windows). Utile surtout pour la version portable,
+   l'installateur les crée déjà. L'épinglage à la barre des tâches reste à faire à la main (Windows l'interdit aux logiciels). */
+function cheminsRaccourcis() {
+  const essai = process.env.CARNET_ESSAI_RACCOURCI;   /* banc d'essai hors Windows : dossier de test */
+  const nom = (PKG.build && PKG.build.nsis && PKG.build.nsis.shortcutName) || 'Un chemin vers Soi';
+  const bureau = essai ? path.join(essai, 'Bureau') : app.getPath('desktop');
+  const menu = essai ? path.join(essai, 'Menu') : path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs');
+  return {nom, bureau: path.join(bureau, nom + '.lnk'), menu: path.join(menu, nom + '.lnk'), cible: process.env.PORTABLE_EXECUTABLE_FILE || process.execPath, essai: !!essai};
+}
+ipcMain.handle('carnet:raccourcis', async (_e, action, ou) => {
+  const c = cheminsRaccourcis(), fs = require('node:fs');
+  /* icône : copiée dans le dossier des données (stable, même pour la version portable qui s'extrait ailleurs à chaque lancement) */
+  let icone = c.cible;
+  try { const src = path.join(process.resourcesPath || '', 'icone.ico'), dst = path.join(app.getPath('userData'), 'icone.ico'); if (fs.existsSync(src)) { fs.copyFileSync(src, dst); icone = dst; } } catch (x) { /* icône du .exe */ }
+  const possible = process.platform === 'win32' || c.essai;
+  if (action === 'etat') return {possible, systeme: process.platform, portable: !!process.env.PORTABLE_EXECUTABLE_FILE, bureau: possible && fs.existsSync(c.bureau), menu: possible && fs.existsSync(c.menu)};
+  if (action !== 'creer') return {ok: false, erreur: 'Action inconnue'};
+  if (!possible) return {ok: false, erreur: process.platform === 'darwin' ? 'Sur Mac : ouvrez le logiciel, clic droit sur son icône dans le Dock › Options › Garder dans le Dock.' : 'Seulement sous Windows'};
+  const faits = [];
+  for (const k of ['bureau', 'menu']) {
+    if (ou && ou !== k && ou !== 'tous') continue;
+    try {
+      fs.mkdirSync(path.dirname(c[k]), {recursive: true});
+      if (c.essai) fs.writeFileSync(c[k], 'cible=' + c.cible);
+      else if (!shell.writeShortcutLink(c[k], fs.existsSync(c[k]) ? 'replace' : 'create', {target: c.cible, cwd: path.dirname(c.cible), description: 'Un chemin vers Soi — association de yoga', icon: icone, iconIndex: 0})) throw new Error('Windows a refusé la création');
+      faits.push(k);
+    } catch (x) { return {ok: false, erreur: (k === 'bureau' ? 'Bureau' : 'Menu Démarrer') + ' : ' + x.message, faits}; }
+  }
+  return {ok: true, faits};
+});
+
 function createWindow() {
   sauvegardeFermetureFaite = false; fermetureEnCours = false;
   const args = BANC ? ['--carnet-banc'] : [];

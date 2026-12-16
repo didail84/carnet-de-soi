@@ -59,6 +59,14 @@ Un seul calendrier. 1 calendrier jour / semaine / mois (cours, stages, accompagn
 
 Didier a choisi les trois usages : Sarah le contacte (« Besoin d’aide ? » par WhatsApp), Sarah écrit à ses adhérents (bouton sur chaque fiche, et WhatsApp dans tous les messages prêts : déplacement, annulation, place libérée, rappels, communication, disponibilités), et « Contacter le créateur » dans le socle commun (socle 3.2.0) pour toute la gamme.
 
+## Version 1.33.0 (16 décembre 2026 : icône sur le Bureau)
+
+Demande de Didier : « qu'une fois installé… un icône se crée sur le bureau ou dans la barre du bas » → « oui ajoute-le ».
+- `main.js` : IPC `carnet:raccourcis` (`etat` / `creer` bureau|menu|tous) avec `shell.writeShortcutLink` ; cible = `PORTABLE_EXECUTABLE_FILE` (version portable) sinon `process.execPath`. Hors Windows : message (Mac : « Garder dans le Dock »). Banc : `CARNET_ESSAI_RACCOURCI=<dossier>` écrit de faux raccourcis.
+- `app/v133.js` : Réglages › Apparence › « Icône du logiciel » (état Bureau / menu Démarrer, créer, recréer) ; proposition au premier lancement, une seule fois (après la bienvenue et la visite parlée).
+- Barre des tâches : impossible automatiquement (Windows l'interdit) ; le geste est expliqué. L'installateur NSIS créait déjà l'icône du Bureau et du menu Démarrer.
+- Pourquoi maintenant : GitHub Actions est bloqué (paiement du compte), la 1.32 a été livrée en version portable fabriquée hors GitHub, sans icône.
+
 ## Version 1.32.0 (15 décembre 2026 : en-tête des imprimés, appel sur l'iPhone, cartes, réinscriptions, budget)
 
 Liste validée par Didier (« C'est de 1 à 4 ») + son ajout (« mettre en en-tête des devis et des factures le logo de Sarah… et dans la zone réglage… l'adresse, le numéro de téléphone et le mail »). Le téléphone de Sarah est un **iPhone**.
@@ -357,6 +365,7 @@ Recentrage d’après la page « Sarah Paquet, professeur de Hatha Yoga » du si
 
 ## Historique
 
+- **1.33.0** (2026-12-16) — icône du logiciel sur le Bureau et dans le menu Démarrer (Réglages › Apparence), proposée au premier lancement.
 - **1.32.0** (2026-12-15) — en-tête des imprimés (logo, coordonnées réglables), appel sur l'iPhone hors ligne, cartes d'adhérent à QR code, campagne de réinscription, budget prévisionnel et trésorerie.
 - **1.31.0** (2026-12-15) — page « Les versions » : toutes les versions en une ligne chacune, détail repliable.
 - **1.30.0** (2026-12-15) — visite : « Passer » à côté de « Suivant », bouton « Visite » en haut ; Réglages › Rubriques affichées.

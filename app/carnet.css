@@ -1101,3 +1101,8 @@ html[data-theme="dark"] #v127-lecteur.v127-fete { background: linear-gradient(16
 .v132-graphe .lib { font-size: 11px; fill: var(--texte-2, #6b7470); }
 .v132-pos { color: #2E7D4F; } .v132-neg { color: #B83A3A; }
 html[data-theme="dark"] .v132-apercu { background: #fff; }
+
+/* ===== 1.33 : icône du logiciel ===== */
+.v133-liste { list-style: none; padding: 0; margin: 4px 0 10px; line-height: 1.8; }
+#v133-invite { position: fixed; left: 18px; bottom: 46px; z-index: 900; max-width: 360px; background: var(--surface, #fff); color: var(--texte, #24302D); border-radius: 12px; padding: 14px 16px; box-shadow: 0 8px 28px rgba(0,0,0,.22); border-left: 4px solid var(--accent, #4A7C6F); }
+#v133-invite p { margin: 6px 0 10px; font-size: 13.5px; color: var(--texte-2, #5f6964); }

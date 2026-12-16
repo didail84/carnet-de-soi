@@ -2,7 +2,7 @@ UN CHEMIN VERS SOI - mode d'emploi rapide
 ========================================
 
 INSTALLER (Windows)
-1. Le plus simple : telecharger UnCheminVersSoi-1.32.0-win-x64.exe sur
+1. Le plus simple : telecharger UnCheminVersSoi-1.33.0-win-x64.exe sur
    https://github.com/didail84/carnet-de-soi/releases et double-cliquer dessus.
    Si Windows affiche "Windows a protege votre ordinateur" : cliquer sur
    "Informations complementaires" puis "Executer quand meme" (logiciel non signe).
@@ -53,6 +53,12 @@ BIBLIOTHEQUE (version 1.3)
   (les couvertures s'affichent quand l'ordinateur est connecte a Internet).
 - Onglet Ressources gratuites : fiches d'autres organismes a ouvrir ; pour les
   distribuer aux adherents, demander l'accord de l'organisme.
+
+NOUVEAUTES 1.33
+- Icone du logiciel sur le Bureau et dans le menu Demarrer :
+  Reglages > Apparence > "Icone du logiciel" (propose au premier
+  lancement). Barre du bas : clic droit sur l'icone du logiciel,
+  "Epingler a la barre des taches".
 
 NOUVEAUTES 1.32
 - En-tete des imprimes : logo et coordonnees de Sarah (adresse,

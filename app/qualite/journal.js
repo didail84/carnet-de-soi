@@ -1,5 +1,9 @@
 /* Un chemin vers Soi — historique des versions (affiché dans 🛡 › Versions). Le plus récent en premier. */
 window.QUALITE_JOURNAL = [
+  {version: '1.33.0', date: '2026-12-16', lignes: [
+    'Icône du logiciel : Réglages › Apparence › « Icône du logiciel » crée l’icône sur le Bureau et dans le menu Démarrer de Windows (utile surtout pour la version portable). Au premier lancement, le logiciel le propose une seule fois.',
+    'Barre des tâches : Windows ne laisse pas un logiciel s’y épingler tout seul ; le geste est expliqué (clic droit sur l’icône en bas › « Épingler à la barre des tâches »).'
+  ]},
   {version: '1.32.0', date: '2026-12-15', lignes: [
     'En-tête des imprimés : le logo et les coordonnées de Sarah (adresse, téléphone, e-mail, site) en haut des factures, devis, attestations, lettres, relevés, états de frais, cartes et budgets. Réglages › Documents PDF › « En-tête des imprimés », avec un aperçu ; une case vide reprend la fiche de l’association.',
     'L’appel sur l’iPhone : Planning › « 📱 Appel iPhone ». Le PC affiche des QR codes, l’iPhone les lit et garde la semaine, chiffrée avec votre code. À la salle, même sans réseau, on coche les présents ou on scanne les cartes ; au retour, l’iPhone renvoie l’appel au PC (QR code à la webcam, ou code collé reçu par mail).',

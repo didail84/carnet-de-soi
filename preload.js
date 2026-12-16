@@ -26,6 +26,7 @@ contextBridge.exposeInMainWorld('carnetFenetre', {
   banc: process.argv.includes('--carnet-banc'),
   mode: (m) => ipcRenderer.invoke('carnet:modeFenetre', m),
   pleinEcran: (x) => ipcRenderer.invoke('carnet:pleinEcran', x),
+  raccourcis: (action, ou) => ipcRenderer.invoke('carnet:raccourcis', action, ou),
   surPleinEcran: (f) => { ipcRenderer.removeAllListeners('carnet:etatPleinEcran'); ipcRenderer.on('carnet:etatPleinEcran', (_e, v) => f(!!v)); }
 });
 contextBridge.exposeInMainWorld('carnetVideos', {

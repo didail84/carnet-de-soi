@@ -3978,6 +3978,11 @@
     t.egal(C.listeVersions(null), [], 'pas de journal : liste vide');
   }, {groupe: 'C. Cohérence'});
 
+  Q.cas('1.33 : guide « icône sur le Bureau » et résumé de version', function (t) {
+    var g = (C.GUIDES || []).filter(function (x) { return x.id === 'icone-bureau'; })[0];
+    t.vrai(!!g && g.etapes.length === 3 && g.aller.vue === 'reglages', 'guide présent, 3 étapes, mène aux Réglages');
+    t.vrai(!!(C.RESUME_VERSIONS && C.RESUME_VERSIONS['1.33.0']), 'résumé de la version 1.33.0 pour la page « Les versions »');
+  }, {groupe: 'C. Cohérence'});
   /* ---------- 1.32 : jeu d'essai commun (valeurs calculées à la main) ---------- */
   function d132() {
     var d = C.vide(); d.asso.nom = 'Asso Test'; d.asso.adresse = '1 rue Haute'; d.asso.cp = '04200'; d.asso.ville = 'Sisteron'; d.asso.tel = '06 11 22 33 44'; d.asso.mail = 'asso@exemple.fr'; d.asso.responsable = 'Sarah P.'; d.asso.sousTitre = ''; d.asso.rna = 'W041000000';
